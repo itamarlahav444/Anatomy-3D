@@ -3,6 +3,7 @@ import { BottomSheet, type Snap } from './features/BottomSheet'
 import { HoverLabel, MobileFabs, MuscleList, ViewerControls } from './features/Controls'
 import { DetailPanel } from './features/DetailPanel'
 import { FindQuiz } from './features/FindQuiz'
+import { UpdateGate } from './features/UpdateGate'
 import { WhatsNew } from './features/WhatsNew'
 import { useStore, type Mode } from './store'
 import { useIsMobile } from './useIsMobile'
@@ -113,6 +114,7 @@ export default function App() {
         </div>
       </header>
       {isMobile ? <MobileLayout /> : <DesktopLayout />}
+      <UpdateGate />
     </div>
   )
 }

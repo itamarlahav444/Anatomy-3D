@@ -14,14 +14,26 @@ function gitSha() {
   }
 }
 
+const BUILD_SHA = process.env.GITHUB_SHA?.slice(0, 7) ?? gitSha()
+
 // https://vite.dev/config/
 export default defineConfig({
   // relative base so the build works on GitHub Pages under /<repo>/ and locally
   base: './',
-  plugins: [react(), tailwindcss()],
+  plugins: [
+    react(),
+    tailwindcss(),
+    {
+      // the running app polls this file to notice that a newer build has been deployed
+      name: 'version-file',
+      generateBundle() {
+        this.emitFile({ type: 'asset', fileName: 'version.json', source: JSON.stringify({ version: pkg.version, sha: BUILD_SHA }) })
+      },
+    },
+  ],
   define: {
     __APP_VERSION__: JSON.stringify(pkg.version),
-    __BUILD_SHA__: JSON.stringify(process.env.GITHUB_SHA?.slice(0, 7) ?? gitSha()),
+    __BUILD_SHA__: JSON.stringify(BUILD_SHA),
   },
   build: {
     chunkSizeWarningLimit: 1600,
