@@ -1,0 +1,61 @@
+import { DEMO_TIMING, MOTIONS, NEUTRAL_POSE, type JointPose } from '../data/motions'
+import { useStore } from '../store'
+
+/** Mutable per-frame values shared between the 3D scene and the UI (no React re-renders). */
+export const live = {
+  pose: { ...NEUTRAL_POSE } as JointPose,
+  phase: '' as '' | 'concentric' | 'hold' | 'eccentric' | 'rest',
+  /** Selected muscle length relative to its length in anatomical position (1 = rest). */
+  lengthRatio: 1,
+}
+
+const KEYS = Object.keys(NEUTRAL_POSE) as (keyof JointPose)[]
+const ease = (x: number) => 0.5 - 0.5 * Math.cos(Math.PI * x)
+
+function demoTarget(now: number): JointPose | null {
+  const { demo } = useStore.getState()
+  if (!demo) {
+    live.phase = ''
+    return null
+  }
+  const m = MOTIONS[demo.motion]
+  const from = { ...NEUTRAL_POSE, ...m.from }
+  const to = { ...NEUTRAL_POSE, ...m.to }
+  const { concentric, hold, eccentric, rest } = DEMO_TIMING
+  const cycle = concentric + hold + eccentric + rest
+  // first 0.6s: glide into the start position
+  const t = now - demo.startedAt - 0.6
+  if (t < 0) {
+    live.phase = 'rest'
+    return from
+  }
+  const c = t % cycle
+  let k: number
+  if (c < concentric) {
+    k = ease(c / concentric)
+    live.phase = 'concentric'
+  } else if (c < concentric + hold) {
+    k = 1
+    live.phase = 'hold'
+  } else if (c < concentric + hold + eccentric) {
+    k = 1 - ease((c - concentric - hold) / eccentric)
+    live.phase = 'eccentric'
+  } else {
+    k = 0
+    live.phase = 'rest'
+  }
+  const out = { ...from }
+  for (const key of KEYS) out[key] = from[key] + (to[key] - from[key]) * k
+  return out
+}
+
+/** Advance `live.pose` towards the demo or manual target. Call once per frame. */
+export function stepPose(dt: number) {
+  const now = performance.now() / 1000
+  const target = demoTarget(now) ?? useStore.getState().pose
+  const demo = useStore.getState().demo
+  // follow demo closely once running; glide softly for manual changes / transitions
+  const rate = demo && now - demo.startedAt > 0.6 ? 30 : 7
+  const a = 1 - Math.exp(-rate * dt)
+  for (const key of KEYS) live.pose[key] += (target[key] - live.pose[key]) * a
+}
