@@ -3,7 +3,7 @@
 Interactive Hebrew (RTL) web app for learning human musculoskeletal anatomy in 3D, built for physiotherapy
 studies and the Israeli certified gym instructor course (קורס מדריכי חדר כושר).
 
-**Live:** https://itamarlahav444.github.io/anatomy-3d/
+**Live:** https://itamarlahav444.github.io/Anatomy-3D/
 
 ## Stack
 

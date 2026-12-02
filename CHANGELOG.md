@@ -7,6 +7,8 @@ Add notes for upcoming work under **Unreleased**; CI moves them under the new ve
 
 ## [Unreleased]
 
+- תיקון כתובת האתר החי ב-README
+
 ## [0.1.0] - 2026-12-02
 
 - צופה תלת-ממדי לגפה התחתונה: שלד (אגן, ירך, פיקה, שוקה, שוקית, כף רגל, חוליות מותניות) ו-18 שרירים
