@@ -1,0 +1,361 @@
+import { useEffect, useState, type ReactNode } from 'react'
+import { createPortal } from 'react-dom'
+import { MOTIONS, MUSCLE_BY_ID } from '../data'
+import { isUnlocked, LESSON_BY_ID, LESSONS, UNITS, type Lesson, type LessonStep } from '../data/lessons'
+import { useStore } from '../store'
+import { NameBlock } from './Names'
+
+/** Renders **bold** inside lesson text. */
+function Rich({ text }: { text: string }) {
+  const parts = text.split(/\*\*(.+?)\*\*/g)
+  return (
+    <>
+      {parts.map((p, i) =>
+        i % 2 ? (
+          <strong key={i} className="font-bold text-fg">
+            {p}
+          </strong>
+        ) : (
+          <span key={i}>{p}</span>
+        ),
+      )}
+    </>
+  )
+}
+
+function LessonsHome() {
+  const done = useStore((s) => s.learn.done)
+  const open = useStore((s) => s.openLesson)
+  const next = LESSONS.find((l) => !done.includes(l.id))
+  return (
+    <div className="space-y-4">
+      <div>
+        <h2 className="text-lg font-extrabold">
+          <span dir="ltr">Lectiones</span> <span className="text-sm font-medium text-muted">· Lessons · שיעורים</span>
+        </h2>
+        <p className="text-sm text-muted">
+          מסלול לפי הסדר הנכון ללמידה: קודם יסודות, אחר כך אזור אחרי אזור. כל שיעור נפתח אחרי שמסיימים את הקודם.
+        </p>
+        <div className="mt-2 flex items-center gap-2 text-xs">
+          <div className="h-2 flex-1 overflow-hidden rounded-full bg-line">
+            <div
+              className="h-full rounded-full bg-emerald-500"
+              style={{ width: `${(done.length / LESSONS.length) * 100}%` }}
+            />
+          </div>
+          <span className="font-mono">
+            {done.length}/{LESSONS.length}
+          </span>
+        </div>
+        {next && (
+          <button
+            onClick={() => open(next.id)}
+            className="mt-3 min-h-12 w-full rounded-xl bg-accent px-4 text-start font-bold text-white"
+          >
+            {done.length ? '▶ להמשיך: ' : '▶ להתחיל: '}
+            {next.he}
+          </button>
+        )}
+      </div>
+      {UNITS.map((u, ui) => (
+        <section key={u.la}>
+          <h3 className="mb-1 text-xs font-bold text-accent">
+            <span className="font-mono">{ui + 1}.</span> <span dir="ltr">{u.la}</span>{' '}
+            <span className="font-normal text-muted">· {u.he}</span>
+          </h3>
+          <ol className="divide-y divide-line">
+            {LESSONS.filter((l) => l.unit === ui).map((l) => {
+              const n = LESSONS.indexOf(l) + 1
+              const isDone = done.includes(l.id)
+              const unlocked = isUnlocked(l.id, done)
+              return (
+                <li key={l.id}>
+                  <button
+                    disabled={!unlocked}
+                    onClick={() => open(l.id)}
+                    className="flex min-h-14 w-full items-center gap-3 px-1 py-2 text-start disabled:opacity-45"
+                  >
+                    <span
+                      className={`grid h-8 w-8 shrink-0 place-items-center rounded-full text-xs font-bold ${
+                        isDone
+                          ? 'bg-emerald-500 text-white'
+                          : unlocked
+                            ? 'bg-accent/15 text-accent'
+                            : 'bg-surface-2 text-muted'
+                      }`}
+                    >
+                      {isDone ? '✓' : unlocked ? n : '🔒'}
+                    </span>
+                    <span className="min-w-0">
+                      <span dir="ltr" className="block truncate text-right text-sm font-bold italic">
+                        {l.la}
+                      </span>
+                      <span className="block text-xs text-muted">{l.he}</span>
+                    </span>
+                  </button>
+                </li>
+              )
+            })}
+          </ol>
+        </section>
+      ))}
+    </div>
+  )
+}
+
+function Row({ en, he, children }: { en: string; he: string; children: ReactNode }) {
+  return (
+    <div className="border-t border-line pt-2">
+      <div className="text-xs font-bold text-accent">
+        <span dir="ltr">{en}</span> <span className="font-normal text-muted">{he}</span>
+      </div>
+      {children}
+    </div>
+  )
+}
+
+function MuscleStep({ id, note }: { id: string; note?: string }) {
+  const m = MUSCLE_BY_ID.get(id)
+  const demo = useStore((s) => s.demo)
+  const playDemo = useStore((s) => s.playDemo)
+  const stopDemo = useStore((s) => s.stopDemo)
+  if (!m) return null
+  return (
+    <div className="space-y-2">
+      <NameBlock item={m} size="lg" />
+      {note && <p className="rounded-lg bg-amber-500/10 p-2 text-sm">💡 {note}</p>}
+      <Row en="Origin" he="תחילה">
+        {m.origin.map((x) => (
+          <div key={x.la} dir="ltr" className="text-right text-sm">
+            {x.la}
+          </div>
+        ))}
+      </Row>
+      <Row en="Insertion" he="אחיזה">
+        {m.insertion.map((x) => (
+          <div key={x.la} dir="ltr" className="text-right text-sm">
+            {x.la}
+          </div>
+        ))}
+      </Row>
+      <Row en="Innervation" he="עצבוב">
+        {m.innervation.map((n) => (
+          <div key={n.nerve.la} dir="ltr" className="text-right text-sm">
+            {n.nerve.la} <span className="font-mono text-xs text-accent">({n.roots})</span>
+          </div>
+        ))}
+      </Row>
+      <Row en="Actions" he="פעולות">
+        <ul className="list-disc ps-5 text-sm">
+          {m.actions.primary.map((a) => (
+            <li key={a}>{a}</li>
+          ))}
+        </ul>
+      </Row>
+      {m.motions.length > 0 && (
+        <div className="flex flex-wrap gap-1.5 pt-1">
+          {m.motions.map((id) => (
+            <button
+              key={id}
+              onClick={() => (demo?.motion === id ? stopDemo() : playDemo(id))}
+              className={`min-h-10 rounded-lg border px-3 text-sm ${demo?.motion === id ? 'border-accent bg-accent text-white' : 'border-line'}`}
+            >
+              {demo?.motion === id ? '■ ' : '▶ '}
+              <span dir="ltr">{MOTIONS[id].la}</span>
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}
+
+function QuizStep({ step, onAnswered }: { step: Extract<LessonStep, { kind: 'quiz' }>; onAnswered: () => void }) {
+  const [picked, setPicked] = useState<number[]>([])
+  const solved = picked.includes(step.answer)
+  return (
+    <div className="space-y-2">
+      <div className="text-xs font-bold text-accent">שאלה · Quiz</div>
+      <p className="text-base font-bold">{step.q}</p>
+      <div className="space-y-1.5">
+        {step.options.map((o, i) => {
+          const tried = picked.includes(i)
+          const ok = i === step.answer
+          return (
+            <button
+              key={o}
+              disabled={solved}
+              onClick={() => {
+                setPicked([...picked, i])
+                if (ok) onAnswered()
+              }}
+              className={`min-h-11 w-full rounded-lg border px-3 py-2 text-start text-sm transition ${
+                tried && ok
+                  ? 'border-emerald-500 bg-emerald-500/15 font-bold'
+                  : tried
+                    ? 'border-red-500 bg-red-500/10 line-through opacity-70'
+                    : 'border-line hover:border-accent'
+              }`}
+            >
+              <bdi>{o}</bdi>
+            </button>
+          )
+        })}
+      </div>
+      {picked.length > 0 && !solved && <p className="text-sm text-red-600 dark:text-red-400">לא בדיוק. נסו שוב.</p>}
+      {solved && (
+        <p className="rounded-lg bg-emerald-500/10 p-2.5 text-sm">
+          ✓ נכון. <bdi>{step.why}</bdi>
+        </p>
+      )}
+    </div>
+  )
+}
+
+/** Applies a step's 3D view: highlighted structures and a looping movement demo. */
+function useStepView(step: LessonStep | undefined) {
+  const setFocus = useStore((s) => s.setFocus)
+  const playDemo = useStore((s) => s.playDemo)
+  const stopDemo = useStore((s) => s.stopDemo)
+  const resetCamera = useStore((s) => s.resetCamera)
+  useEffect(() => {
+    if (!step) return
+    const focus = step.kind === 'muscle' ? [step.id] : (step.focus ?? null)
+    setFocus(focus)
+    if (!focus) resetCamera()
+    const motion =
+      step.kind === 'read' ? step.motion : step.kind === 'muscle' ? MUSCLE_BY_ID.get(step.id)?.motions[0] : undefined
+    if (motion) playDemo(motion)
+    else stopDemo()
+  }, [step, setFocus, playDemo, stopDemo, resetCamera])
+}
+
+function LessonPlayer({ lesson }: { lesson: Lesson }) {
+  const stepIdx = useStore((s) => s.learn.step)
+  const setStep = useStore((s) => s.setLessonStep)
+  const open = useStore((s) => s.openLesson)
+  const complete = useStore((s) => s.completeLesson)
+  const [answered, setAnswered] = useState<Set<number>>(new Set())
+  const step = lesson.steps[stepIdx]
+  useStepView(step)
+  const total = lesson.steps.length
+  const last = stepIdx === total - 1
+  const blocked = step?.kind === 'quiz' && !answered.has(stepIdx)
+  const n = LESSONS.indexOf(lesson)
+  const nextLesson = LESSONS[n + 1]
+  const finished = stepIdx >= total
+  // the mobile sheet already exists when a lesson opens, so it can be looked up once
+  const [footer] = useState(() => document.getElementById('sheet-footer'))
+
+  if (finished) {
+    return (
+      <div className="space-y-3 text-center">
+        <div className="text-4xl">🎉</div>
+        <h2 className="text-xl font-extrabold">סיימתם את השיעור</h2>
+        <p dir="ltr" className="font-bold italic">
+          {lesson.la}
+        </p>
+        {nextLesson ? (
+          <button
+            onClick={() => open(nextLesson.id)}
+            className="min-h-12 w-full rounded-xl bg-accent px-4 font-bold text-white"
+          >
+            לשיעור הבא: {nextLesson.he} ←
+          </button>
+        ) : (
+          <p className="text-sm">סיימתם את כל המסלול. כל הכבוד!</p>
+        )}
+        <button onClick={() => open(null)} className="min-h-11 w-full rounded-xl border border-line px-4 text-sm">
+          לרשימת השיעורים
+        </button>
+      </div>
+    )
+  }
+
+  const nav = (
+    <div className="flex gap-2 pt-2 pb-1">
+      <button
+        disabled={stepIdx === 0}
+        onClick={() => setStep(stepIdx - 1)}
+        className="min-h-12 rounded-xl border border-line px-4 text-sm disabled:opacity-40"
+      >
+        → הקודם
+      </button>
+      <button
+        disabled={blocked}
+        onClick={() => {
+          if (last) complete(lesson.id)
+          setStep(stepIdx + 1)
+        }}
+        className="min-h-12 flex-1 rounded-xl bg-accent px-4 font-bold text-white disabled:opacity-40"
+      >
+        {blocked ? 'ענו נכון כדי להמשיך' : last ? 'סיום השיעור ✓' : 'הבא ←'}
+      </button>
+    </div>
+  )
+
+  return (
+    <div className="flex min-h-full flex-col gap-3">
+      <header className="flex items-start gap-2">
+        <button
+          onClick={() => open(null)}
+          className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-surface-2 text-muted"
+          aria-label="לרשימת השיעורים"
+        >
+          ☰
+        </button>
+        <div className="min-w-0 flex-1">
+          <div className="text-[11px] text-muted">
+            שיעור {n + 1} · {UNITS[lesson.unit].he}
+          </div>
+          <div dir="ltr" className="truncate text-right text-lg font-extrabold italic leading-tight">
+            {lesson.la}
+          </div>
+          <div className="text-sm text-muted">{lesson.he}</div>
+        </div>
+      </header>
+      <div className="flex gap-1" aria-label={`שלב ${stepIdx + 1} מתוך ${total}`}>
+        {lesson.steps.map((_, i) => (
+          <span
+            key={i}
+            className={`h-1.5 flex-1 rounded-full ${i < stepIdx ? 'bg-emerald-500' : i === stepIdx ? 'bg-accent' : 'bg-line'}`}
+          />
+        ))}
+      </div>
+      {stepIdx === 0 && <p className="rounded-lg bg-surface-2 p-2.5 text-sm">🎯 {lesson.goal}</p>}
+
+      <div className="flex-1">
+        {step.kind === 'read' && (
+          <div className="space-y-2">
+            <h3 className="text-base font-bold">
+              <bdi>{step.title}</bdi>
+            </h3>
+            {step.body.map((p) => (
+              <p key={p} className="text-sm leading-relaxed text-fg/90">
+                <Rich text={p} />
+              </p>
+            ))}
+            {step.focus && <p className="text-xs text-muted">👀 המבנים המודגשים בכתום במודל. אפשר לסובב ולהגדיל.</p>}
+          </div>
+        )}
+        {step.kind === 'muscle' && <MuscleStep id={step.id} note={step.note} />}
+        {step.kind === 'quiz' && (
+          <QuizStep
+            key={`${lesson.id}:${stepIdx}`}
+            step={step}
+            onAnswered={() => setAnswered(new Set(answered).add(stepIdx))}
+          />
+        )}
+      </div>
+
+      {footer ? createPortal(nav, footer) : <div className="sticky bottom-0 bg-surface">{nav}</div>}
+    </div>
+  )
+}
+
+export function Lessons() {
+  const lessonId = useStore((s) => s.learn.lessonId)
+  const lesson = lessonId ? LESSON_BY_ID.get(lessonId) : undefined
+  // a fresh player per lesson so quiz answers don't carry over
+  return lesson ? <LessonPlayer key={lesson.id} lesson={lesson} /> : <LessonsHome />
+}

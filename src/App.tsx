@@ -3,6 +3,7 @@ import { BottomSheet, type Snap } from './features/BottomSheet'
 import { HoverLabel, MobileFabs, MuscleList, ViewerControls } from './features/Controls'
 import { DetailPanel } from './features/DetailPanel'
 import { FindQuiz } from './features/FindQuiz'
+import { Lessons } from './features/Lessons'
 import { UpdateGate } from './features/UpdateGate'
 import { WhatsNew } from './features/WhatsNew'
 import { useStore, type Mode } from './store'
@@ -12,6 +13,7 @@ const Scene = lazy(() => import('./viewer/Scene'))
 
 const MODES: { id: Mode; he: string; short: string }[] = [
   { id: 'explore', he: '🔍 חקירה', short: '🔍 חקירה' },
+  { id: 'learn', he: '📚 שיעורים', short: '📚 שיעורים' },
   { id: 'find', he: '🎯 מצא את השריר', short: '🎯 מבחן' },
 ]
 
@@ -19,6 +21,7 @@ function PanelContent() {
   const mode = useStore((s) => s.mode)
   const selected = useStore((s) => s.selected)
   if (mode === 'find') return <FindQuiz />
+  if (mode === 'learn') return <Lessons />
   return selected ? <DetailPanel /> : <MuscleList />
 }
 
@@ -34,13 +37,15 @@ function MobileLayout() {
   const mode = useStore((s) => s.mode)
   const selectedId = useStore((s) => s.selected?.id ?? null)
   const feedback = useStore((s) => s.find.feedback)
+  const lessonId = useStore((s) => s.learn.lessonId)
   const [snap, setSnap] = useState<Snap>('peek')
-  const key = `${mode}:${selectedId}`
+  const key = `${mode}:${selectedId}:${mode === 'learn' ? lessonId : ''}`
+  const lessonStep = useStore((s) => s.learn.step)
   const [prevKey, setPrevKey] = useState(key)
   // open the card when something is selected, drop back to the model when cleared / switching modes
   if (key !== prevKey) {
     setPrevKey(key)
-    setSnap(selectedId && mode === 'explore' ? 'half' : 'peek')
+    setSnap((selectedId && mode === 'explore') || mode === 'learn' ? 'half' : 'peek')
   }
 
   const peek = mode === 'find' ? (feedback ? 196 : 150) : 124
@@ -53,7 +58,7 @@ function MobileLayout() {
       <div className="pointer-events-none absolute end-3 top-3 z-10">
         <MobileFabs />
       </div>
-      <BottomSheet snap={snap} onSnap={setSnap} peek={peek} contentKey={key}>
+      <BottomSheet snap={snap} onSnap={setSnap} peek={peek} contentKey={mode === 'learn' ? `${key}:${lessonStep}` : key}>
         <PanelContent />
       </BottomSheet>
     </main>

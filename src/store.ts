@@ -5,7 +5,7 @@ import { NEUTRAL_POSE, type JointPose } from './data/motions'
 import type { Level, MotionId, Muscle } from './data/types'
 
 export type Selection = { kind: 'muscle' | 'bone' | 'other'; id: string } | null
-export type Mode = 'explore' | 'find'
+export type Mode = 'explore' | 'learn' | 'find'
 
 interface FindState {
   targetId: string | null
@@ -34,6 +34,10 @@ interface AppState {
   cameraResetTick: number
   /** Pixels of the canvas covered by the mobile bottom sheet (used to centre the model above it). */
   sheetInset: number
+  /** Structures a lesson step highlights (muscle, bone or "z:" ids); everything else turns see-through. */
+  focus: string[] | null
+  /** Lesson progress. */
+  learn: { lessonId: string | null; step: number; done: string[] }
 
   select: (s: Selection) => void
   hover: (id: string | null) => void
@@ -48,6 +52,10 @@ interface AppState {
   revealFind: () => void
   resetCamera: () => void
   setSheetInset: (px: number) => void
+  setFocus: (ids: string[] | null) => void
+  openLesson: (id: string | null) => void
+  setLessonStep: (step: number) => void
+  completeLesson: (id: string) => void
 }
 
 /** Muscles that are currently rendered, given the layer toggles. */
@@ -74,6 +82,8 @@ export const useStore = create<AppState>()(
       find: emptyFind,
       cameraResetTick: 0,
       sheetInset: 0,
+      focus: null,
+      learn: { lessonId: null, step: 0, done: [] },
 
       select: (selected) => set({ selected, demo: selected?.id === get().selected?.id ? get().demo : null }),
       hover: (hovered) => set({ hovered }),
@@ -84,7 +94,7 @@ export const useStore = create<AppState>()(
       stopDemo: () => set({ demo: null }),
 
       setMode: (mode) => {
-        set({ mode, selected: null, demo: null, ghost: false })
+        set({ mode, selected: null, demo: null, ghost: false, focus: null, pose: { ...NEUTRAL_POSE } })
         if (mode === 'find') get().nextFindTarget()
       },
       nextFindTarget: () => {
@@ -113,6 +123,13 @@ export const useStore = create<AppState>()(
       },
       resetCamera: () => set({ cameraResetTick: get().cameraResetTick + 1 }),
       setSheetInset: (sheetInset) => set({ sheetInset }),
+      setFocus: (focus) => set({ focus }),
+      openLesson: (lessonId) => set({ learn: { ...get().learn, lessonId, step: 0 }, focus: null, demo: null, pose: { ...NEUTRAL_POSE } }),
+      setLessonStep: (step) => set({ learn: { ...get().learn, step } }),
+      completeLesson: (id) => {
+        const done = get().learn.done
+        if (!done.includes(id)) set({ learn: { ...get().learn, done: [...done, id] } })
+      },
       revealFind: () => set({ find: { ...get().find, revealed: true, streak: 0 } }),
     }),
     {
@@ -122,6 +139,7 @@ export const useStore = create<AppState>()(
         showSkeleton: s.showSkeleton,
         ghost: s.ghost,
         level: s.level,
+        learn: { lessonId: null, step: 0, done: s.learn.done },
         find: { ...emptyFind, score: s.find.score, attempts: s.find.attempts, best: s.find.best },
       }),
     },

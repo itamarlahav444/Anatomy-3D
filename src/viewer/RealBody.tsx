@@ -9,6 +9,9 @@ import type { Depth } from '../data/types'
 import { useStore } from '../store'
 import { live, stepPose } from './pose'
 
+export const HOME_POSITION: [number, number, number] = [0.9, 1.15, 2.9]
+export const HOME_TARGET: [number, number, number] = [0, 0.9, 0]
+
 export const MODEL_URL = `${import.meta.env.BASE_URL}models/body.glb`
 
 type Visual = 'normal' | 'hover' | 'selected' | 'dim' | 'ghost' | 'correct' | 'wrong' | 'reveal'
@@ -61,6 +64,7 @@ type Store = ReturnType<typeof useStore.getState>
 
 function isVisible(e: Entry, s: Store) {
   if (s.mode === 'explore' && s.selected?.id === e.sid) return true
+  if (s.mode === 'learn' && s.focus?.includes(e.sid)) return true
   if (e.skind === 'bone' || e.info.kind === 'bone') return s.showSkeleton
   return s.showMuscles && s.layers[e.depth - 1]
 }
@@ -71,6 +75,10 @@ function visualOf(e: Entry, s: Store): Visual {
     if (f.feedback?.clickedId === e.sid) return f.feedback.ok ? 'correct' : 'wrong'
     if (f.revealed && f.targetId === e.sid) return 'reveal'
     return s.hovered === e.sid ? 'hover' : 'normal'
+  }
+  if (s.mode === 'learn') {
+    if (!s.focus) return s.hovered === e.sid ? 'hover' : 'normal'
+    return s.focus.includes(e.sid) ? 'selected' : 'ghost'
   }
   if (!s.selected) {
     if (s.hovered === e.sid) return 'hover'
@@ -151,8 +159,9 @@ const BACK_GROUPS = new Set<GroupId>(['back_superficial', 'back_deep', 'gluteal'
 const BACK_MUSCLES = new Set(['supraspinatus', 'infraspinatus', 'teres_minor', 'teres_major'])
 
 /** Camera goal that frames one structure: its right-side part (or midline), seen from the side it is easiest to see. */
-function frameGoal(sid: string, list: Entry[], fov: number) {
-  const parts = list.filter((e) => e.sid === sid)
+function frameGoal(sids: string[], list: Entry[], fov: number) {
+  const sid = sids[0]
+  const parts = list.filter((e) => sids.includes(e.sid))
   if (!parts.length) return null
   const one = parts.filter((e) => e.info.side !== 'L')
   const use = one.length ? one : parts
@@ -166,7 +175,9 @@ function frameGoal(sid: string, list: Entry[], fov: number) {
   const radius = Math.max(0.06, hi.distanceTo(lo) / 2)
   const card = MUSCLE_BY_ID.get(sid)
   const back = card ? BACK_GROUPS.has(card.group) || BACK_MUSCLES.has(sid) : center.z < -0.06
-  const side = center.x > 0.03 ? 1 : center.x < -0.03 ? -1 : 0
+  // several structures spanning both sides: look from straight ahead/behind
+  const both = sids.length > 1 && hi.x > 0.03 && lo.x < -0.03
+  const side = both ? 0 : center.x > 0.03 ? 1 : center.x < -0.03 ? -1 : 0
   const dir = new Vector3(side * 0.45, 0.12, back ? -1 : 1).normalize()
   const dist = Math.min(2.6, Math.max(0.6, (radius / Math.sin(((fov / 2) * Math.PI) / 180)) * 1.6))
   return { target: center, position: center.clone().addScaledVector(dir, dist) }
@@ -240,15 +251,25 @@ export function RealBody() {
   useEffect(() => {
     let last: string | null = null
     const onSel = (s: Store) => {
-      const id = s.mode === 'explore' ? (s.selected?.id ?? null) : null
+      const ids = s.mode === 'explore' ? (s.selected ? [s.selected.id] : null) : s.mode === 'learn' ? s.focus : null
+      const id = ids?.join(',') ?? null
       if (id === last) return
       last = id
-      const g = id ? frameGoal(id, entries, camera.fov) : null
+      const g = ids?.length ? frameGoal(ids, entries, camera.fov) : null
       fly.current = g ? { ...g, t: 0 } : null
     }
     onSel(useStore.getState())
     return useStore.subscribe(onSel)
   }, [entries, camera])
+  // "reset view" glides back to the starting camera
+  useEffect(() => {
+    let tick = useStore.getState().cameraResetTick
+    return useStore.subscribe((s) => {
+      if (s.cameraResetTick === tick) return
+      tick = s.cameraResetTick
+      fly.current = { target: new Vector3(...HOME_TARGET), position: new Vector3(...HOME_POSITION), t: 0 }
+    })
+  }, [])
   useEffect(() => {
     if (!controls) return
     const stop = () => (fly.current = null)
@@ -301,6 +322,7 @@ export function RealBody() {
     if (!sid) return
     const st = useStore.getState()
     const kind = sid.startsWith('z:') ? 'other' : MUSCLE_BY_ID.has(sid) ? 'muscle' : 'bone'
+    if (st.mode === 'learn') return
     if (st.mode === 'find') {
       if (kind === 'muscle') st.answerFind(sid)
       return

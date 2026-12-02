@@ -1,20 +1,15 @@
 import { ContactShadows, OrbitControls, useProgress } from '@react-three/drei'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
-import { Suspense, useEffect, useRef } from 'react'
+import { Suspense, useRef } from 'react'
 import type { PerspectiveCamera } from 'three'
 import { useStore } from '../store'
-import { RealBody } from './RealBody'
+import { HOME_POSITION, HOME_TARGET, RealBody } from './RealBody'
 
 /** Camera reset + keeps the model centred in the part of the canvas not covered by the bottom sheet. */
 function CameraRig() {
-  const controls = useThree((s) => s.controls) as unknown as { reset: () => void } | null
   const camera = useThree((s) => s.camera) as PerspectiveCamera
   const size = useThree((s) => s.size)
-  const tick = useStore((s) => s.cameraResetTick)
   const offset = useRef(0)
-  useEffect(() => {
-    if (tick) controls?.reset()
-  }, [tick, controls])
   useFrame((_, dt) => {
     const target = Math.min(useStore.getState().sheetInset, size.height * 0.7)
     if (Math.abs(target - offset.current) < 0.5 && camera.view?.enabled === target > 0) return
@@ -53,7 +48,7 @@ export default function Scene() {
     <div className="relative h-full w-full">
       <Canvas
         dpr={[1, 2]}
-        camera={{ position: [0.9, 1.15, 2.9], fov: 36, near: 0.01, far: 30 }}
+        camera={{ position: HOME_POSITION, fov: 36, near: 0.01, far: 30 }}
         onPointerMissed={(e) => {
           if (e.type === 'click' && useStore.getState().mode === 'explore') select(null)
         }}
@@ -68,7 +63,7 @@ export default function Scene() {
           <ContactShadows position={[0, 0.005, 0]} opacity={0.3} scale={2.4} blur={2.4} far={1.5} frames={1} />
         </Suspense>
         <CameraRig />
-        <OrbitControls makeDefault target={[0, 0.9, 0]} enableDamping minDistance={0.2} maxDistance={6} />
+        <OrbitControls makeDefault target={HOME_TARGET} enableDamping minDistance={0.2} maxDistance={6} />
       </Canvas>
       <LoadingOverlay />
     </div>

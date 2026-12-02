@@ -100,6 +100,8 @@ export function BottomSheet({ snap, onSnap, peek, contentKey, children }: {
       >
         {children}
       </div>
+      {/* fixed action bar that panels (e.g. a lesson's Back/Next) can portal into */}
+      <div id="sheet-footer" className="shrink-0 border-t border-line px-4 pb-[max(0.5rem,env(safe-area-inset-bottom))] empty:hidden" />
     </div>
   )
 }
