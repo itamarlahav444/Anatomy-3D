@@ -7,6 +7,8 @@ Add notes for upcoming work under **Unreleased**; CI moves them under the new ve
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-02
+
 - תיקון כתובת האתר החי ב-README
 
 ## [0.1.0] - 2026-12-02
