@@ -7,6 +7,8 @@ Add notes for upcoming work under **Unreleased**; CI moves them under the new ve
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-02
+
 - שמות בשלוש שפות לפי הסדר: לטינית (גדול ובולט), אנגלית ועברית – בכרטיס השריר והעצם, ברשימה, במבחן ובתוויות
 - שמות אנגליים מוכרים לכל שריר ועצם (למשל Outer quad, Tailor's muscle, Kneecap)
 - תחילה, אחיזה ועצבוב: המונח הבינלאומי ראשון והעברית מתחתיו
