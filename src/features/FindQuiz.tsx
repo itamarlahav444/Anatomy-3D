@@ -1,5 +1,6 @@
 import { MUSCLE_BY_ID } from '../data'
 import { useStore } from '../store'
+import { NameBlock } from './Names'
 
 /** "Find the muscle" mode: the user must locate the named muscle on the 3D model. */
 export function FindQuiz() {
@@ -18,10 +19,7 @@ export function FindQuiz() {
       <div className="flex items-center gap-3 rounded-xl border border-accent/40 bg-accent/10 p-3">
         <div className="min-w-0 flex-1">
           <div className="text-xs font-bold text-muted">🎯 הקישו על:</div>
-          <div className="truncate text-xl font-extrabold leading-tight">{target.he}</div>
-          <div dir="ltr" className="truncate text-left text-sm italic text-muted">
-            {target.la}
-          </div>
+          <NameBlock item={target} size="lg" />
         </div>
         <button
           onClick={next}
@@ -35,7 +33,7 @@ export function FindQuiz() {
         <div
           className={`rounded-lg p-2.5 text-sm ${find.feedback.ok ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300' : 'bg-red-500/15 text-red-700 dark:text-red-300'}`}
         >
-          {find.feedback.ok ? '✔ נכון! כל הכבוד.' : `✘ זה ${clicked?.he} (${clicked?.la}). נסו שוב.`}
+          {find.feedback.ok ? '✔ נכון! כל הכבוד.' : `✘ זה ${clicked?.la} (${clicked?.he}). נסו שוב.`}
         </div>
       )}
       {find.revealed && <div className="rounded-lg bg-amber-500/15 p-2.5 text-sm">השריר מסומן בצהוב על המודל.</div>}

@@ -69,5 +69,6 @@ export interface Bone {
   id: string
   he: string
   la: string
+  en: string
   landmarks: Term[]
 }

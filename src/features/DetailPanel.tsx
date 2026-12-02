@@ -3,15 +3,14 @@ import { BONE_BY_ID, DEPTH_LABEL, GROUPS, MOTIONS, MUSCLE_BY_ID, MUSCLES } from 
 import type { Muscle, Term } from '../data/types'
 import { useStore } from '../store'
 import { live } from '../viewer/pose'
+import { NameBlock } from './Names'
 
 function Section({ title, en, children }: { title: string; en: string; children: ReactNode }) {
   return (
     <section className="border-t border-line pt-3">
       <h3 className="mb-1.5 flex items-baseline gap-2 text-sm font-bold text-accent">
-        {title}
-        <span dir="ltr" className="text-xs font-normal text-muted">
-          {en}
-        </span>
+        <span dir="ltr">{en}</span>
+        <span className="text-xs font-normal text-muted">{title}</span>
       </h3>
       {children}
     </section>
@@ -22,11 +21,11 @@ function TermList({ items }: { items: Term[] }) {
   return (
     <ul className="space-y-1.5">
       {items.map((x, i) => (
-        <li key={i} className="text-sm leading-snug">
-          <div>{x.he}</div>
-          <div dir="ltr" className="text-left text-xs text-muted">
+        <li key={i} className="leading-snug">
+          <div dir="ltr" className="text-right text-sm font-medium">
             {x.la}
           </div>
+          <div className="text-xs text-muted">{x.he}</div>
         </li>
       ))}
     </ul>
@@ -47,10 +46,13 @@ function MuscleChips({ ids, tone }: { ids: string[]; tone: 'syn' | 'ant' }) {
           <button
             key={id}
             onClick={() => select({ kind: 'muscle', id })}
-            className={`min-h-8 rounded-full border px-3 py-1 text-xs hover:brightness-110 ${cls}`}
-            title={m.la}
+            className={`flex min-h-9 flex-col items-center rounded-2xl border px-3 py-1 leading-tight hover:brightness-110 ${cls}`}
+            title={m.en}
           >
-            {m.he}
+            <span dir="ltr" className="text-xs font-bold italic">
+              {m.la}
+            </span>
+            <span className="text-[10px] opacity-80">{m.he}</span>
           </button>
         ) : (
           <span key={id} dir="ltr" className={`rounded-full border px-2.5 py-0.5 text-xs opacity-80 ${cls}`}>
@@ -100,15 +102,19 @@ function MuscleCard({ m }: { m: Muscle }) {
   return (
     <div className="space-y-3">
       <header>
-        <div className="flex flex-wrap items-center gap-1.5 pe-12 text-[11px]">
-          <span className="rounded bg-surface-2 px-1.5 py-0.5">{GROUPS[m.group].he}</span>
-          {m.family && <span className="rounded bg-accent/15 px-1.5 py-0.5 text-accent">{m.family.he}</span>}
+        <h2 className="sr-only">{m.la}</h2>
+        <NameBlock item={m} className="pe-12" />
+        <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[11px]">
+          {m.family && (
+            <span dir="ltr" className="rounded bg-accent/15 px-1.5 py-0.5 font-bold text-accent" title={m.family.he}>
+              {m.family.la}
+            </span>
+          )}
+          <span className="rounded bg-surface-2 px-1.5 py-0.5" title={GROUPS[m.group].la}>
+            {GROUPS[m.group].he}
+          </span>
           <span className="rounded bg-surface-2 px-1.5 py-0.5">{DEPTH_LABEL[m.depth]}</span>
           <span className="rounded bg-surface-2 px-1.5 py-0.5">רמה {m.level}</span>
-        </div>
-        <h2 className="mt-2 pe-12 text-2xl font-extrabold leading-tight">{m.he}</h2>
-        <div dir="ltr" className="text-left text-base italic text-muted">
-          {m.la}
         </div>
       </header>
 
@@ -126,10 +132,8 @@ function MuscleCard({ m }: { m: Muscle }) {
                 }`}
               >
                 {active ? '■ ' : '▶ '}
-                {MOTIONS[id].he}
-                <span dir="ltr" className="ms-1 opacity-70">
-                  ({MOTIONS[id].la})
-                </span>
+                <span dir="ltr">{MOTIONS[id].la}</span>
+                <span className="ms-1 text-xs opacity-70">{MOTIONS[id].he}</span>
               </button>
             )
           })}
@@ -146,13 +150,13 @@ function MuscleCard({ m }: { m: Muscle }) {
       <Section title="עצבוב" en="Innervation">
         <ul className="space-y-1.5">
           {m.innervation.map((n, i) => (
-            <li key={i} className="text-sm">
-              <div>
-                {n.nerve.he} <span className="font-mono text-xs text-accent">{n.roots}</span>
-                {n.note && <span className="text-xs text-muted"> · {n.note}</span>}
+            <li key={i}>
+              <div dir="ltr" className="text-right text-sm font-medium">
+                {n.nerve.la} <span className="font-mono text-xs text-accent">({n.roots})</span>
               </div>
-              <div dir="ltr" className="text-left text-xs text-muted">
-                {n.nerve.la} ({n.roots})
+              <div className="text-xs text-muted">
+                {n.nerve.he}
+                {n.note && <span> · {n.note}</span>}
               </div>
             </li>
           ))}
@@ -223,11 +227,8 @@ function BoneCard({ id }: { id: string }) {
   return (
     <div className="space-y-3">
       <header>
-        <span className="rounded bg-surface-2 px-1.5 py-0.5 text-[11px]">עצם</span>
-        <h2 className="mt-2 text-2xl font-extrabold">{b.he}</h2>
-        <div dir="ltr" className="text-left italic text-muted">
-          {b.la}
-        </div>
+        <NameBlock item={b} className="pe-12" />
+        <span className="mt-2 inline-block rounded bg-surface-2 px-1.5 py-0.5 text-[11px]">Os · עצם</span>
       </header>
       <Section title="נקודות ציון" en="Landmarks">
         <TermList items={b.landmarks} />

@@ -43,7 +43,7 @@ function MobileLayout() {
     setSnap(selectedId && mode === 'explore' ? 'half' : 'peek')
   }
 
-  const peek = mode === 'find' ? (feedback ? 176 : 128) : 124
+  const peek = mode === 'find' ? (feedback ? 196 : 150) : 124
 
   return (
     <main className="relative min-h-0 flex-1 overflow-hidden">
