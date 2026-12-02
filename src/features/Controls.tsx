@@ -7,7 +7,7 @@ function Toggle({ on, onChange, label }: { on: boolean; onChange: (v: boolean) =
   return (
     <button
       onClick={() => onChange(!on)}
-      className={`rounded-lg border px-2.5 py-1 text-xs font-medium transition ${
+      className={`min-h-9 rounded-lg border px-3 py-1 text-sm font-medium transition ${
         on ? 'border-accent bg-accent/15 text-accent' : 'border-line text-muted hover:border-accent'
       }`}
       aria-pressed={on}
@@ -19,68 +19,55 @@ function Toggle({ on, onChange, label }: { on: boolean; onChange: (v: boolean) =
 
 const PEEL_LABELS = ['כל השכבות', 'ללא שטחיים', 'עמוקים בלבד']
 
-/** Floating layer / level / joint controls over the 3D canvas. */
-export function ViewerControls() {
+/** Layer / level / joint settings, shared by the desktop panel and the mobile popover. */
+function ViewSettings() {
   const s = useStore()
   const [jointsOpen, setJointsOpen] = useState(false)
-  const [open, setOpen] = useState(() => typeof window === 'undefined' || window.innerWidth >= 768)
-  if (!open)
-    return (
-      <button
-        onClick={() => setOpen(true)}
-        className="pointer-events-auto rounded-xl border border-line bg-surface/90 px-3 py-1.5 text-sm font-bold shadow-lg backdrop-blur"
-      >
-        ⚙ שכבות ותצוגה
-      </button>
-    )
   return (
-    <div className="pointer-events-auto w-[min(100%,330px)] space-y-2.5 rounded-xl border border-line bg-surface/90 p-3 text-sm shadow-lg backdrop-blur">
-      <div className="flex items-center justify-between">
-        <span className="text-xs font-bold text-muted">שכבות ותצוגה</span>
-        <button onClick={() => setOpen(false)} className="text-muted" aria-label="מזעור">
-          ▴
-        </button>
-      </div>
+    <div className="space-y-3">
       <div className="flex flex-wrap gap-1.5">
         <Toggle on={s.showSkeleton} onChange={(v) => s.set({ showSkeleton: v })} label="🦴 שלד" />
         <Toggle on={s.showMuscles} onChange={(v) => s.set({ showMuscles: v })} label="💪 שרירים" />
         {s.mode === 'explore' && <Toggle on={s.ghost} onChange={(v) => s.set({ ghost: v })} label="👻 מצב רנטגן" />}
       </div>
-      <label className="block">
-        <div className="mb-1 flex justify-between text-xs">
-          <span className="font-bold">קילוף שכבות</span>
-          <span className="text-muted">{PEEL_LABELS[s.peel]}</span>
-        </div>
-        <input
-          type="range"
-          min={0}
-          max={2}
-          step={1}
-          value={s.peel}
-          onChange={(e) => s.set({ peel: Number(e.target.value) as 0 | 1 | 2 })}
-          className="w-full accent-[var(--accent)]"
-        />
-      </label>
-      <label className="block text-xs">
-        <span className="mb-1 block font-bold">רמת לימוד</span>
-        <select
-          value={s.level}
-          onChange={(e) => s.set({ level: Number(e.target.value) as 1 | 2 | 3 })}
-          className="w-full rounded-md border border-line bg-surface px-2 py-1"
-        >
-          {LEVELS.map((l) => (
-            <option key={l.id} value={l.id}>
-              {l.he} {l.id < 3 ? '' : '(הכול)'}
-            </option>
-          ))}
-        </select>
-      </label>
       <div>
-        <button onClick={() => setJointsOpen(!jointsOpen)} className="text-xs font-bold text-accent">
+        <div className="mb-1.5 flex justify-between text-xs">
+          <span className="font-bold">קילוף שכבות</span>
+        </div>
+        <div className="grid grid-cols-3 gap-1 rounded-lg bg-surface-2 p-1">
+          {PEEL_LABELS.map((l, i) => (
+            <button
+              key={l}
+              onClick={() => s.set({ peel: i as 0 | 1 | 2 })}
+              className={`min-h-9 rounded-md px-1 text-xs font-medium ${s.peel === i ? 'bg-surface text-accent shadow' : 'text-muted'}`}
+            >
+              {l}
+            </button>
+          ))}
+        </div>
+      </div>
+      <div>
+        <span className="mb-1.5 block text-xs font-bold">רמת לימוד</span>
+        <div className="grid grid-cols-3 gap-1 rounded-lg bg-surface-2 p-1">
+          {LEVELS.map((l) => (
+            <button
+              key={l.id}
+              onClick={() => s.set({ level: l.id })}
+              title={l.desc}
+              className={`min-h-9 rounded-md px-1 text-xs font-medium ${s.level === l.id ? 'bg-surface text-accent shadow' : 'text-muted'}`}
+            >
+              {l.he}
+            </button>
+          ))}
+        </div>
+        <p className="mt-1 text-[11px] text-muted">{LEVELS.find((l) => l.id === s.level)?.desc}</p>
+      </div>
+      <div>
+        <button onClick={() => setJointsOpen(!jointsOpen)} className="min-h-9 text-xs font-bold text-accent">
           {jointsOpen ? '▾' : '◂'} הנעת מפרקים ידנית
         </button>
         {jointsOpen && (
-          <div className="mt-2 space-y-1.5">
+          <div className="mt-1 space-y-2">
             {(Object.keys(JOINT_LIMITS) as (keyof JointPose)[]).map((k) => (
               <label key={k} className="block text-xs">
                 <div className="flex justify-between">
@@ -94,16 +81,86 @@ export function ViewerControls() {
                   max={JOINT_LIMITS[k].max}
                   value={s.pose[k]}
                   onChange={(e) => s.setPose({ [k]: Number(e.target.value) })}
-                  className="w-full accent-[var(--accent)]"
+                  className="h-7 w-full accent-[var(--accent)]"
                 />
               </label>
             ))}
-            <button onClick={s.resetPose} className="text-xs text-muted underline">
+            <button onClick={s.resetPose} className="min-h-9 text-xs text-muted underline">
               חזרה למנח אנטומי
             </button>
           </div>
         )}
       </div>
+    </div>
+  )
+}
+
+/** Desktop: a floating settings card over the canvas. */
+export function ViewerControls() {
+  const [open, setOpen] = useState(true)
+  const resetCamera = useStore((s) => s.resetCamera)
+  return (
+    <div className="pointer-events-auto w-[320px] rounded-xl border border-line bg-surface/90 p-3 text-sm shadow-lg backdrop-blur">
+      <div className="flex items-center justify-between">
+        <span className="text-xs font-bold text-muted">שכבות ותצוגה</span>
+        <span className="flex gap-1">
+          <button onClick={resetCamera} className="rounded px-1.5 text-xs text-muted hover:bg-surface-2" title="איפוס מבט">
+            ⟲ מבט
+          </button>
+          <button onClick={() => setOpen(!open)} className="rounded px-1.5 text-muted hover:bg-surface-2" aria-label="מזעור">
+            {open ? '▴' : '▾'}
+          </button>
+        </span>
+      </div>
+      {open && (
+        <div className="mt-2.5">
+          <ViewSettings />
+        </div>
+      )}
+    </div>
+  )
+}
+
+function Fab({ on, onClick, label, children }: { on?: boolean; onClick: () => void; label: string; children: string }) {
+  return (
+    <button
+      onClick={onClick}
+      aria-label={label}
+      aria-pressed={on}
+      className={`grid h-12 w-12 place-items-center rounded-full border text-xl shadow-lg backdrop-blur transition active:scale-95 ${
+        on ? 'border-accent bg-accent text-white' : 'border-line bg-surface/90'
+      }`}
+    >
+      {children}
+    </button>
+  )
+}
+
+/** Mobile: a column of large round buttons; the settings icon opens a popover. */
+export function MobileFabs() {
+  const s = useStore()
+  const [open, setOpen] = useState(false)
+  return (
+    <div className="pointer-events-auto flex flex-col items-end gap-2">
+      <Fab on={open} onClick={() => setOpen(!open)} label="שכבות ותצוגה">
+        ☰
+      </Fab>
+      {open && (
+        <div className="absolute end-14 top-0 max-h-[60dvh] w-[min(80vw,300px)] overflow-y-auto rounded-2xl border border-line bg-surface/95 p-3 text-sm shadow-2xl backdrop-blur">
+          <ViewSettings />
+        </div>
+      )}
+      <Fab on={s.showSkeleton} onClick={() => s.set({ showSkeleton: !s.showSkeleton })} label="שלד">
+        🦴
+      </Fab>
+      {s.mode === 'explore' && (
+        <Fab on={s.ghost} onClick={() => s.set({ ghost: !s.ghost })} label="מצב רנטגן">
+          👻
+        </Fab>
+      )}
+      <Fab onClick={s.resetCamera} label="איפוס מבט">
+        ⟲
+      </Fab>
     </div>
   )
 }
@@ -135,20 +192,23 @@ export function MuscleList() {
     <div className="space-y-3">
       <div>
         <h2 className="text-lg font-extrabold">גפה תחתונה</h2>
-        <p className="text-sm text-muted">לחצו על שריר במודל או ברשימה. גררו לסיבוב, גלגלת לזום, קליק ימני להזזה.</p>
+        <p className="text-sm text-muted">
+          <span className="md:hidden">הקישו על שריר במודל או ברשימה. אצבע אחת לסיבוב, שתיים לזום והזזה.</span>
+          <span className="hidden md:inline">לחצו על שריר במודל או ברשימה. גררו לסיבוב, גלגלת לזום, קליק ימני להזזה.</span>
+        </p>
       </div>
       <input
         value={q}
         onChange={(e) => setQ(e.target.value)}
         placeholder="חיפוש שריר (עברית / Latin)…"
-        className="w-full rounded-lg border border-line bg-surface px-3 py-1.5 text-sm"
+        className="w-full rounded-lg border border-line bg-surface px-3 py-2 text-base md:text-sm"
       />
       <ul className="divide-y divide-line">
         {list.map((m) => (
           <li key={m.id}>
             <button
               onClick={() => select({ kind: 'muscle', id: m.id })}
-              className={`flex w-full items-center justify-between gap-2 px-1 py-2 text-start hover:bg-surface-2 ${visible.has(m.id) ? '' : 'opacity-45'}`}
+              className={`flex min-h-12 w-full items-center justify-between gap-2 px-1 py-2 text-start hover:bg-surface-2 ${visible.has(m.id) ? '' : 'opacity-45'}`}
             >
               <span className="flex items-center gap-2">
                 <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: m.color }} />

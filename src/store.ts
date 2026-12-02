@@ -30,6 +30,10 @@ interface AppState {
   demo: { motion: MotionId; startedAt: number } | null
   mode: Mode
   find: FindState
+  /** Incremented to ask the 3D view to return to its starting camera. */
+  cameraResetTick: number
+  /** Pixels of the canvas covered by the mobile bottom sheet (used to centre the model above it). */
+  sheetInset: number
 
   select: (s: Selection) => void
   hover: (id: string | null) => void
@@ -42,6 +46,8 @@ interface AppState {
   nextFindTarget: () => void
   answerFind: (clickedId: string) => void
   revealFind: () => void
+  resetCamera: () => void
+  setSheetInset: (px: number) => void
 }
 
 /** Muscles that are currently rendered, given the level filter and peel slider. */
@@ -66,6 +72,8 @@ export const useStore = create<AppState>()(
       demo: null,
       mode: 'explore',
       find: emptyFind,
+      cameraResetTick: 0,
+      sheetInset: 0,
 
       select: (selected) => set({ selected, demo: selected?.id === get().selected?.id ? get().demo : null }),
       hover: (hovered) => set({ hovered }),
@@ -103,6 +111,8 @@ export const useStore = create<AppState>()(
           },
         })
       },
+      resetCamera: () => set({ cameraResetTick: get().cameraResetTick + 1 }),
+      setSheetInset: (sheetInset) => set({ sheetInset }),
       revealFind: () => set({ find: { ...get().find, revealed: true, streak: 0 } }),
     }),
     {

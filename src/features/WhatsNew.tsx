@@ -25,7 +25,7 @@ function parseChangelog(md: string): Release[] {
 const RELEASES = parseChangelog(changelog)
 const SEEN_KEY = 'anatomy3d-seen-version'
 
-export function WhatsNew() {
+export function WhatsNew({ compact = false }: { compact?: boolean }) {
   const [open, setOpen] = useState(false)
   const [unseen, setUnseen] = useState(() => {
     try {
@@ -47,10 +47,10 @@ export function WhatsNew() {
     <div className="relative">
       <button
         onClick={toggle}
-        className="flex items-center gap-1.5 rounded-full border border-line bg-surface px-2.5 py-1 text-xs hover:border-accent"
+        className="flex min-h-9 items-center gap-1.5 rounded-full border border-line bg-surface px-2.5 py-1 text-xs hover:border-accent"
       >
         {unseen && <span className="h-2 w-2 animate-pulse rounded-full bg-accent" />}
-        <span>מה חדש</span>
+        {!compact && <span>מה חדש</span>}
         <span dir="ltr" className="font-mono text-muted">
           v{__APP_VERSION__}
         </span>

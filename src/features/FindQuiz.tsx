@@ -12,17 +12,23 @@ export function FindQuiz() {
 
   if (!target) return <div className="text-sm text-muted">אין שרירים גלויים – שנו את רמת הלימוד או את קילוף השכבות.</div>
 
+  const done = find.feedback?.ok || find.revealed
   return (
-    <div className="space-y-4">
-      <div>
-        <div className="text-xs font-bold text-muted">🎯 מצא את השריר</div>
-        <div className="mt-1 text-sm">לחצו על השריר במודל (אפשר לסובב ולקלף שכבות):</div>
-        <div className="mt-2 rounded-xl border border-accent/40 bg-accent/10 p-3 text-center">
-          <div className="text-2xl font-extrabold">{target.he}</div>
-          <div dir="ltr" className="italic text-muted">
+    <div className="space-y-3">
+      <div className="flex items-center gap-3 rounded-xl border border-accent/40 bg-accent/10 p-3">
+        <div className="min-w-0 flex-1">
+          <div className="text-xs font-bold text-muted">🎯 הקישו על:</div>
+          <div className="truncate text-xl font-extrabold leading-tight">{target.he}</div>
+          <div dir="ltr" className="truncate text-left text-sm italic text-muted">
             {target.la}
           </div>
         </div>
+        <button
+          onClick={next}
+          className={`min-h-11 shrink-0 rounded-lg px-4 text-sm font-bold ${done ? 'bg-accent text-white' : 'border border-line bg-surface'}`}
+        >
+          {done ? 'הבא ←' : 'דלג'}
+        </button>
       </div>
 
       {find.feedback && (
@@ -33,17 +39,11 @@ export function FindQuiz() {
         </div>
       )}
       {find.revealed && <div className="rounded-lg bg-amber-500/15 p-2.5 text-sm">השריר מסומן בצהוב על המודל.</div>}
-
-      <div className="flex gap-2">
-        <button onClick={next} className="flex-1 rounded-lg bg-accent px-3 py-2 text-sm font-bold text-white">
-          {find.feedback?.ok || find.revealed ? 'השריר הבא ←' : 'דלג'}
+      {!done && (
+        <button onClick={reveal} className="min-h-11 w-full rounded-lg border border-line text-sm">
+          הראו לי איפה הוא
         </button>
-        {!find.feedback?.ok && !find.revealed && (
-          <button onClick={reveal} className="rounded-lg border border-line px-3 py-2 text-sm">
-            הראה לי
-          </button>
-        )}
-      </div>
+      )}
 
       <div className="grid grid-cols-3 gap-2 text-center text-xs">
         <div className="rounded-lg bg-surface-2 p-2">
@@ -59,6 +59,7 @@ export function FindQuiz() {
           שיא רצף
         </div>
       </div>
+      <p className="text-xs text-muted">אפשר לסובב את המודל ולקלף שכבות (☰) כדי להגיע לשרירים עמוקים.</p>
     </div>
   )
 }

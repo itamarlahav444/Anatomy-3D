@@ -27,7 +27,7 @@ function useBoneHandlers(id: string) {
     },
     onPointerOver: (e: ThreeEvent<PointerEvent>) => {
       e.stopPropagation()
-      hover(`bone:${id}`)
+      if (e.pointerType === 'mouse') hover(`bone:${id}`)
     },
     onPointerOut: () => hover(null),
   }

@@ -139,7 +139,8 @@ export function MuscleMesh({ muscle, side, register }: {
           onClick={onClick}
           onPointerOver={(e) => {
             e.stopPropagation()
-            hover(muscle.id)
+            // touch "hover" sticks after a tap on iOS, so only highlight for a real mouse
+            if (e.pointerType === 'mouse') hover(muscle.id)
           }}
           onPointerOut={() => hover(null)}
           ref={(m: Mesh | null) => {

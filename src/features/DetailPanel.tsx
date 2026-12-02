@@ -47,7 +47,7 @@ function MuscleChips({ ids, tone }: { ids: string[]; tone: 'syn' | 'ant' }) {
           <button
             key={id}
             onClick={() => select({ kind: 'muscle', id })}
-            className={`rounded-full border px-2.5 py-0.5 text-xs hover:brightness-110 ${cls}`}
+            className={`min-h-8 rounded-full border px-3 py-1 text-xs hover:brightness-110 ${cls}`}
             title={m.la}
           >
             {m.he}
@@ -100,13 +100,13 @@ function MuscleCard({ m }: { m: Muscle }) {
   return (
     <div className="space-y-3">
       <header>
-        <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
+        <div className="flex flex-wrap items-center gap-1.5 pe-12 text-[11px]">
           <span className="rounded bg-surface-2 px-1.5 py-0.5">{GROUPS[m.group].he}</span>
           {m.family && <span className="rounded bg-accent/15 px-1.5 py-0.5 text-accent">{m.family.he}</span>}
           <span className="rounded bg-surface-2 px-1.5 py-0.5">{DEPTH_LABEL[m.depth]}</span>
           <span className="rounded bg-surface-2 px-1.5 py-0.5">רמה {m.level}</span>
         </div>
-        <h2 className="mt-2 text-2xl font-extrabold leading-tight">{m.he}</h2>
+        <h2 className="mt-2 pe-12 text-2xl font-extrabold leading-tight">{m.he}</h2>
         <div dir="ltr" className="text-left text-base italic text-muted">
           {m.la}
         </div>
@@ -121,7 +121,7 @@ function MuscleCard({ m }: { m: Muscle }) {
               <button
                 key={id}
                 onClick={() => (active ? stopDemo() : playDemo(id))}
-                className={`rounded-lg border px-2.5 py-1 text-xs font-medium transition ${
+                className={`min-h-10 rounded-lg border px-3 py-1 text-sm font-medium transition ${
                   active ? 'border-accent bg-accent text-white' : 'border-line hover:border-accent'
                 }`}
               >
@@ -250,7 +250,7 @@ export function DetailPanel() {
     <div className="relative">
       <button
         onClick={() => select(null)}
-        className="absolute end-0 top-0 rounded-md px-2 py-1 text-lg text-muted hover:bg-surface-2"
+        className="absolute end-0 top-0 grid h-10 w-10 place-items-center rounded-full bg-surface-2 text-lg text-muted"
         aria-label="סגירה"
       >
         ✕

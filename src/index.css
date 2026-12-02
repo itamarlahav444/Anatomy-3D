@@ -44,6 +44,9 @@ body,
 }
 
 body {
+  overflow: hidden;
+  overscroll-behavior: none;
+  -webkit-tap-highlight-color: transparent;
   font-family: var(--font-sans);
   background: var(--bg);
   color: var(--fg);
