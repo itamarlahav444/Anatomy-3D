@@ -27,10 +27,19 @@ joints move. Every quiz mode is generated from the same data.
 
 ### 3D models
 
-The MVP uses procedurally generated meshes so the release loop works with no large assets. The plan is to swap in
-per-region GLB exports from [Z-Anatomy](https://github.com/LluisV/Z-Anatomy) (CC BY-SA 4.0, derived from
-BodyParts3D) keeping the same ids, so the panel and quizzes keep working. Any such assets will be credited here
-and keep their CC BY-SA licence.
+The body is a single skinned GLB (`public/models/body.glb`, about 7 MB, 614 structures) built by
+`scripts/build-model.mjs` from:
+
+- [Z-Anatomy](https://github.com/LluisV/Z-Anatomy) by Lluís Vinent, licensed CC BY-SA 4.0 (bones and muscles of the whole body).
+- [BodyParts3D](https://lifesciencedb.jp/bp3d/), © The Database Center for Life Science, licensed CC BY-SA 2.1 JP (tensor fasciae latae).
+
+The script classifies every mesh, adds a 13-joint skeleton (hips, knees, ankles, shoulders, elbows, wrists),
+weights each muscle to the limb chain it lies on, and compresses the result with meshopt. The files in
+`public/models/` are a derivative work and are shared under CC BY-SA 4.0. Rebuild with:
+
+```bash
+node scripts/build-model.mjs <z-anatomy-body.glb> [bodyparts3d-stl-dir]
+```
 
 ## Development
 

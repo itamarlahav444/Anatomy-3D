@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { LEVELS, MUSCLE_BY_ID } from '../data'
+import { LEVELS, MUSCLE_BY_ID, REGIONS } from '../data'
+import type { Region } from '../data/types'
 import { JOINT_LIMITS, type JointPose } from '../data/motions'
 import { useStore, visibleMuscles } from '../store'
 import { NameBlock } from './Names'
@@ -18,7 +19,11 @@ function Toggle({ on, onChange, label }: { on: boolean; onChange: (v: boolean) =
   )
 }
 
-const PEEL_LABELS = ['כל השכבות', 'ללא שטחיים', 'עמוקים בלבד']
+const LAYERS = [
+  { la: 'Superficial', he: 'שטחי', eg: 'Deltoid, Pec major, Latissimus, Rectus abdominis, Quadriceps' },
+  { la: 'Intermediate', he: 'ביניים', eg: 'Erector spinae, Rhomboids, Rotator cuff, Internal oblique, Soleus' },
+  { la: 'Deep', he: 'עמוק', eg: 'Quadratus lumborum, Multifidus, Transversus abdominis, Iliopsoas, Diaphragm' },
+] as const
 
 /** Layer / level / joint settings, shared by the desktop panel and the mobile popover. */
 function ViewSettings() {
@@ -32,20 +37,44 @@ function ViewSettings() {
         {s.mode === 'explore' && <Toggle on={s.ghost} onChange={(v) => s.set({ ghost: v })} label="👻 מצב רנטגן" />}
       </div>
       <div>
-        <div className="mb-1.5 flex justify-between text-xs">
-          <span className="font-bold">קילוף שכבות</span>
+        <div className="mb-1.5 flex items-center justify-between text-xs">
+          <span className="font-bold">שכבות שרירים</span>
+          <span className="flex gap-1">
+            <button className="rounded px-1.5 text-accent" onClick={() => s.set({ layers: [true, true, true] })}>
+              הכל
+            </button>
+            <button className="rounded px-1.5 text-accent" onClick={() => s.set({ layers: [false, false, true] })}>
+              רק עמוק
+            </button>
+          </span>
         </div>
         <div className="grid grid-cols-3 gap-1 rounded-lg bg-surface-2 p-1">
-          {PEEL_LABELS.map((l, i) => (
-            <button
-              key={l}
-              onClick={() => s.set({ peel: i as 0 | 1 | 2 })}
-              className={`min-h-9 rounded-md px-1 text-xs font-medium ${s.peel === i ? 'bg-surface text-accent shadow' : 'text-muted'}`}
-            >
-              {l}
-            </button>
-          ))}
+          {LAYERS.map((l, i) => {
+            const on = s.layers[i]
+            return (
+              <button
+                key={l.la}
+                aria-pressed={on}
+                onClick={() => {
+                  const next = [...s.layers] as [boolean, boolean, boolean]
+                  next[i] = !on
+                  s.set({ layers: next })
+                }}
+                className={`flex min-h-11 flex-col items-center justify-center rounded-md px-1 leading-tight ${on ? 'bg-surface text-accent shadow' : 'text-muted line-through opacity-70'}`}
+              >
+                <span dir="ltr" className="text-xs font-bold italic">
+                  {l.la}
+                </span>
+                <span className="text-[11px]">{l.he}</span>
+              </button>
+            )
+          })}
         </div>
+        <p dir="ltr" className="mt-1 text-right text-[11px] leading-snug text-muted">
+          {LAYERS.filter((_, i) => s.layers[i])
+            .map((l) => l.eg)
+            .join(' · ') || 'No muscle layers shown'}
+        </p>
       </div>
       <div>
         <span className="mb-1.5 block text-xs font-bold">רמת לימוד</span>
@@ -143,11 +172,24 @@ export function MobileFabs() {
   const [open, setOpen] = useState(false)
   return (
     <div className="pointer-events-auto flex flex-col items-end gap-2">
-      <Fab on={open} onClick={() => setOpen(!open)} label="שכבות ותצוגה">
-        ☰
-      </Fab>
+      {open && <div className="fixed inset-0 z-30" onClick={() => setOpen(false)} aria-hidden />}
+      <div className="relative z-40">
+        <Fab on={open} onClick={() => setOpen(!open)} label={open ? 'סגירה' : 'שכבות ותצוגה'}>
+          {open ? '✕' : '☰'}
+        </Fab>
+      </div>
       {open && (
-        <div className="absolute end-14 top-0 max-h-[60dvh] w-[min(80vw,300px)] overflow-y-auto rounded-2xl border border-line bg-surface/95 p-3 text-sm shadow-2xl backdrop-blur">
+        <div className="absolute end-14 top-0 z-40 max-h-[60dvh] w-[min(80vw,300px)] overflow-y-auto rounded-2xl border border-line bg-surface/95 p-3 text-sm shadow-2xl backdrop-blur">
+          <div className="mb-2 flex items-center justify-between">
+            <span className="text-xs font-bold text-muted">שכבות ותצוגה</span>
+            <button
+              onClick={() => setOpen(false)}
+              className="grid h-9 w-9 place-items-center rounded-full bg-surface-2 text-base text-muted"
+              aria-label="סגירה"
+            >
+              ✕
+            </button>
+          </div>
           <ViewSettings />
         </div>
       )}
@@ -184,26 +226,41 @@ export function HoverLabel() {
 
 export function MuscleList() {
   const level = useStore((s) => s.level)
-  const peel = useStore((s) => s.peel)
+  const layers = useStore((s) => s.layers)
   const showMuscles = useStore((s) => s.showMuscles)
   const select = useStore((s) => s.select)
   const [q, setQ] = useState('')
-  const visible = new Set(visibleMuscles({ level, peel, showMuscles }).map((m) => m.id))
+  const [region, setRegion] = useState<Region | 'all'>('all')
+  const visible = new Set(visibleMuscles({ layers, showMuscles }).map((m) => m.id))
   const all = [...MUSCLE_BY_ID.values()].filter((m) => m.level <= level)
   const query = q.trim().toLowerCase()
   const list = all.filter(
-    (m) => !query || m.he.includes(query) || m.la.toLowerCase().includes(query) || m.en.toLowerCase().includes(query),
+    (m) =>
+      (region === 'all' || m.region === region) &&
+      (!query || m.he.includes(query) || m.la.toLowerCase().includes(query) || m.en.toLowerCase().includes(query)),
   )
+  const chip = (active: boolean) =>
+    `min-h-9 shrink-0 rounded-full border px-3 text-xs font-medium ${active ? 'border-accent bg-accent text-white' : 'border-line text-muted'}`
   return (
     <div className="space-y-3">
       <div>
         <h2 className="text-lg font-extrabold">
-          <span dir="ltr">Membrum inferius</span> <span className="text-sm font-medium text-muted">· Lower limb · גפה תחתונה</span>
+          <span dir="ltr">Musculi</span> <span className="text-sm font-medium text-muted">· Muscles · שרירים</span>
         </h2>
         <p className="text-sm text-muted">
           <span className="md:hidden">הקישו על שריר במודל או ברשימה. אצבע אחת לסיבוב, שתיים לזום והזזה.</span>
           <span className="hidden md:inline">לחצו על שריר במודל או ברשימה. גררו לסיבוב, גלגלת לזום, קליק ימני להזזה.</span>
         </p>
+      </div>
+      <div className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1">
+        <button className={chip(region === 'all')} onClick={() => setRegion('all')}>
+          הכל
+        </button>
+        {REGIONS.map((r) => (
+          <button key={r.id} className={chip(region === r.id)} onClick={() => setRegion(r.id)} title={r.name.la}>
+            {r.name.he}
+          </button>
+        ))}
       </div>
       <input
         value={q}
@@ -211,21 +268,33 @@ export function MuscleList() {
         placeholder="Search · חיפוש (Latin / English / עברית)"
         className="w-full rounded-lg border border-line bg-surface px-3 py-2 text-base md:text-sm"
       />
-      <ul className="divide-y divide-line">
-        {list.map((m) => (
-          <li key={m.id}>
-            <button
-              onClick={() => select({ kind: 'muscle', id: m.id })}
-              className={`flex min-h-12 w-full items-center justify-between gap-2 px-1 py-2 text-start hover:bg-surface-2 ${visible.has(m.id) ? '' : 'opacity-45'}`}
-            >
-              <span className="flex min-w-0 items-center gap-2.5">
-                <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: m.color }} />
-                <NameBlock item={m} size="md" />
-              </span>
-            </button>
-          </li>
-        ))}
-      </ul>
+      {REGIONS.map((r) => {
+        const items = list.filter((m) => m.region === r.id)
+        if (!items.length) return null
+        return (
+          <section key={r.id}>
+            <h3 className="sticky top-0 z-10 bg-surface/95 py-1 text-xs font-bold text-accent backdrop-blur">
+              <span dir="ltr">{r.name.la}</span> <span className="font-normal text-muted">· {r.name.he}</span>
+            </h3>
+            <ul className="divide-y divide-line">
+              {items.map((m) => (
+                <li key={m.id}>
+                  <button
+                    onClick={() => select({ kind: 'muscle', id: m.id })}
+                    className={`flex min-h-12 w-full items-center justify-between gap-2 px-1 py-2 text-start hover:bg-surface-2 ${visible.has(m.id) ? '' : 'opacity-45'}`}
+                  >
+                    <span className="flex min-w-0 items-center gap-2.5">
+                      <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: m.color }} />
+                      <NameBlock item={m} size="md" />
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )
+      })}
+      {list.length === 0 && <p className="text-sm text-muted">לא נמצאו שרירים ברמה הזו.</p>}
     </div>
   )
 }

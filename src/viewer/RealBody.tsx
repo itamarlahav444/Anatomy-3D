@@ -1,0 +1,317 @@
+import { useGLTF } from '@react-three/drei'
+import { useFrame, useThree, type ThreeEvent } from '@react-three/fiber'
+import { useEffect, useMemo, useRef } from 'react'
+import { Color, DoubleSide, MeshStandardMaterial, SkinnedMesh, Vector3, type Bone, type Object3D } from 'three'
+import { MUSCLE_BY_ID } from '../data'
+import type { GroupId } from '../data/types'
+import { defaultDepth, MANIFEST, structureIdOf, type MeshInfo } from '../data/structures'
+import type { Depth } from '../data/types'
+import { useStore } from '../store'
+import { live, stepPose } from './pose'
+
+export const MODEL_URL = `${import.meta.env.BASE_URL}models/body.glb`
+
+type Visual = 'normal' | 'hover' | 'selected' | 'dim' | 'ghost' | 'correct' | 'wrong' | 'reveal'
+
+interface Entry {
+  mesh: SkinnedMesh
+  info: MeshInfo
+  sid: string
+  skind: 'muscle' | 'bone' | 'other'
+  depth: Depth
+  /** Curriculum level of the card, or null for structures without a card. */
+  level: 1 | 2 | 3 | null
+  tone: string
+}
+
+const INFO = new Map(MANIFEST.meshes.map((m) => [m.node, m]))
+const MUSCLE_TONES = ['#b8382f', '#a93229', '#c2453a', '#b13d33']
+const BONE_COLOR = '#ece2cc'
+const CONNECTIVE_COLOR = '#e4dccb'
+
+const hash = (s: string) => [...s].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7)
+
+const matCache = new Map<string, MeshStandardMaterial>()
+function material(tone: string, visual: Visual, bone: boolean) {
+  const key = `${tone}|${visual}`
+  let m = matCache.get(key)
+  if (m) return m
+  m = new MeshStandardMaterial({ color: tone, roughness: bone ? 0.65 : 0.5, metalness: 0, side: DoubleSide })
+  if (visual === 'hover') m.emissive = new Color('#ffcc66').multiplyScalar(0.28)
+  if (visual === 'selected') {
+    m.color.set(bone ? '#7fb2ff' : '#ffb020')
+    m.emissive = new Color(bone ? '#3a6fd8' : '#ff8a00').multiplyScalar(0.45)
+  }
+  if (visual === 'reveal') m.emissive = new Color('#ffb020').multiplyScalar(0.6)
+  if (visual === 'correct') m.emissive = new Color('#22c55e').multiplyScalar(0.7)
+  if (visual === 'wrong') m.emissive = new Color('#ef4444').multiplyScalar(0.7)
+  if (visual === 'dim') m.color.lerp(new Color('#9a948f'), 0.6)
+  if (visual === 'ghost') {
+    m.transparent = true
+    m.opacity = bone ? 0.16 : 0.07
+    m.depthWrite = false
+  }
+  matCache.set(key, m)
+  return m
+}
+
+const noRaycast = () => {}
+
+type Store = ReturnType<typeof useStore.getState>
+
+function isVisible(e: Entry, s: Store) {
+  if (s.mode === 'explore' && s.selected?.id === e.sid) return true
+  if (e.skind === 'bone' || e.info.kind === 'bone') return s.showSkeleton
+  return s.showMuscles && s.layers[e.depth - 1]
+}
+
+function visualOf(e: Entry, s: Store): Visual {
+  if (s.mode === 'find') {
+    const f = s.find
+    if (f.feedback?.clickedId === e.sid) return f.feedback.ok ? 'correct' : 'wrong'
+    if (f.revealed && f.targetId === e.sid) return 'reveal'
+    return s.hovered === e.sid ? 'hover' : 'normal'
+  }
+  if (!s.selected) {
+    if (s.hovered === e.sid) return 'hover'
+    return s.ghost && e.info.kind !== 'bone' ? 'ghost' : 'normal'
+  }
+  if (s.selected.id === e.sid) return 'selected'
+  if (s.hovered === e.sid) return 'hover'
+  // everything else turns see-through so the selected structure is never hidden, even deep ones
+  return 'ghost'
+}
+
+const _v = new Vector3()
+const _w = new Vector3()
+
+/** Muscle length estimate: path from one end, through the point nearest each crossed joint, to the other end. */
+interface LengthProbe {
+  mesh: SkinnedMesh
+  indices: number[]
+  rest: number
+}
+
+function makeProbe(entries: Entry[], bones: Map<string, Bone>): LengthProbe | null {
+  const e = entries.find((x) => x.info.side === 'R') ?? entries[0]
+  if (!e) return null
+  const geo = e.mesh.geometry
+  const pos = geo.getAttribute('position')
+  const si = geo.getAttribute('skinIndex')
+  const sw = geo.getAttribute('skinWeight')
+  const size = new Vector3(e.info.max[0] - e.info.min[0], e.info.max[1] - e.info.min[1], e.info.max[2] - e.info.min[2])
+  const axis = size.x > size.y && size.x > size.z ? 0 : size.y > size.z ? 1 : 2
+  let lo = 0
+  let hi = 0
+  const used = new Set<number>()
+  for (let i = 0; i < pos.count; i++) {
+    const p = pos.getComponent(i, axis)
+    if (p < pos.getComponent(lo, axis)) lo = i
+    if (p > pos.getComponent(hi, axis)) hi = i
+    for (let k = 0; k < 4; k++) if (sw.getComponent(i, k) > 0.15) used.add(si.getComponent(i, k))
+  }
+  const skeletonBones = e.mesh.skeleton.bones
+  const wraps: number[] = []
+  for (const j of used) {
+    const bone = skeletonBones[j]
+    if (!bone || bone.name === 'joint_trunk' || !bones.has(bone.name)) continue
+    bone.getWorldPosition(_w)
+    let best = 0
+    let bestD = Infinity
+    for (let i = 0; i < pos.count; i++) {
+      _v.fromBufferAttribute(pos, i)
+      const d = _v.distanceToSquared(_w)
+      if (d < bestD) {
+        bestD = d
+        best = i
+      }
+    }
+    wraps.push(best)
+  }
+  const order = [hi, ...wraps.sort((a, b) => pos.getComponent(b, axis) - pos.getComponent(a, axis)), lo]
+  const probe: LengthProbe = { mesh: e.mesh, indices: order, rest: 1 }
+  probe.rest = probeLength(probe)
+  return probe
+}
+
+function probeLength(p: LengthProbe) {
+  let total = 0
+  p.mesh.getVertexPosition(p.indices[0], _v)
+  for (let k = 1; k < p.indices.length; k++) {
+    p.mesh.getVertexPosition(p.indices[k], _w)
+    total += _v.distanceTo(_w)
+    _v.copy(_w)
+  }
+  return total
+}
+
+const D = Math.PI / 180
+
+const BACK_GROUPS = new Set<GroupId>(['back_superficial', 'back_deep', 'gluteal', 'posterior_thigh', 'posterior_leg', 'arm_posterior'])
+const BACK_MUSCLES = new Set(['supraspinatus', 'infraspinatus', 'teres_minor', 'teres_major'])
+
+/** Camera goal that frames one structure: its right-side part (or midline), seen from the side it is easiest to see. */
+function frameGoal(sid: string, list: Entry[], fov: number) {
+  const parts = list.filter((e) => e.sid === sid)
+  if (!parts.length) return null
+  const one = parts.filter((e) => e.info.side !== 'L')
+  const use = one.length ? one : parts
+  const lo = new Vector3(Infinity, Infinity, Infinity)
+  const hi = new Vector3(-Infinity, -Infinity, -Infinity)
+  for (const e of use) {
+    lo.min(_v.fromArray(e.info.min))
+    hi.max(_v.fromArray(e.info.max))
+  }
+  const center = lo.clone().add(hi).multiplyScalar(0.5)
+  const radius = Math.max(0.06, hi.distanceTo(lo) / 2)
+  const card = MUSCLE_BY_ID.get(sid)
+  const back = card ? BACK_GROUPS.has(card.group) || BACK_MUSCLES.has(sid) : center.z < -0.06
+  const side = center.x > 0.03 ? 1 : center.x < -0.03 ? -1 : 0
+  const dir = new Vector3(side * 0.45, 0.12, back ? -1 : 1).normalize()
+  const dist = Math.min(2.6, Math.max(0.6, (radius / Math.sin(((fov / 2) * Math.PI) / 180)) * 1.6))
+  return { target: center, position: center.clone().addScaledVector(dir, dist) }
+}
+
+export function RealBody() {
+  const { scene } = useGLTF(MODEL_URL, false, true)
+
+  const { entries, bones } = useMemo(() => {
+    const entries: Entry[] = []
+    const bones = new Map<string, Bone>()
+    scene.traverse((o: Object3D) => {
+      if ((o as Bone).isBone) bones.set(o.name, o as Bone)
+      const mesh = o as SkinnedMesh
+      if (!mesh.isSkinnedMesh) return
+      const info = INFO.get(mesh.name)
+      if (!info) return
+      const { kind, id } = structureIdOf(info)
+      const card = kind === 'muscle' ? MUSCLE_BY_ID.get(id) : undefined
+      mesh.frustumCulled = false
+      mesh.userData.sid = id
+      const tone =
+        info.kind === 'bone' ? BONE_COLOR : info.kind === 'connective' ? CONNECTIVE_COLOR : MUSCLE_TONES[hash(info.base) % MUSCLE_TONES.length]
+      entries.push({
+        mesh,
+        info,
+        sid: id,
+        skind: kind,
+        depth: card?.depth ?? defaultDepth(info.base),
+        level: kind === 'muscle' && card ? card.level : kind === 'bone' ? 1 : null,
+        tone,
+      })
+    })
+    return { entries, bones }
+  }, [scene])
+
+  // visuals: materials, visibility and pickability follow the store without React re-renders
+  useEffect(() => {
+    const apply = (s: Store) => {
+      for (const e of entries) {
+        const visible = isVisible(e, s)
+        e.mesh.visible = visible
+        e.mesh.raycast = visible ? SkinnedMesh.prototype.raycast : noRaycast
+        e.mesh.material = material(e.tone, visualOf(e, s), e.info.kind !== 'muscle')
+        e.mesh.renderOrder = visualOf(e, s) === 'ghost' ? 2 : 0
+      }
+    }
+    apply(useStore.getState())
+    return useStore.subscribe(apply)
+  }, [entries])
+
+  // length probe for the selected muscle
+  const probe = useRef<LengthProbe | null>(null)
+  useEffect(() => {
+    const pick = (s: Store) => {
+      const id = s.selected?.kind === 'muscle' ? s.selected.id : null
+      if (probe.current?.mesh.userData.sid === id) return
+      probe.current = id ? makeProbe(entries.filter((e) => e.sid === id), bones) : null
+      live.lengthRatio = 1
+    }
+    pick(useStore.getState())
+    return useStore.subscribe(pick)
+  }, [entries, bones])
+
+  // fly the camera to whatever gets selected (until the user grabs the controls)
+  const camera = useThree((st) => st.camera) as import('three').PerspectiveCamera
+  const controls = useThree((st) => st.controls) as unknown as
+    | { target: Vector3; update: () => void; addEventListener: (t: string, f: () => void) => void; removeEventListener: (t: string, f: () => void) => void }
+    | null
+  const fly = useRef<{ target: Vector3; position: Vector3; t: number; t0?: Vector3; p0?: Vector3 } | null>(null)
+  useEffect(() => {
+    let last: string | null = null
+    const onSel = (s: Store) => {
+      const id = s.mode === 'explore' ? (s.selected?.id ?? null) : null
+      if (id === last) return
+      last = id
+      const g = id ? frameGoal(id, entries, camera.fov) : null
+      fly.current = g ? { ...g, t: 0 } : null
+    }
+    onSel(useStore.getState())
+    return useStore.subscribe(onSel)
+  }, [entries, camera])
+  useEffect(() => {
+    if (!controls) return
+    const stop = () => (fly.current = null)
+    controls.addEventListener('start', stop)
+    return () => controls.removeEventListener('start', stop)
+  }, [controls])
+
+  const lastBounds = useRef({ key: '', t: 0 })
+  useFrame((state, dt) => {
+    stepPose(Math.min(dt, 0.05))
+    const f = fly.current
+    if (f && controls) {
+      f.t0 ??= controls.target.clone()
+      f.p0 ??= camera.position.clone()
+      f.t = Math.min(1, f.t + dt / 0.9)
+      const k = 1 - (1 - f.t) ** 3
+      controls.target.lerpVectors(f.t0, f.target, k)
+      camera.position.lerpVectors(f.p0, f.position, k)
+      controls.update()
+      if (f.t >= 1) fly.current = null
+    }
+    const p = live.pose
+    for (const side of ['L', 'R'] as const) {
+      const s = side === 'L' ? 1 : -1
+      bones.get(`joint_thigh_${side}`)?.rotation.set(-p.hipFlex * D, s * p.hipRot * D, s * p.hipAbd * D, 'ZXY')
+      bones.get(`joint_leg_${side}`)?.rotation.set(p.kneeFlex * D, 0, 0)
+      bones.get(`joint_foot_${side}`)?.rotation.set(-p.ankleDorsi * D, 0, 0)
+      bones.get(`joint_arm_${side}`)?.rotation.set(-p.shoulderFlex * D, s * p.shoulderRot * D, s * p.shoulderAbd * D, 'ZXY')
+      bones.get(`joint_forearm_${side}`)?.rotation.set(-p.elbowFlex * D, 0, 0)
+      bones.get(`joint_hand_${side}`)?.rotation.set(-p.wristFlex * D, 0, 0)
+    }
+    scene.updateMatrixWorld(true)
+    if (probe.current) live.lengthRatio = probeLength(probe.current) / probe.current.rest
+
+    // skinned bounding spheres go stale when joints move; refresh them (throttled) for picking
+    const key = Object.values(p)
+      .map((x) => Math.round(x / 4))
+      .join(',')
+    const now = state.clock.elapsedTime
+    if (key !== lastBounds.current.key && now - lastBounds.current.t > 0.4) {
+      lastBounds.current = { key, t: now }
+      for (const e of entries) if (e.info.side !== 'M') (e.mesh as unknown as { boundingSphere: unknown }).boundingSphere = null
+    }
+  })
+
+  const onClick = (e: ThreeEvent<MouseEvent>) => {
+    if (e.delta > 4) return
+    e.stopPropagation()
+    const sid = e.object.userData.sid as string | undefined
+    if (!sid) return
+    const st = useStore.getState()
+    const kind = sid.startsWith('z:') ? 'other' : MUSCLE_BY_ID.has(sid) ? 'muscle' : 'bone'
+    if (st.mode === 'find') {
+      if (kind === 'muscle') st.answerFind(sid)
+      return
+    }
+    st.select({ kind, id: sid })
+  }
+  const onOver = (e: ThreeEvent<PointerEvent>) => {
+    e.stopPropagation()
+    if (e.pointerType === 'mouse') useStore.getState().hover((e.object.userData.sid as string) ?? null)
+  }
+  const onOut = () => useStore.getState().hover(null)
+
+  return <primitive object={scene} onClick={onClick} onPointerOver={onOver} onPointerOut={onOut} />
+}

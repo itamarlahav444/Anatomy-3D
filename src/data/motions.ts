@@ -7,9 +7,25 @@ export interface JointPose {
   hipRot: number
   kneeFlex: number
   ankleDorsi: number
+  shoulderFlex: number
+  shoulderAbd: number
+  shoulderRot: number
+  elbowFlex: number
+  wristFlex: number
 }
 
-export const NEUTRAL_POSE: JointPose = { hipFlex: 0, hipAbd: 0, hipRot: 0, kneeFlex: 0, ankleDorsi: 0 }
+export const NEUTRAL_POSE: JointPose = {
+  hipFlex: 0,
+  hipAbd: 0,
+  hipRot: 0,
+  kneeFlex: 0,
+  ankleDorsi: 0,
+  shoulderFlex: 0,
+  shoulderAbd: 0,
+  shoulderRot: 0,
+  elbowFlex: 0,
+  wristFlex: 0,
+}
 
 export const JOINT_LIMITS: Record<keyof JointPose, { min: number; max: number; he: string }> = {
   hipFlex: { min: -20, max: 110, he: 'ירך: פשיטה ↔ כפיפה' },
@@ -17,6 +33,11 @@ export const JOINT_LIMITS: Record<keyof JointPose, { min: number; max: number; h
   hipRot: { min: -35, max: 45, he: 'ירך: סיבוב פנימי ↔ חיצוני' },
   kneeFlex: { min: 0, max: 135, he: 'ברך: פשיטה ↔ כפיפה' },
   ankleDorsi: { min: -45, max: 20, he: 'קרסול: פלנטרית ↔ גבית' },
+  shoulderFlex: { min: -45, max: 170, he: 'כתף: פשיטה ↔ כפיפה' },
+  shoulderAbd: { min: -10, max: 170, he: 'כתף: קירוב ↔ הרחקה' },
+  shoulderRot: { min: -70, max: 80, he: 'כתף: סיבוב פנימי ↔ חיצוני' },
+  elbowFlex: { min: 0, max: 145, he: 'מרפק: פשיטה ↔ כפיפה' },
+  wristFlex: { min: -60, max: 70, he: 'שורש כף היד: פשיטה ↔ כפיפה' },
 }
 
 export interface Motion {
@@ -39,6 +60,24 @@ export const MOTIONS: Record<MotionId, Motion> = {
   hip_medial_rotation: { he: 'סיבוב פנימי של הירך', la: 'Hip medial rotation', from: { hipRot: 35 }, to: { hipRot: -30 } },
   ankle_plantarflexion: { he: 'כפיפה פלנטרית', la: 'Plantarflexion', from: { ankleDorsi: 18 }, to: { ankleDorsi: -40 } },
   ankle_dorsiflexion: { he: 'כפיפה גבית', la: 'Dorsiflexion', from: { ankleDorsi: -40 }, to: { ankleDorsi: 18 } },
+  shoulder_flexion: { he: 'כפיפת כתף', la: 'Shoulder flexion', from: { shoulderFlex: -20 }, to: { shoulderFlex: 150 } },
+  shoulder_extension: { he: 'פשיטת כתף', la: 'Shoulder extension', from: { shoulderFlex: 120 }, to: { shoulderFlex: -35 } },
+  shoulder_abduction: { he: 'הרחקת כתף', la: 'Shoulder abduction', from: { shoulderAbd: 0 }, to: { shoulderAbd: 150 } },
+  shoulder_adduction: { he: 'קירוב כתף', la: 'Shoulder adduction', from: { shoulderAbd: 130 }, to: { shoulderAbd: 0 } },
+  shoulder_lateral_rotation: {
+    he: 'סיבוב חיצוני של הכתף',
+    la: 'Shoulder lateral rotation',
+    from: { elbowFlex: 90, shoulderRot: -50 },
+    to: { elbowFlex: 90, shoulderRot: 60 },
+  },
+  shoulder_medial_rotation: {
+    he: 'סיבוב פנימי של הכתף',
+    la: 'Shoulder medial rotation',
+    from: { elbowFlex: 90, shoulderRot: 60 },
+    to: { elbowFlex: 90, shoulderRot: -50 },
+  },
+  elbow_flexion: { he: 'כפיפת מרפק', la: 'Elbow flexion', from: { elbowFlex: 5 }, to: { elbowFlex: 135 } },
+  elbow_extension: { he: 'פשיטת מרפק', la: 'Elbow extension', from: { elbowFlex: 135 }, to: { elbowFlex: 5 } },
 }
 
 /** Demo cycle timing in seconds: concentric → hold → eccentric → rest */

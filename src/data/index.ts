@@ -1,20 +1,21 @@
 import { BONES } from './bones'
 import { LOWER_LIMB_MUSCLES } from './lowerLimb'
+import { MORE_MUSCLES } from './moreMuscles'
 import type { Region, Term } from './types'
 
-export { GROUPS } from './lowerLimb'
+export { GROUPS } from './groups'
 export { MOTIONS } from './motions'
 
-export const MUSCLES = [...LOWER_LIMB_MUSCLES]
+export const MUSCLES = [...LOWER_LIMB_MUSCLES, ...MORE_MUSCLES]
 export const MUSCLE_BY_ID = new Map(MUSCLES.map((m) => [m.id, m]))
 export const BONE_BY_ID = new Map(BONES.map((b) => [b.id, b]))
 
 export const REGIONS: { id: Region; name: Term; ready: boolean }[] = [
   { id: 'lower_limb', name: { he: 'גפה תחתונה', la: 'Lower limb' }, ready: true },
-  { id: 'upper_limb', name: { he: 'גפה עליונה', la: 'Upper limb' }, ready: false },
-  { id: 'core', name: { he: 'ליבה ובטן', la: 'Core / Trunk' }, ready: false },
-  { id: 'back', name: { he: 'גב ועמוד שדרה', la: 'Back / Spine' }, ready: false },
-  { id: 'head_neck', name: { he: 'ראש וצוואר', la: 'Head & Neck' }, ready: false },
+  { id: 'upper_limb', name: { he: 'גפה עליונה', la: 'Upper limb' }, ready: true },
+  { id: 'core', name: { he: 'ליבה ובטן', la: 'Core / Trunk' }, ready: true },
+  { id: 'back', name: { he: 'גב ועמוד שדרה', la: 'Back / Spine' }, ready: true },
+  { id: 'head_neck', name: { he: 'ראש וצוואר', la: 'Head & Neck' }, ready: true },
 ]
 
 export const LEVELS: { id: 1 | 2 | 3; he: string; desc: string }[] = [

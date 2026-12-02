@@ -4,7 +4,7 @@ import { MUSCLES } from './data'
 import { NEUTRAL_POSE, type JointPose } from './data/motions'
 import type { Level, MotionId, Muscle } from './data/types'
 
-export type Selection = { kind: 'muscle' | 'bone'; id: string } | null
+export type Selection = { kind: 'muscle' | 'bone' | 'other'; id: string } | null
 export type Mode = 'explore' | 'find'
 
 interface FindState {
@@ -23,8 +23,8 @@ interface AppState {
   showSkeleton: boolean
   showMuscles: boolean
   ghost: boolean
-  /** Number of muscle layers peeled away (0 = all visible, 2 = only deep). */
-  peel: 0 | 1 | 2
+  /** Which muscle layers are shown: [superficial, intermediate, deep]. */
+  layers: [boolean, boolean, boolean]
   level: Level
   pose: JointPose
   demo: { motion: MotionId; startedAt: number } | null
@@ -37,7 +37,7 @@ interface AppState {
 
   select: (s: Selection) => void
   hover: (id: string | null) => void
-  set: (patch: Partial<Pick<AppState, 'showSkeleton' | 'showMuscles' | 'ghost' | 'peel' | 'level'>>) => void
+  set: (patch: Partial<Pick<AppState, 'showSkeleton' | 'showMuscles' | 'ghost' | 'layers' | 'level'>>) => void
   setPose: (p: Partial<JointPose>) => void
   resetPose: () => void
   playDemo: (motion: MotionId) => void
@@ -50,10 +50,10 @@ interface AppState {
   setSheetInset: (px: number) => void
 }
 
-/** Muscles that are currently rendered, given the level filter and peel slider. */
-export function visibleMuscles(s: Pick<AppState, 'level' | 'peel' | 'showMuscles'>): Muscle[] {
+/** Muscles that are currently rendered, given the layer toggles. */
+export function visibleMuscles(s: Pick<AppState, 'layers' | 'showMuscles'>): Muscle[] {
   if (!s.showMuscles) return []
-  return MUSCLES.filter((m) => m.level <= s.level && m.depth > s.peel)
+  return MUSCLES.filter((m) => s.layers[m.depth - 1])
 }
 
 const emptyFind: FindState = { targetId: null, feedback: null, revealed: false, score: 0, attempts: 0, streak: 0, best: 0 }
@@ -66,7 +66,7 @@ export const useStore = create<AppState>()(
       showSkeleton: true,
       showMuscles: true,
       ghost: false,
-      peel: 0,
+      layers: [true, true, true],
       level: 3,
       pose: { ...NEUTRAL_POSE },
       demo: null,

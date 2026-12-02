@@ -1,5 +1,4 @@
 import { lazy, Suspense, useState } from 'react'
-import { REGIONS } from './data'
 import { BottomSheet, type Snap } from './features/BottomSheet'
 import { HoverLabel, MobileFabs, MuscleList, ViewerControls } from './features/Controls'
 import { DetailPanel } from './features/DetailPanel'
@@ -109,18 +108,6 @@ export default function App() {
             </button>
           ))}
         </nav>
-        <div className="hidden gap-1 lg:flex">
-          {REGIONS.map((r) => (
-            <span
-              key={r.id}
-              title={r.ready ? r.name.la : 'בקרוב'}
-              className={`rounded-md px-2 py-1 text-xs ${r.ready ? 'bg-accent/15 font-bold text-accent' : 'text-muted opacity-60'}`}
-            >
-              {r.name.he}
-              {!r.ready && ' · בקרוב'}
-            </span>
-          ))}
-        </div>
         <div className="ms-auto shrink-0">
           <WhatsNew compact={isMobile} />
         </div>

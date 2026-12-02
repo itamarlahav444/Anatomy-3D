@@ -1,4 +1,4 @@
-import type { GroupId, Innervation, Muscle, Term } from './types'
+import type { Innervation, Muscle, Term } from './types'
 
 const t = (he: string, la: string): Term => ({ he, la })
 
@@ -35,15 +35,6 @@ const HAMSTRING_FAMILY = t('המיתרים האחוריים', 'Hamstrings')
 const TRICEPS_SURAE = t('התלת-ראשי של השוק', 'Triceps surae')
 
 const without = (list: string[], id: string) => list.filter((x) => x !== id)
-
-export const GROUPS: Record<GroupId, Term> = {
-  anterior_thigh: t('מדור הירך הקדמי', 'Anterior compartment of thigh'),
-  medial_thigh: t('מדור הירך המדיאלי (מקרבים)', 'Medial compartment of thigh'),
-  posterior_thigh: t('מדור הירך האחורי', 'Posterior compartment of thigh'),
-  gluteal: t('אזור העכוז', 'Gluteal region'),
-  posterior_leg: t('מדור השוק האחורי', 'Posterior compartment of leg'),
-  anterior_leg: t('מדור השוק הקדמי', 'Anterior compartment of leg'),
-}
 
 export const LOWER_LIMB_MUSCLES: Muscle[] = [
   // ───────────────────────── Quadriceps femoris ─────────────────────────
