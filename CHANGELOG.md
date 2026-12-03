@@ -7,6 +7,8 @@ Add notes for upcoming work under **Unreleased**; CI moves them under the new ve
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-03
+
 - חיפוש לפי קיצורים וכינויים: QL, VMO, TVA, SCM, TFL/ITB, lats, traps, abs, hamstrings ועוד, וגם כינויים בעברית (ארבע ראשי, המסטרינג, רחב גבי)
 - תיקון: החיפוש לא מצא שרירים מרמה גבוהה יותר מרמת הלימוד שנבחרה (למשל Quadratus lumborum ברמה 1). עכשיו החיפוש עובר על כל השרירים
 - החיפוש מתעלם מרווחים, מקפים ומהמילה Musculus
