@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { LEVELS, MUSCLE_BY_ID, REGIONS } from '../data'
+import { matchesMuscle } from '../data/aliases'
 import type { Region } from '../data/types'
 import { JOINT_LIMITS, type JointPose } from '../data/motions'
 import { useStore, visibleMuscles } from '../store'
@@ -232,12 +233,10 @@ export function MuscleList() {
   const [q, setQ] = useState('')
   const [region, setRegion] = useState<Region | 'all'>('all')
   const visible = new Set(visibleMuscles({ layers, showMuscles }).map((m) => m.id))
-  const all = [...MUSCLE_BY_ID.values()].filter((m) => m.level <= level)
-  const query = q.trim().toLowerCase()
-  const list = all.filter(
-    (m) =>
-      (region === 'all' || m.region === region) &&
-      (!query || m.he.includes(query) || m.la.toLowerCase().includes(query) || m.en.toLowerCase().includes(query)),
+  const query = q.trim()
+  // a search looks through every muscle, whatever the level filter is set to
+  const list = [...MUSCLE_BY_ID.values()].filter(
+    (m) => (query ? matchesMuscle(m, query) : m.level <= level) && (region === 'all' || m.region === region),
   )
   const chip = (active: boolean) =>
     `min-h-9 shrink-0 rounded-full border px-3 text-xs font-medium ${active ? 'border-accent bg-accent text-white' : 'border-line text-muted'}`
@@ -265,7 +264,7 @@ export function MuscleList() {
       <input
         value={q}
         onChange={(e) => setQ(e.target.value)}
-        placeholder="Search · חיפוש (Latin / English / עברית)"
+        placeholder="Search · חיפוש (Latin / English / עברית / QL, VMO…)"
         className="w-full rounded-lg border border-line bg-surface px-3 py-2 text-base md:text-sm"
       />
       {REGIONS.map((r) => {
@@ -294,7 +293,7 @@ export function MuscleList() {
           </section>
         )
       })}
-      {list.length === 0 && <p className="text-sm text-muted">לא נמצאו שרירים ברמה הזו.</p>}
+      {list.length === 0 && <p className="text-sm text-muted">{query ? 'לא נמצא שריר בשם או בכינוי הזה.' : 'לא נמצאו שרירים ברמה הזו.'}</p>}
     </div>
   )
 }
