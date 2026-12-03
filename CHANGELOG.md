@@ -7,6 +7,8 @@ Add notes for upcoming work under **Unreleased**; CI moves them under the new ve
 
 ## [Unreleased]
 
+- בטלפון: כשהחלונית התחתונה מקופלת אפשר לגרור אותה למעלה מכל מקום עליה (לא רק מהפס הקטן), והפס עצמו גדול יותר ונוח יותר לתפוס
+
 ## [0.7.0] - 2026-12-03
 
 - חיפוש לפי קיצורים וכינויים: QL, VMO, TVA, SCM, TFL/ITB, lats, traps, abs, hamstrings ועוד, וגם כינויים בעברית (ארבע ראשי, המסטרינג, רחב גבי)

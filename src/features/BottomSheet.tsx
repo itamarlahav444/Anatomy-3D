@@ -23,7 +23,6 @@ export function BottomSheet({ snap, onSnap, peek, contentKey, children }: {
   const setSheetInset = useStore((s) => s.setSheetInset)
   const [drag, setDrag] = useState<number | null>(null)
   const [vh, setVh] = useState(() => window.innerHeight)
-  const start = useRef<{ y: number; h: number; t: number } | null>(null)
   const scroller = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -49,25 +48,36 @@ export function BottomSheet({ snap, onSnap, peek, contentKey, children }: {
     scroller.current?.scrollTo({ top: 0 })
   }, [contentKey])
 
+  // Drag starts from the handle at any size, and from anywhere on the sheet while it is peeking.
+  // Capture only after the finger actually moves, so taps on buttons/inputs inside still work.
+  const start = useRef<{ y: number; h: number; t: number; handle: boolean; dragging: boolean; id: number } | null>(null)
   const onDown = (e: React.PointerEvent) => {
-    ;(e.target as Element).setPointerCapture(e.pointerId)
-    start.current = { y: e.clientY, h: height, t: performance.now() }
+    const handle = !!(e.target as Element).closest('[data-sheet-handle]')
+    if (!handle && snap !== 'peek') return
+    start.current = { y: e.clientY, h: height, t: performance.now(), handle, dragging: false, id: e.pointerId }
   }
   const onMove = (e: React.PointerEvent) => {
-    if (!start.current) return
-    const h = start.current.h + (start.current.y - e.clientY)
+    const s = start.current
+    if (!s) return
+    if (!s.dragging) {
+      if (Math.abs(s.y - e.clientY) < 6) return
+      s.dragging = true
+      ;(e.currentTarget as Element).setPointerCapture(s.id)
+    }
+    const h = s.h + (s.y - e.clientY)
     setDrag(Math.max(H.peek * 0.8, Math.min(H.full, h)))
   }
   const onUp = (e: React.PointerEvent) => {
     const s = start.current
     start.current = null
     if (!s) return
-    const dy = s.y - e.clientY
-    setDrag(null)
-    if (Math.abs(dy) < 6) {
-      onSnap(snap === 'peek' ? 'half' : snap === 'half' ? 'full' : 'half')
+    if (!s.dragging) {
+      // a tap: on the handle it cycles the size; elsewhere it is a normal tap on the content
+      if (s.handle && e.type === 'pointerup') onSnap(snap === 'peek' ? 'half' : snap === 'half' ? 'full' : 'half')
       return
     }
+    const dy = s.y - e.clientY
+    setDrag(null)
     const v = dy / Math.max(1, performance.now() - s.t) // px/ms, positive = up
     const h = s.h + dy + v * 180
     const order: Snap[] = ['peek', 'half', 'full']
@@ -78,17 +88,18 @@ export function BottomSheet({ snap, onSnap, peek, contentKey, children }: {
 
   return (
     <div
-      className={`absolute inset-x-0 bottom-0 z-20 flex flex-col rounded-t-2xl border-t border-line bg-surface shadow-[0_-8px_30px_rgba(0,0,0,0.18)] ${
+      className={`absolute inset-x-0 bottom-0 z-20 flex flex-col rounded-t-2xl ${snap === 'peek' ? 'touch-none' : ''} border-t border-line bg-surface shadow-[0_-8px_30px_rgba(0,0,0,0.18)] ${
         drag === null ? 'transition-[height] duration-300 ease-out' : ''
       }`}
       style={{ height }}
+      onPointerDown={onDown}
+      onPointerMove={onMove}
+      onPointerUp={onUp}
+      onPointerCancel={onUp}
     >
       <div
-        onPointerDown={onDown}
-        onPointerMove={onMove}
-        onPointerUp={onUp}
-        onPointerCancel={onUp}
-        className="flex h-7 shrink-0 cursor-grab touch-none items-center justify-center"
+        data-sheet-handle
+        className="flex h-9 shrink-0 cursor-grab touch-none items-center justify-center"
         role="button"
         aria-label="הגדלה או הקטנה של החלונית"
       >
