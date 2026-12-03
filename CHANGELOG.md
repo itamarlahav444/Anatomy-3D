@@ -7,6 +7,8 @@ Add notes for upcoming work under **Unreleased**; CI moves them under the new ve
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-03
+
 - 🔊 כפתור השמעה ליד השם הלטיני בכרטיס השריר והעצם, בשיעורים ובמבחן: הקראה בהגייה האקדמית המקובלת
 
 ## [0.5.0] - 2026-12-02
