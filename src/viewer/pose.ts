@@ -1,3 +1,4 @@
+import { EXERCISE_BY_ID, type ExPose } from '../data/exercises'
 import { DEMO_TIMING, MOTIONS, NEUTRAL_POSE, type JointPose } from '../data/motions'
 import { useStore } from '../store'
 
@@ -7,6 +8,8 @@ export const live = {
   phase: '' as '' | 'concentric' | 'hold' | 'eccentric' | 'rest',
   /** Selected muscle length relative to its length in anatomical position (1 = rest). */
   lengthRatio: 1,
+  /** Forward lean of the whole trunk (deg), used by exercises. */
+  trunk: 0,
 }
 
 const KEYS = Object.keys(NEUTRAL_POSE) as (keyof JointPose)[]
@@ -49,13 +52,49 @@ function demoTarget(now: number): JointPose | null {
   return out
 }
 
+const EX_TIMING = { first: 1.5, hold: 0.4, second: 1.5, rest: 0.6 }
+
+function full(p: ExPose) {
+  return { ...NEUTRAL_POSE, trunk: 0, ...p }
+}
+
+function exerciseTarget(now: number): (JointPose & { trunk: number }) | null {
+  const { exercise, mode } = useStore.getState()
+  const ex = mode === 'exercise' && exercise ? EXERCISE_BY_ID.get(exercise.id) : undefined
+  if (!exercise || !ex) return null
+  const from = full(ex.start)
+  const to = full(ex.end)
+  const t = (exercise.pausedAt ?? now) - exercise.startedAt - 0.6
+  const other = ex.first === 'concentric' ? 'eccentric' : 'concentric'
+  const { first, hold, second, rest } = EX_TIMING
+  const c = t < 0 ? -1 : t % (first + hold + second + rest)
+  let k = 0
+  if (c < 0) live.phase = 'rest'
+  else if (c < first) {
+    k = ease(c / first)
+    live.phase = ex.first
+  } else if (c < first + hold) {
+    k = 1
+    live.phase = 'hold'
+  } else if (c < first + hold + second) {
+    k = 1 - ease((c - first - hold) / second)
+    live.phase = other
+  } else live.phase = 'rest'
+  const out = { ...from }
+  for (const key of [...KEYS, 'trunk'] as const) out[key] = from[key] + (to[key] - from[key]) * k
+  return out
+}
+
 /** Advance `live.pose` towards the demo or manual target. Call once per frame. */
 export function stepPose(dt: number) {
   const now = performance.now() / 1000
-  const target = demoTarget(now) ?? useStore.getState().pose
-  const demo = useStore.getState().demo
+  const ex = exerciseTarget(now)
+  const target = ex ?? demoTarget(now) ?? useStore.getState().pose
+  const { demo, exercise } = useStore.getState()
+  const started = ex ? exercise!.startedAt : demo?.startedAt
   // follow demo closely once running; glide softly for manual changes / transitions
-  const rate = demo && now - demo.startedAt > 0.6 ? 30 : 7
+  const rate = started !== undefined && now - started > 0.6 ? 30 : 7
   const a = 1 - Math.exp(-rate * dt)
   for (const key of KEYS) live.pose[key] += (target[key] - live.pose[key]) * a
+  live.trunk += ((ex?.trunk ?? 0) - live.trunk) * a
 }

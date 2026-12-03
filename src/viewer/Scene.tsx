@@ -3,6 +3,7 @@ import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { Suspense, useRef } from 'react'
 import type { PerspectiveCamera } from 'three'
 import { useStore } from '../store'
+import { ExerciseProps } from './Props'
 import { HOME_POSITION, HOME_TARGET, RealBody } from './RealBody'
 
 /** Camera reset + keeps the model centred in the part of the canvas not covered by the bottom sheet. */
@@ -60,6 +61,7 @@ export default function Scene() {
         <directionalLight position={[0, -1, 2]} intensity={0.25} />
         <Suspense fallback={null}>
           <RealBody />
+          <ExerciseProps />
           <ContactShadows position={[0, 0.005, 0]} opacity={0.3} scale={2.4} blur={2.4} far={1.5} frames={1} />
         </Suspense>
         <CameraRig />

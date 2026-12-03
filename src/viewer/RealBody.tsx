@@ -3,6 +3,7 @@ import { useFrame, useThree, type ThreeEvent } from '@react-three/fiber'
 import { useEffect, useMemo, useRef } from 'react'
 import { Color, DoubleSide, MeshStandardMaterial, SkinnedMesh, Vector3, type Bone, type Object3D } from 'three'
 import { MUSCLE_BY_ID } from '../data'
+import { EXERCISE_BY_ID, type Exercise } from '../data/exercises'
 import type { GroupId } from '../data/types'
 import { defaultDepth, MANIFEST, structureIdOf, type MeshInfo } from '../data/structures'
 import type { Depth } from '../data/types'
@@ -14,7 +15,7 @@ export const HOME_TARGET: [number, number, number] = [0, 0.9, 0]
 
 export const MODEL_URL = `${import.meta.env.BASE_URL}models/body.glb`
 
-type Visual = 'normal' | 'hover' | 'selected' | 'dim' | 'ghost' | 'correct' | 'wrong' | 'reveal'
+type Visual = 'normal' | 'hover' | 'selected' | 'secondary' | 'dim' | 'ghost' | 'correct' | 'wrong' | 'reveal'
 
 interface Entry {
   mesh: SkinnedMesh
@@ -45,6 +46,10 @@ function material(tone: string, visual: Visual, bone: boolean) {
     m.color.set(bone ? '#7fb2ff' : '#ffb020')
     m.emissive = new Color(bone ? '#3a6fd8' : '#ff8a00').multiplyScalar(0.45)
   }
+  if (visual === 'secondary') {
+    m.color.set('#f2d36b')
+    m.emissive = new Color('#c9a227').multiplyScalar(0.3)
+  }
   if (visual === 'reveal') m.emissive = new Color('#ffb020').multiplyScalar(0.6)
   if (visual === 'correct') m.emissive = new Color('#22c55e').multiplyScalar(0.7)
   if (visual === 'wrong') m.emissive = new Color('#ef4444').multiplyScalar(0.7)
@@ -62,7 +67,13 @@ const noRaycast = () => {}
 
 type Store = ReturnType<typeof useStore.getState>
 
+function activeExercise(s: Store) {
+  return s.mode === 'exercise' && s.exercise ? EXERCISE_BY_ID.get(s.exercise.id) : undefined
+}
+
 function isVisible(e: Entry, s: Store) {
+  const ex = activeExercise(s)
+  if (ex && (ex.primary.includes(e.sid) || ex.secondary.includes(e.sid))) return true
   if (s.mode === 'explore' && s.selected?.id === e.sid) return true
   if (s.mode === 'learn' && s.focus?.includes(e.sid)) return true
   if (e.skind === 'bone' || e.info.kind === 'bone') return s.showSkeleton
@@ -75,6 +86,12 @@ function visualOf(e: Entry, s: Store): Visual {
     if (f.feedback?.clickedId === e.sid) return f.feedback.ok ? 'correct' : 'wrong'
     if (f.revealed && f.targetId === e.sid) return 'reveal'
     return s.hovered === e.sid ? 'hover' : 'normal'
+  }
+  if (s.mode === 'exercise') {
+    const ex = activeExercise(s)
+    if (!ex) return s.hovered === e.sid ? 'hover' : 'normal'
+    if (e.info.kind === 'bone') return 'normal'
+    return ex.primary.includes(e.sid) ? 'selected' : ex.secondary.includes(e.sid) ? 'secondary' : 'ghost'
   }
   if (s.mode === 'learn') {
     if (!s.focus) return s.hovered === e.sid ? 'hover' : 'normal'
@@ -183,6 +200,34 @@ function frameGoal(sids: string[], list: Entry[], fov: number) {
   return { target: center, position: center.clone().addScaledVector(dir, dist) }
 }
 
+/** Rest-pose positions (y, z) of the points an exercise can pin in place. */
+const REST = { ankle: [0.066, -0.036], toe: [0.015, 0.12], hand: [0.859, 0.016], hip: [0.861, -0.005] } as const
+/** Ball of the foot in the ankle joint's frame (the skeleton's rest pose has no bone rotations). */
+const TOE = new Vector3(0, REST.toe[0] - REST.ankle[0], REST.toe[1] - REST.ankle[1])
+const ANCHOR_BONE = { ankle: 'joint_foot_L', toe: 'joint_foot_L', hand: 'joint_hand_L', hip: 'joint_thigh_L' } as const
+
+/** Camera goal that shows the whole exercise from its best side. */
+function exerciseGoal(ex: Exercise) {
+  const lean = Math.max(ex.start.trunk ?? 0, ex.end.trunk ?? 0)
+  // supine (bench) or nearly prone (push-up)
+  const lying = Math.min(ex.start.trunk ?? 0, ex.end.trunk ?? 0) < -60 || lean > 80
+  const [dy, dz] = ex.anchor.at ?? [0, 0]
+  const hanging = ex.anchor.point === 'hand' && dy > 0
+  const side = ex.view === 'side'
+  // a forward lean moves the upper body towards +z: aim between hips and head so both stay in frame
+  const reach = side && !lying ? Math.sin((lean * Math.PI) / 180) : 0
+  const target = lying
+    ? new Vector3(0, 0.4, dz * 0.4)
+    : new Vector3(0, hanging ? 0.95 + dy * 0.6 : ex.anchor.point === 'hip' ? 0.6 : 0.85 - reach * 0.15, 0.05 + reach * 0.3)
+  const dir = side ? (lying ? new Vector3(1, 0.2, 0.04) : new Vector3(1, 0.12, 0.22)) : ex.view === 'back' ? new Vector3(-0.25, 0.12, -1) : new Vector3(0.3, 0.1, 1)
+  let dist = lying ? 3.2 : 3.1 + reach * 0.9
+  if (ex.frame) {
+    target.y = ex.frame[0]
+    dist = ex.frame[1]
+  }
+  return { target, position: target.clone().addScaledVector(dir.normalize(), dist) }
+}
+
 export function RealBody() {
   const { scene } = useGLTF(MODEL_URL, false, true)
 
@@ -251,11 +296,12 @@ export function RealBody() {
   useEffect(() => {
     let last: string | null = null
     const onSel = (s: Store) => {
+      const ex = activeExercise(s)
       const ids = s.mode === 'explore' ? (s.selected ? [s.selected.id] : null) : s.mode === 'learn' ? s.focus : null
-      const id = ids?.join(',') ?? null
+      const id = ex ? `ex:${ex.id}` : (ids?.join(',') ?? null)
       if (id === last) return
       last = id
-      const g = ids?.length ? frameGoal(ids, entries, camera.fov) : null
+      const g = ex ? exerciseGoal(ex) : ids?.length ? frameGoal(ids, entries, camera.fov) : null
       fly.current = g ? { ...g, t: 0 } : null
     }
     onSel(useStore.getState())
@@ -301,17 +347,40 @@ export function RealBody() {
       bones.get(`joint_forearm_${side}`)?.rotation.set(-p.elbowFlex * D, 0, 0)
       bones.get(`joint_hand_${side}`)?.rotation.set(-p.wristFlex * D, 0, 0)
     }
+    bones.get('joint_trunk')?.rotation.set(live.trunk * D, 0, 0)
     scene.updateMatrixWorld(true)
+
+    // keep the exercise's support point (feet, hands, seat) fixed in space
+    const st = useStore.getState()
+    const ex = activeExercise(st)
+    const goal = _w.set(0, 0, 0)
+    if (ex) {
+      const a = ex.anchor
+      const bone = bones.get(ANCHOR_BONE[a.point])
+      if (bone) {
+        if (a.point === 'toe') _v.copy(TOE).applyMatrix4(bone.matrixWorld)
+        else bone.getWorldPosition(_v)
+        const [dy, dz] = a.at ?? [0, 0]
+        goal.set(0, scene.position.y + REST[a.point][0] + dy - _v.y, scene.position.z + REST[a.point][1] + dz - _v.z)
+      }
+    }
+    if (!goal.equals(scene.position)) {
+      const running = st.exercise && performance.now() / 1000 - st.exercise.startedAt > 0.6
+      scene.position.lerp(goal, ex && running ? 1 : 1 - Math.exp(-7 * Math.min(dt, 0.05)))
+      if (scene.position.distanceToSquared(goal) < 1e-8) scene.position.copy(goal)
+      scene.updateMatrixWorld(true)
+    }
     if (probe.current) live.lengthRatio = probeLength(probe.current) / probe.current.rest
 
     // skinned bounding spheres go stale when joints move; refresh them (throttled) for picking
-    const key = Object.values(p)
+    const key = [...Object.values(p), live.trunk]
       .map((x) => Math.round(x / 4))
       .join(',')
     const now = state.clock.elapsedTime
     if (key !== lastBounds.current.key && now - lastBounds.current.t > 0.4) {
       lastBounds.current = { key, t: now }
-      for (const e of entries) if (e.info.side !== 'M') (e.mesh as unknown as { boundingSphere: unknown }).boundingSphere = null
+      const all = Math.abs(live.trunk) > 0.5
+      for (const e of entries) if (all || e.info.side !== 'M') (e.mesh as unknown as { boundingSphere: unknown }).boundingSphere = null
     }
   })
 
@@ -322,7 +391,7 @@ export function RealBody() {
     if (!sid) return
     const st = useStore.getState()
     const kind = sid.startsWith('z:') ? 'other' : MUSCLE_BY_ID.has(sid) ? 'muscle' : 'bone'
-    if (st.mode === 'learn') return
+    if (st.mode === 'learn' || st.mode === 'exercise') return
     if (st.mode === 'find') {
       if (kind === 'muscle') st.answerFind(sid)
       return

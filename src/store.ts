@@ -5,7 +5,7 @@ import { NEUTRAL_POSE, type JointPose } from './data/motions'
 import type { Level, MotionId, Muscle } from './data/types'
 
 export type Selection = { kind: 'muscle' | 'bone' | 'other'; id: string } | null
-export type Mode = 'explore' | 'learn' | 'find'
+export type Mode = 'explore' | 'learn' | 'exercise' | 'find'
 
 interface FindState {
   targetId: string | null
@@ -38,6 +38,8 @@ interface AppState {
   focus: string[] | null
   /** Lesson progress. */
   learn: { lessonId: string | null; step: number; done: string[] }
+  /** Exercise being animated; `pausedAt` freezes the cycle. */
+  exercise: { id: string; startedAt: number; pausedAt: number | null } | null
 
   select: (s: Selection) => void
   hover: (id: string | null) => void
@@ -56,6 +58,8 @@ interface AppState {
   openLesson: (id: string | null) => void
   setLessonStep: (step: number) => void
   completeLesson: (id: string) => void
+  openExercise: (id: string | null) => void
+  toggleExercisePause: () => void
 }
 
 /** Muscles that are currently rendered, given the layer toggles. */
@@ -84,6 +88,7 @@ export const useStore = create<AppState>()(
       sheetInset: 0,
       focus: null,
       learn: { lessonId: null, step: 0, done: [] },
+      exercise: null,
 
       select: (selected) => set({ selected, demo: selected?.id === get().selected?.id ? get().demo : null }),
       hover: (hovered) => set({ hovered }),
@@ -94,7 +99,7 @@ export const useStore = create<AppState>()(
       stopDemo: () => set({ demo: null }),
 
       setMode: (mode) => {
-        set({ mode, selected: null, demo: null, ghost: false, focus: null, pose: { ...NEUTRAL_POSE } })
+        set({ mode, selected: null, demo: null, ghost: false, focus: null, exercise: null, pose: { ...NEUTRAL_POSE } })
         if (mode === 'find') get().nextFindTarget()
       },
       nextFindTarget: () => {
@@ -130,6 +135,16 @@ export const useStore = create<AppState>()(
         const done = get().learn.done
         if (!done.includes(id)) set({ learn: { ...get().learn, done: [...done, id] } })
       },
+      openExercise: (id) =>
+        set({ exercise: id ? { id, startedAt: performance.now() / 1000, pausedAt: null } : null, demo: null, pose: { ...NEUTRAL_POSE } }),
+      toggleExercisePause: () => {
+        const ex = get().exercise
+        if (!ex) return
+        const now = performance.now() / 1000
+        set({
+          exercise: ex.pausedAt === null ? { ...ex, pausedAt: now } : { ...ex, startedAt: ex.startedAt + now - ex.pausedAt, pausedAt: null },
+        })
+      },
       revealFind: () => set({ find: { ...get().find, revealed: true, streak: 0 } }),
     }),
     {
@@ -145,3 +160,6 @@ export const useStore = create<AppState>()(
     },
   ),
 )
+
+// handy for poking at the app from the browser console during development
+if (import.meta.env.DEV) (window as unknown as { __store: typeof useStore }).__store = useStore

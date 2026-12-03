@@ -57,7 +57,7 @@ export const ALIASES: Record<string, string[]> = {
   splenius: [],
 }
 
-const compact = (s: string) =>
+export const compact = (s: string) =>
   s
     .toLowerCase()
     .replace(/^musculus\s+|^musculi\s+/, '')

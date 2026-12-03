@@ -2,6 +2,7 @@ import { lazy, Suspense, useState } from 'react'
 import { BottomSheet, type Snap } from './features/BottomSheet'
 import { HoverLabel, MobileFabs, MuscleList, ViewerControls } from './features/Controls'
 import { DetailPanel } from './features/DetailPanel'
+import { Exercises } from './features/Exercises'
 import { FindQuiz } from './features/FindQuiz'
 import { Lessons } from './features/Lessons'
 import { UpdateGate } from './features/UpdateGate'
@@ -14,6 +15,7 @@ const Scene = lazy(() => import('./viewer/Scene'))
 const MODES: { id: Mode; he: string; short: string }[] = [
   { id: 'explore', he: '🔍 חקירה', short: '🔍 חקירה' },
   { id: 'learn', he: '📚 שיעורים', short: '📚 שיעורים' },
+  { id: 'exercise', he: '🏋️ תרגילים', short: '🏋️ תרגילים' },
   { id: 'find', he: '🎯 מצא את השריר', short: '🎯 מבחן' },
 ]
 
@@ -22,6 +24,7 @@ function PanelContent() {
   const selected = useStore((s) => s.selected)
   if (mode === 'find') return <FindQuiz />
   if (mode === 'learn') return <Lessons />
+  if (mode === 'exercise') return <Exercises />
   return selected ? <DetailPanel /> : <MuscleList />
 }
 
@@ -38,17 +41,19 @@ function MobileLayout() {
   const selectedId = useStore((s) => s.selected?.id ?? null)
   const feedback = useStore((s) => s.find.feedback)
   const lessonId = useStore((s) => s.learn.lessonId)
+  const exerciseId = useStore((s) => s.exercise?.id ?? null)
   const [snap, setSnap] = useState<Snap>('peek')
-  const key = `${mode}:${selectedId}:${mode === 'learn' ? lessonId : ''}`
+  const key = `${mode}:${selectedId}:${mode === 'learn' ? lessonId : mode === 'exercise' ? exerciseId : ''}`
   const lessonStep = useStore((s) => s.learn.step)
   const [prevKey, setPrevKey] = useState(key)
   // open the card when something is selected, drop back to the model when cleared / switching modes
   if (key !== prevKey) {
     setPrevKey(key)
-    setSnap((selectedId && mode === 'explore') || mode === 'learn' ? 'half' : 'peek')
+    setSnap((selectedId && mode === 'explore') || mode === 'learn' || (mode === 'exercise' && !exerciseId) ? 'half' : 'peek')
   }
 
-  const peek = mode === 'find' ? (feedback ? 196 : 150) : 124
+  // an open exercise keeps its name, phase and controls visible while the model gets most of the screen
+  const peek = mode === 'find' ? (feedback ? 196 : 150) : mode === 'exercise' && exerciseId ? 232 : 124
 
   return (
     <main className="relative min-h-0 flex-1 overflow-hidden">
@@ -92,7 +97,7 @@ export default function App() {
   return (
     <div className="flex h-dvh flex-col overflow-hidden bg-bg text-fg">
       <header className="flex items-center gap-2 border-b border-line bg-surface px-3 pb-2 pt-[max(0.5rem,env(safe-area-inset-top))] md:gap-3 md:px-4">
-        <div className="flex min-w-0 items-center gap-2">
+        <div className="hidden min-w-0 items-center gap-2 md:flex">
           <span className="text-xl md:text-2xl" aria-hidden>
             🦵
           </span>
@@ -101,12 +106,12 @@ export default function App() {
             <p className="hidden text-[11px] text-muted md:block">מערכת השלד והשרירים · פיזיותרפיה ומדריכי חדר כושר</p>
           </div>
         </div>
-        <nav className="flex shrink-0 gap-1 rounded-lg bg-surface-2 p-1">
+        <nav className="flex shrink-0 gap-0.5 rounded-lg bg-surface-2 p-1 md:gap-1">
           {MODES.map((m) => (
             <button
               key={m.id}
               onClick={() => setMode(m.id)}
-              className={`min-h-9 rounded-md px-2.5 text-sm font-medium transition md:px-3 ${
+              className={`min-h-9 whitespace-nowrap rounded-md px-1.5 text-[13px] font-medium transition md:px-3 md:text-sm ${
                 mode === m.id ? 'bg-surface text-accent shadow' : 'text-muted hover:text-fg'
               }`}
             >

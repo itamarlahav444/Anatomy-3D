@@ -6,9 +6,10 @@ import { useStore } from '../store'
 import { NameBlock } from './Names'
 
 /** Latin/English runs inside Hebrew text, isolated so their punctuation doesn't jump around in RTL. */
-const LATIN_RUN = /([A-Za-z][A-Za-z0-9'’&+/().\- –]*[A-Za-z0-9)])/g
+// an opening bracket right before a Latin word belongs to the run, so "(Valgus)" stays whole
+const LATIN_RUN = /(\(?[A-Za-z][A-Za-z0-9'’&+/().\- –]*[A-Za-z0-9)])/g
 
-function Iso({ text }: { text: string }) {
+export function Iso({ text }: { text: string }) {
   const parts = text.split(LATIN_RUN)
   return (
     <>
