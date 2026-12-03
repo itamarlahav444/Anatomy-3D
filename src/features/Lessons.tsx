@@ -5,7 +5,27 @@ import { isUnlocked, LESSON_BY_ID, LESSONS, UNITS, type Lesson, type LessonStep 
 import { useStore } from '../store'
 import { NameBlock } from './Names'
 
-/** Renders **bold** inside lesson text. */
+/** Latin/English runs inside Hebrew text, isolated so their punctuation doesn't jump around in RTL. */
+const LATIN_RUN = /([A-Za-z][A-Za-z0-9'’&+/().\- –]*[A-Za-z0-9)])/g
+
+function Iso({ text }: { text: string }) {
+  const parts = text.split(LATIN_RUN)
+  return (
+    <>
+      {parts.map((p, i) =>
+        i % 2 ? (
+          <bdi key={i} dir="ltr">
+            {p}
+          </bdi>
+        ) : (
+          p
+        ),
+      )}
+    </>
+  )
+}
+
+/** Renders **bold** inside lesson text, with English runs isolated. */
 function Rich({ text }: { text: string }) {
   const parts = text.split(/\*\*(.+?)\*\*/g)
   return (
@@ -13,13 +33,46 @@ function Rich({ text }: { text: string }) {
       {parts.map((p, i) =>
         i % 2 ? (
           <strong key={i} className="font-bold text-fg">
-            {p}
+            <Iso text={p} />
           </strong>
         ) : (
-          <span key={i}>{p}</span>
+          <Iso key={i} text={p} />
         ),
       )}
     </>
+  )
+}
+
+/** One term per row: Latin/English first and larger, the Hebrew explanation underneath. */
+function TermRow({ term, he }: { term: string; he: string }) {
+  return (
+    <div className="rounded-lg border border-line px-3 py-1.5">
+      <div dir="ltr" className="text-right text-base font-extrabold italic leading-tight">
+        {term}
+      </div>
+      <div className="mt-0.5 text-sm leading-snug text-fg/85">
+        <Iso text={he} />
+      </div>
+    </div>
+  )
+}
+
+/** "עברית · English" titles render English first and large. */
+function StepTitle({ title }: { title: string }) {
+  const [he, en] = title.split(' · ')
+  if (!en)
+    return (
+      <h3 className="text-base font-bold">
+        <Iso text={he} />
+      </h3>
+    )
+  return (
+    <h3>
+      <span dir="ltr" className="block text-right text-lg font-extrabold leading-tight">
+        {en}
+      </span>
+      <span className="block text-sm font-medium text-muted">{he}</span>
+    </h3>
   )
 }
 
@@ -123,7 +176,11 @@ function MuscleStep({ id, note }: { id: string; note?: string }) {
   return (
     <div className="space-y-2">
       <NameBlock item={m} size="lg" />
-      {note && <p className="rounded-lg bg-amber-500/10 p-2 text-sm">💡 {note}</p>}
+      {note && (
+        <p className="rounded-lg bg-amber-500/10 p-2 text-sm">
+          💡 <Iso text={note} />
+        </p>
+      )}
       <Row en="Origin" he="תחילה">
         {m.origin.map((x) => (
           <div key={x.la} dir="ltr" className="text-right text-sm">
@@ -176,7 +233,9 @@ function QuizStep({ step, onAnswered }: { step: Extract<LessonStep, { kind: 'qui
   return (
     <div className="space-y-2">
       <div className="text-xs font-bold text-accent">שאלה · Quiz</div>
-      <p className="text-base font-bold">{step.q}</p>
+      <p className="text-base font-bold">
+        <Iso text={step.q} />
+      </p>
       <div className="space-y-1.5">
         {step.options.map((o, i) => {
           const tried = picked.includes(i)
@@ -197,7 +256,7 @@ function QuizStep({ step, onAnswered }: { step: Extract<LessonStep, { kind: 'qui
                     : 'border-line hover:border-accent'
               }`}
             >
-              <bdi>{o}</bdi>
+              <Iso text={o} />
             </button>
           )
         })}
@@ -205,7 +264,7 @@ function QuizStep({ step, onAnswered }: { step: Extract<LessonStep, { kind: 'qui
       {picked.length > 0 && !solved && <p className="text-sm text-red-600 dark:text-red-400">לא בדיוק. נסו שוב.</p>}
       {solved && (
         <p className="rounded-lg bg-emerald-500/10 p-2.5 text-sm">
-          ✓ נכון. <bdi>{step.why}</bdi>
+          ✓ נכון. <Iso text={step.why} />
         </p>
       )}
     </div>
@@ -322,19 +381,25 @@ function LessonPlayer({ lesson }: { lesson: Lesson }) {
           />
         ))}
       </div>
-      {stepIdx === 0 && <p className="rounded-lg bg-surface-2 p-2.5 text-sm">🎯 {lesson.goal}</p>}
+      {stepIdx === 0 && (
+        <p className="rounded-lg bg-surface-2 p-2.5 text-sm">
+          🎯 <Iso text={lesson.goal} />
+        </p>
+      )}
 
       <div className="flex-1">
         {step.kind === 'read' && (
           <div className="space-y-2">
-            <h3 className="text-base font-bold">
-              <bdi>{step.title}</bdi>
-            </h3>
-            {step.body.map((p) => (
-              <p key={p} className="text-sm leading-relaxed text-fg/90">
-                <Rich text={p} />
-              </p>
-            ))}
+            <StepTitle title={step.title} />
+            {step.body.map((p, i) =>
+              typeof p === 'string' ? (
+                <p key={i} className="text-sm leading-relaxed text-fg/90">
+                  <Rich text={p} />
+                </p>
+              ) : (
+                <TermRow key={i} term={p[0]} he={p[1]} />
+              ),
+            )}
             {step.focus && <p className="text-xs text-muted">👀 המבנים המודגשים בכתום במודל. אפשר לסובב ולהגדיל.</p>}
           </div>
         )}

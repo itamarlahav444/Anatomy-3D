@@ -7,11 +7,14 @@ import type { MotionId, Muscle } from './types'
  * steps and in the generated questions come straight from the muscle cards, so there is one source of truth.
  * Text supports **bold**.
  */
+/** A paragraph of Hebrew text, or a term row: [Latin/English term, Hebrew explanation]. */
+export type Para = string | [string, string]
+
 export type LessonStep =
   | {
       kind: 'read'
       title: string
-      body: string[]
+      body: Para[]
       focus?: string[]
       motion?: MotionId
     }
@@ -42,11 +45,7 @@ export const UNITS: { la: string; he: string }[] = [
   { la: 'Collum', he: 'צוואר' },
 ]
 
-const read = (
-  title: string,
-  body: string[],
-  extra: Partial<Extract<LessonStep, { kind: 'read' }>> = {},
-): LessonStep => ({
+const read = (title: string, body: Para[], extra: Partial<Extract<LessonStep, { kind: 'read' }>> = {}): LessonStep => ({
   kind: 'read',
   title,
   body,
@@ -80,14 +79,22 @@ const AUTHORED: Lesson[] = [
         'גם כשהמטופל שוכב או מתאמן, "ימין" ו"שמאל" הם תמיד של המטופל, לא שלכם.',
       ]),
       read('כיווני גוף · Directional terms', [
-        '**Anterior / Posterior**: קדמי / אחורי. **Superior / Inferior**: עליון / תחתון.',
-        '**Medial / Lateral**: קרוב לקו האמצע / רחוק ממנו. **Proximal / Distal**: בגפיים, קרוב לגו / רחוק ממנו.',
-        '**Superficial / Deep**: קרוב לעור / רחוק ממנו. כך בנויות שכבות השרירים במודל.',
+        ['Anterior', 'קדמי (מלפנים)'],
+        ['Posterior', 'אחורי (מאחור)'],
+        ['Superior', 'עליון (למעלה, לכיוון הראש)'],
+        ['Inferior', 'תחתון (למטה, לכיוון הרגליים)'],
+        ['Medial', 'קרוב לקו האמצע של הגוף'],
+        ['Lateral', 'רחוק מקו האמצע, כלפי הצד'],
+        ['Proximal', 'בגפיים: קרוב יותר לגו'],
+        ['Distal', 'בגפיים: רחוק יותר מהגו'],
+        ['Superficial', 'שטחי, קרוב לעור'],
+        ['Deep', 'עמוק, רחוק מהעור'],
+        'כך בנויות גם שכבות השרירים במודל.',
       ]),
       read('שלושה מישורים וצירים · Planes & axes', [
-        '**מישור סגיטלי (Sagittal)** מחלק לימין ושמאל. בו קורות כפיפה ופשיטה, סביב ציר מדיאלי-לטרלי.',
-        '**מישור פרונטלי (Frontal / Coronal)** מחלק לקדמי ואחורי. בו קורות הרחקה וקירוב, סביב ציר קדמי-אחורי.',
-        '**מישור רוחבי (Transverse)** מחלק לעליון ותחתון. בו קורים סיבובים, סביב ציר אורכי (אנכי).',
+        ['Sagittal plane', 'מישור סגיטלי: מחלק לימין ושמאל. בו קורות כפיפה ופשיטה, סביב ציר מדיאלי-לטרלי'],
+        ['Frontal (coronal) plane', 'מישור פרונטלי: מחלק לקדמי ואחורי. בו קורות הרחקה וקירוב, סביב ציר קדמי-אחורי'],
+        ['Transverse plane', 'מישור רוחבי: מחלק לעליון ותחתון. בו קורים סיבובים, סביב ציר אורכי (אנכי)'],
       ]),
       quiz(
         'סקוואט הוא בעיקר תנועה במישור…',
@@ -119,20 +126,22 @@ const AUTHORED: Lesson[] = [
       read(
         'כפיפה ופשיטה · Flexion & extension',
         [
-          '**Flexion**: הקטנת הזווית בין שני מקטעים (למשל הבאת העקב לישבן). **Extension**: החזרה ליישור או מעבר לו.',
+          ['Flexion', 'כפיפה: הקטנת הזווית בין שני מקטעים (למשל הבאת העקב לישבן)'],
+          ['Extension', 'פשיטה: חזרה ליישור או מעבר לו'],
           'כאן המודל מדגים כפיפה ופשיטה של הברך.',
         ],
         { motion: 'knee_flexion' },
       ),
       read(
         'הרחקה וקירוב · Abduction & adduction',
-        ['**Abduction**: הרחקה מקו האמצע. **Adduction**: קירוב אליו.', 'בהדגמה: הרחקה של הירך.'],
+        [['Abduction', 'הרחקה מקו האמצע'], ['Adduction', 'קירוב אל קו האמצע'], 'בהדגמה: הרחקה של הירך.'],
         { motion: 'hip_abduction' },
       ),
       read(
         'סיבובים · Rotation',
         [
-          '**Lateral (external) rotation**: הצד הקדמי של הגפה מסתובב החוצה. **Medial (internal) rotation**: פנימה.',
+          ['Lateral (external) rotation', 'סיבוב חיצוני: הצד הקדמי של הגפה מסתובב החוצה'],
+          ['Medial (internal) rotation', 'סיבוב פנימי: הצד הקדמי של הגפה מסתובב פנימה'],
           'בהדגמה: סיבוב חיצוני של הכתף כשהמרפק כפוף ל-90°.',
         ],
         { motion: 'shoulder_lateral_rotation' },
@@ -140,9 +149,12 @@ const AUTHORED: Lesson[] = [
       read(
         'הקרסול וכף הרגל · Ankle & foot',
         [
-          '**Dorsiflexion**: הרמת גב כף הרגל לכיוון השוק. **Plantarflexion**: עמידה על קצות האצבעות.',
-          '**Inversion / Eversion**: הפניית כף הרגל פנימה / החוצה (במפרקים שמתחת לקרסול).',
-          'באמה: **Supination** (כף יד פונה קדימה/למעלה) ו-**Pronation** (כף יד פונה אחורה/למטה).',
+          ['Dorsiflexion', 'כפיפה גבית: הרמת גב כף הרגל לכיוון השוק'],
+          ['Plantarflexion', 'כפיפה פלנטרית: הורדת כף הרגל, כמו עמידה על קצות האצבעות'],
+          ['Inversion', 'היפוך כף הרגל פנימה (במפרקים שמתחת לקרסול)'],
+          ['Eversion', 'היפוך כף הרגל החוצה'],
+          ['Supination', 'באמה: כף היד פונה קדימה או למעלה'],
+          ['Pronation', 'באמה: כף היד פונה אחורה או למטה'],
         ],
         { motion: 'ankle_plantarflexion' },
       ),
@@ -171,8 +183,8 @@ const AUTHORED: Lesson[] = [
         'שלד צירי ושלד גפיים · Axial & appendicular',
         [
           'בשלד של אדם בוגר יש בערך **206 עצמות**.',
-          '**השלד הצירי (Axial)**: גולגולת, עמוד שדרה, צלעות ועצם החזה. הוא מגן על איברים ונושא את הגוף.',
-          '**שלד הגפיים (Appendicular)**: חגורת הכתף, חגורת האגן ועצמות הגפיים.',
+          ['Axial skeleton', 'השלד הצירי: גולגולת, עמוד שדרה, צלעות ועצם החזה. מגן על איברים ונושא את הגוף'],
+          ['Appendicular skeleton', 'שלד הגפיים: חגורת הכתף, חגורת האגן ועצמות הגפיים'],
         ],
         {
           focus: ['skull', 'cervical', 'thoracic', 'lumbar', 'sacrum', 'ribs', 'sternum'],
@@ -210,20 +222,24 @@ const AUTHORED: Lesson[] = [
     goal: 'להבין תחילה, אחיזה, עצבוב, תפקידי שרירים וסוגי כיווץ, לפני שלומדים שרירים ספציפיים.',
     steps: [
       read('תחילה ואחיזה · Origin & insertion', [
-        '**Origin (תחילה)**: הקצה הקבוע יותר, בדרך כלל פרוקסימלי. **Insertion (אחיזה)**: הקצה שזז, בדרך כלל דיסטלי.',
+        ['Origin', 'תחילה: הקצה הקבוע יותר, בדרך כלל פרוקסימלי'],
+        ['Insertion', 'אחיזה: הקצה שזז, בדרך כלל דיסטלי'],
         'שריר יכול למשוך רק. כשהוא מתכווץ הוא מקרב את האחיזה לתחילה, ומהכיוון הזה נגזרת הפעולה שלו.',
-        '**Innervation (עצבוב)**: העצב ושורשי חוט השדרה שמפעילים את השריר. חשוב מאוד בפיזיותרפיה לאבחון פגיעות עצב.',
+        ['Innervation', 'עצבוב: העצב ושורשי חוט השדרה שמפעילים את השריר. חשוב מאוד בפיזיותרפיה לאבחון פגיעות עצב'],
       ]),
       read('תפקידים · Roles', [
-        '**Agonist (Prime mover)**: מבצע התנועה העיקרי. **Synergist**: עוזר לו. **Antagonist**: מבצע את התנועה ההפוכה ונרפה כדי לאפשר אותה.',
-        '**Stabilizer (Fixator)**: מקבע מקטע אחד כדי שהשריר המניע יעבוד ממנו.',
+        ['Agonist (prime mover)', 'אגוניסט: מבצע התנועה העיקרי'],
+        ['Synergist', 'סינרגיסט: עוזר לאגוניסט'],
+        ['Antagonist', 'אנטגוניסט: מבצע את התנועה ההפוכה ונרפה כדי לאפשר אותה'],
+        ['Stabilizer (fixator)', 'מייצב: מקבע מקטע אחד כדי שהשריר המניע יעבוד ממנו'],
         'למשל בכפיפת מרפק: Brachialis ו-Biceps מניעים, Brachioradialis עוזר, ו-Triceps הוא האנטגוניסט.',
       ]),
       read(
         'סוגי כיווץ · Contraction types',
         [
-          '**Concentric**: השריר מתקצר תחת עומס (עלייה בכפיפת מרפק). **Eccentric**: השריר מתארך תחת עומס (ירידה מבוקרת).',
-          '**Isometric**: מתח בלי שינוי אורך (החזקה, פלאנק).',
+          ['Concentric', 'קונצנטרי: השריר מתקצר תחת עומס (העלייה בכפיפת מרפק)'],
+          ['Eccentric', 'אקסצנטרי: השריר מתארך תחת עומס (ירידה מבוקרת)'],
+          ['Isometric', 'איזומטרי: מתח בלי שינוי באורך (החזקה, פלאנק)'],
           'בהדגמה: הביספס בכפיפת מרפק. שימו לב לפס האורך: ירוק = מתקצר, כחול = מתארך.',
         ],
         { focus: ['biceps_brachii'], motion: 'elbow_flexion' },
@@ -263,7 +279,7 @@ const AUTHORED: Lesson[] = [
         'עצם הירך · Femur',
         [
           'העצם הארוכה והחזקה בגוף. **Greater trochanter**: אחיזה לשרירי העכוז הקטנים. **Lesser trochanter**: אחיזת האיליופסואס.',
-          '**Linea aspera**: רכס לאורך הצד האחורי, ששם נאחזים המקרבים.',
+          ['Linea aspera', 'רכס לאורך הצד האחורי של עצם הירך, ששם נאחזים המקרבים'],
         ],
         { focus: ['femur'] },
       ),
@@ -325,7 +341,9 @@ const AUTHORED: Lesson[] = [
       read(
         'הצד האחורי של הירך',
         [
-          '**Biceps femoris** בצד הלטרלי, **Semitendinosus** ו-**Semimembranosus** בצד המדיאלי.',
+          ['Biceps femoris', 'בצד הלטרלי (החיצוני) של הירך'],
+          ['Semitendinosus', 'בצד המדיאלי (הפנימי), שטחי'],
+          ['Semimembranosus', 'בצד המדיאלי, מתחת ל-Semitendinosus'],
           'הם חוצים את הירך ואת הברך: **פושטים את הירך** ו**כופפים את הברך**. לכן מתיחה שלהם דורשת ירך כפופה וברך ישרה.',
           'עצבוב: **Sciatic nerve**. החלק הטיביאלי לכולם, חוץ מהראש הקצר של הביספס פמוריס שמקבל את החלק הפיבולרי.',
         ],
@@ -355,8 +373,12 @@ const AUTHORED: Lesson[] = [
       read(
         'שלוש שכבות',
         [
-          '**Gluteus maximus** השטחי והגדול: פושט וסובב חיצונית את הירך. עצבוב: **Inferior gluteal nerve**.',
-          '**Gluteus medius** ו-**Gluteus minimus** מתחתיו: מרחיקים את הירך ובעיקר **מייצבים את האגן בעמידה על רגל אחת**. עצבוב: **Superior gluteal nerve**.',
+          ['Gluteus maximus', 'השטחי והגדול: פושט את הירך ומסובב אותה חיצונית. עצבוב: Inferior gluteal nerve'],
+          [
+            'Gluteus medius',
+            'מתחת לגלוטאוס מקסימוס: מרחיק את הירך ובעיקר מייצב את האגן בעמידה על רגל אחת. עצבוב: Superior gluteal nerve',
+          ],
+          ['Gluteus minimus', 'העמוק ביותר, עובד יחד עם הגלוטאוס מדיוס. אותו עצבוב'],
           'חולשה שלהם גורמת לאגן לצנוח לצד הנגדי בהליכה: **Trendelenburg sign**.',
         ],
         {
@@ -388,7 +410,7 @@ const AUTHORED: Lesson[] = [
       read(
         'כופפי הירך',
         [
-          '**Iliopsoas** (Psoas major + Iliacus) הוא הכופף החזק ביותר של הירך. הוא נאחז ב-**Lesser trochanter**.',
+          ['Iliopsoas', 'Psoas major + Iliacus. הכופף החזק ביותר של הירך, נאחז ב-Lesser trochanter'],
           'ה-Psoas מתחיל בחוליות המותניות, ולכן הוא קשור גם ליציבה של הגב התחתון.',
         ],
         { focus: ['iliopsoas'], motion: 'hip_flexion' },
@@ -399,7 +421,7 @@ const AUTHORED: Lesson[] = [
         'המקרבים · Adductors',
         [
           'קבוצת השרירים בצד המדיאלי של הירך. רובם מעוצבבים מ**עצב החסם (Obturator nerve)**.',
-          '**Pes anserinus** ("כף רגל אווז") הוא אחיזה משותפת של Sartorius, Gracilis ו-Semitendinosus בצד המדיאלי של השוקה.',
+          ['Pes anserinus', '"כף רגל אווז": אחיזה משותפת של Sartorius, Gracilis ו-Semitendinosus בצד המדיאלי של השוקה'],
         ],
         {
           focus: ['adductor_longus', 'adductor_magnus', 'gracilis'],
@@ -433,7 +455,9 @@ const AUTHORED: Lesson[] = [
       read(
         'Triceps surae',
         [
-          '**Gastrocnemius** ו-**Soleus** נאחזים יחד ב**גיד אכילס** בעקב ומבצעים **כפיפה פלנטרית**. עצבוב: **Tibial nerve**.',
+          ['Gastrocnemius', 'התאומים: השטחי, חוצה גם את הברך'],
+          ['Soleus', 'הסוליה: מתחת לתאומים, חוצה רק את הקרסול'],
+          'שניהם נאחזים יחד ב**גיד אכילס** בעקב ומבצעים **כפיפה פלנטרית**. עצבוב: Tibial nerve.',
           'הגסטרוקנמיוס חוצה גם את הברך. כשהברך כפופה הוא מתקצר ופחות יעיל, ולכן הרמת עקבים בישיבה מדגישה את הסוליה.',
         ],
         { focus: ['gastrocnemius', 'soleus'], motion: 'ankle_plantarflexion' },
@@ -491,7 +515,7 @@ const AUTHORED: Lesson[] = [
       read(
         'ארבע שכבות',
         [
-          '**Rectus abdominis** בקדמת הבטן, משני צידי ה-**Linea alba**.',
+          ['Rectus abdominis', 'בקדמת הבטן, משני צידי ה-Linea alba'],
           'בצדדים שלוש שכבות: **External oblique** (סיבים מלמעלה-החוצה למטה-פנימה, כמו ידיים בכיסים), **Internal oblique** (ניצב לחיצוני), ו-**Transversus abdominis** העמוק עם סיבים אופקיים.',
           'כולם מעוצבבים מעצבים בין-צלעיים תחתונים (**T7–T12**).',
         ],
@@ -528,7 +552,11 @@ const AUTHORED: Lesson[] = [
       read(
         'שלוש עמודות',
         [
-          '**Erector spinae** בנוי משלוש עמודות, מלטרלי למדיאלי: **Iliocostalis, Longissimus, Spinalis**. סימן זיכרון באנגלית: "I Love Spaghetti".',
+          ['Erector spinae', 'שלוש עמודות, מהחיצונית לפנימית:'],
+          ['Iliocostalis', 'העמודה הלטרלית'],
+          ['Longissimus', 'העמודה האמצעית'],
+          ['Spinalis', 'העמודה המדיאלית, צמודה לזיזים השדרתיים'],
+          'סימן זיכרון באנגלית: "I Love Spaghetti".',
           'מתחתיו, צמוד לחוליות, נמצא ה-**Multifidus**, המייצב הסגמנטלי החשוב ביותר.',
           'בצד, בין הצלע ה-12 לרכס הכסל, נמצא ה-**Quadratus lumborum**.',
         ],
@@ -558,7 +586,10 @@ const AUTHORED: Lesson[] = [
       read(
         'קומפלקס הכתף',
         [
-          '**Glenohumeral joint**: ראש עצם הזרוע מול גומה רדודה בשכמה (Glenoid). זה המפרק הנייד ביותר בגוף, ולכן גם פחות יציב.',
+          [
+            'Glenohumeral joint',
+            'מפרק הכתף: ראש עצם הזרוע מול גומה רדודה בשכמה. המפרק הנייד ביותר בגוף, ולכן גם פחות יציב',
+          ],
           'המפרק **Sternoclavicular** הוא החיבור הגרמי היחיד בין הגפה העליונה לשלד הצירי.',
           'בהרמת יד מלאה השכמה מסתובבת על בית החזה. היחס בין תנועת הזרוע לתנועת השכמה הוא בערך **2:1** (Scapulohumeral rhythm).',
         ],
@@ -567,8 +598,11 @@ const AUTHORED: Lesson[] = [
       read(
         'נקודות ציון בשכמה',
         [
-          '**Acromion** ו-**Coracoid process** הן שתי בליטות מעל ומלפני המפרק.',
-          '**Supraspinous fossa** ו-**Infraspinous fossa** מעל ומתחת לשדרת השכמה, בצד האחורי. **Subscapular fossa** בצד הקדמי, הפונה לצלעות.',
+          ['Acromion', 'הבליטה שמעל מפרק הכתף, המשך של שדרת השכמה'],
+          ['Coracoid process', 'זיז המקור: בולט קדימה, מלפני המפרק'],
+          ['Supraspinous fossa', 'מעל שדרת השכמה, בצד האחורי'],
+          ['Infraspinous fossa', 'מתחת לשדרת השכמה, בצד האחורי'],
+          ['Subscapular fossa', 'הצד הקדמי של השכמה, הפונה לצלעות'],
         ],
         { focus: ['scapula'] },
       ),
@@ -592,7 +626,8 @@ const AUTHORED: Lesson[] = [
         'השכמה צריכה שרירים',
         [
           'לשכמה אין מפרק "אמיתי" עם בית החזה, ולכן השרירים מחזיקים אותה. **Trapezius** ו-**Serratus anterior** מסובבים אותה כלפי מעלה בהרמת יד.',
-          '**Rhomboids** ו-**Levator scapulae** מקרבים ומרימים אותה.',
+          ['Rhomboids', 'מקרבים את השכמה לעמוד השדרה'],
+          ['Levator scapulae', 'מרים את השכמה'],
         ],
         {
           focus: ['trapezius', 'serratus_anterior', 'rhomboids', 'levator_scapulae', 'pectoralis_minor'],
@@ -622,7 +657,11 @@ const AUTHORED: Lesson[] = [
       read(
         'SITS',
         [
-          '**S**upraspinatus, **I**nfraspinatus, **T**eres minor ו-**S**ubscapularis עוטפים את ראש עצם הזרוע ומחזיקים אותו בגומה.',
+          ['Supraspinatus', 'מעל שדרת השכמה. מתחיל את ההרחקה'],
+          ['Infraspinatus', 'מתחת לשדרת השכמה. סיבוב חיצוני'],
+          ['Teres minor', 'לאורך הגבול הלטרלי של השכמה. סיבוב חיצוני'],
+          ['Subscapularis', 'בצד הקדמי של השכמה. סיבוב פנימי'],
+          'ארבעתם (SITS) עוטפים את ראש עצם הזרוע ומחזיקים אותו בגומה.',
           'שלושת הראשונים נאחזים ב-**Greater tubercle** (פנים עליון, אמצעי ותחתון). ה-Subscapularis נאחז ב-**Lesser tubercle**.',
         ],
         {
@@ -654,7 +693,9 @@ const AUTHORED: Lesson[] = [
       read(
         'שני "מנועים" גדולים',
         [
-          '**Pectoralis major** מלפנים ו-**Latissimus dorsi** מאחור. שניהם **מקרבים** ו**מסובבים פנימה** את הכתף.',
+          ['Pectoralis major', 'החזה הגדול, מלפנים'],
+          ['Latissimus dorsi', 'הרחב הגבי, מאחור'],
+          'שניהם **מקרבים** ו**מסובבים פנימה** את הכתף.',
           'בחריץ הבין-פקעתי של עצם הזרוע: החזה הגדול על השפה הלטרלית, הרחב הגבי ברצפה, וה-Teres major על השפה המדיאלית.',
         ],
         {
@@ -723,7 +764,9 @@ const AUTHORED: Lesson[] = [
       read(
         'צוואר',
         [
-          '**Sternocleidomastoid** מלפנים ובצד, **Scalenes** עמוק בצד, ו-**Splenius** מאחור.',
+          ['Sternocleidomastoid', 'מלפנים ובצד הצוואר'],
+          ['Scalenes', 'עמוק בצד הצוואר'],
+          ['Splenius', 'מאחור'],
           'בין ה-Scalenus anterior ל-Scalenus medius עוברים **מקלעת הזרוע** והעורק התת-בריחי. קיצור שלהם יכול לגרום להירדמות ביד.',
         ],
         { focus: ['sternocleidomastoid', 'scalenes', 'splenius'] },
