@@ -91,7 +91,7 @@ export function FindQuiz() {
       )}
       {!done && target.depth > 1 && (
         <p className="text-xs text-muted">
-          שריר {DEPTH_LABEL[target.depth]}: השרירים שמעליו שקופים עכשיו. סובבו את המודל כדי למצוא אותו.
+          שריר {DEPTH_LABEL[target.depth]}: השכבות שמעליו קולפו, והוא חשוף עכשיו. סובבו את המודל כדי למצוא אותו.
         </p>
       )}
       {!done && (

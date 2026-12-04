@@ -88,7 +88,14 @@ function isVisible(e: Entry, s: Store) {
   if (s.mode === 'learn' && s.focus?.includes(e.sid)) return true
   if (e.skind === 'bone' || e.info.kind === 'bone') return s.showSkeleton
   // the find quiz picks from every layer, so it shows them all and see-throughs whatever covers the target
-  if (s.mode === 'find') return s.showMuscles || s.find.targetId === e.sid
+  if (s.mode === 'find') {
+    const f = s.find
+    if (f.targetId === e.sid) return true
+    // a deeper target: the layers above it are peeled away (hidden), like the layer toggles in ☰
+    const target = f.targetId && !f.revealed ? MUSCLE_BY_ID.get(f.targetId) : null
+    if (target && e.info.kind === 'muscle' && e.depth < target.depth) return false
+    return s.showMuscles
+  }
   return s.showMuscles && s.layers[e.depth - 1]
 }
 
@@ -97,9 +104,6 @@ function visualOf(e: Entry, s: Store): Visual {
     const f = s.find
     if (f.feedback?.clickedId === e.sid) return f.feedback.ok ? 'correct' : 'wrong'
     if (f.revealed) return f.targetId === e.sid ? 'reveal' : 'ghost'
-    // a deeper target: the layers above it turn see-through (and can't be tapped), so it can be found
-    const target = f.targetId ? MUSCLE_BY_ID.get(f.targetId) : null
-    if (target && e.info.kind === 'muscle' && e.sid !== f.targetId && e.depth < target.depth) return 'ghost'
     return s.hovered === e.sid ? 'hover' : 'normal'
   }
   if (s.mode === 'exercise') {
