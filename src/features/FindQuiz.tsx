@@ -1,5 +1,5 @@
 import { DEPTH_LABEL, LEVELS, MUSCLE_BY_ID } from '../data'
-import { useStore } from '../store'
+import { bag, findPool, useStore } from '../store'
 import { NameBlock } from './Names'
 
 /** "Find the muscle" mode: the user must locate the named muscle on the 3D model. */
@@ -16,17 +16,22 @@ export function FindQuiz() {
   const levelPicker = (
     <div>
       <div className="mb-1.5 text-xs font-bold">על אילו רמות להיבחן? אפשר לבחור כמה</div>
-      <div className="grid grid-cols-3 gap-1.5">
-        {LEVELS.map((l, i) => {
-          const on = levels[i]
-          const [num, name] = l.he.split(' · ')
+      <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4">
+        {[...LEVELS.map((l) => l.he), 'רמה 4 · מאתגר: פנים, יד וכף רגל'].map((he, i) => {
+          const on = !!levels[i]
+          const [num, name] = he.split(' · ')
+          const count = findPool([0, 1, 2, 3].map((k) => k === i)).length
           return (
             <button
-              key={l.id}
+              key={he}
               aria-pressed={on}
               onClick={() => {
-                const next = [...levels] as [boolean, boolean, boolean]
-                next[i] = !on
+                const next = [0, 1, 2, 3].map((k) => (k === i ? !on : !!levels[k])) as [
+                  boolean,
+                  boolean,
+                  boolean,
+                  boolean,
+                ]
                 if (next.some(Boolean)) setLevels(next)
               }}
               className={`flex min-h-12 flex-col items-center justify-center rounded-lg border px-1 text-center leading-tight ${
@@ -38,6 +43,7 @@ export function FindQuiz() {
                 {num}
               </span>
               <span className="text-[11px]">{name}</span>
+              <span className="text-[10px] opacity-70">{count} שרירים</span>
             </button>
           )
         })}
@@ -53,7 +59,14 @@ export function FindQuiz() {
       {levelPicker}
       <div className="flex items-center gap-3 rounded-xl border border-accent/40 bg-accent/10 p-3">
         <div className="min-w-0 flex-1">
-          <div className="text-xs font-bold text-muted">🎯 הקישו על:</div>
+          <div className="flex justify-between text-xs font-bold text-muted">
+            <span>🎯 הקישו על:</span>
+            {bag.total > 1 && (
+              <span className="font-normal">
+                {bag.total - bag.ids.length} מתוך {bag.total} בסבב
+              </span>
+            )}
+          </div>
           <NameBlock item={target} size="lg" />
         </div>
         <button

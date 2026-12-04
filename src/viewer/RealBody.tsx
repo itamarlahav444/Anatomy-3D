@@ -481,7 +481,13 @@ export function RealBody() {
     const kind = sid.startsWith('z:') ? 'other' : MUSCLE_BY_ID.has(sid) ? 'muscle' : 'bone'
     if (st.mode === 'learn' || st.mode === 'exercise') return
     if (st.mode === 'find') {
-      if (kind === 'muscle') st.answerFind(sid)
+      // tapping the right spot counts even when another muscle (or its sheet of tendon) lies on top of the target…
+      const target = st.find.targetId
+      // …but only just under the surface (5 cm), so a tap on the back doesn't count for a muscle at the front
+      const first = e.intersections[0]?.distance ?? 0
+      const under = target && e.intersections.some((i) => i.object.userData.sid === target && i.distance - first < 0.05)
+      if (under) st.answerFind(target)
+      else if (kind === 'muscle') st.answerFind(sid)
       return
     }
     st.select({ kind, id: sid })

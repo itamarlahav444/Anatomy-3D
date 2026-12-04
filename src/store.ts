@@ -31,7 +31,7 @@ interface AppState {
   mode: Mode
   find: FindState
   /** Which learning levels the find quiz draws muscles from. */
-  findLevels: [boolean, boolean, boolean]
+  findLevels: [boolean, boolean, boolean, boolean]
   /** Incremented to ask the 3D view to return to its starting camera. */
   cameraResetTick: number
   /** Pixels of the canvas covered by the mobile bottom sheet (used to centre the model above it). */
@@ -54,7 +54,7 @@ interface AppState {
   nextFindTarget: () => void
   answerFind: (clickedId: string) => void
   revealFind: () => void
-  setFindLevels: (l: [boolean, boolean, boolean]) => void
+  setFindLevels: (l: [boolean, boolean, boolean, boolean]) => void
   resetCamera: () => void
   setSheetInset: (px: number) => void
   setFocus: (ids: string[] | null) => void
@@ -70,6 +70,14 @@ export function visibleMuscles(s: Pick<AppState, 'layers' | 'showMuscles'>): Mus
   if (!s.showMuscles) return []
   return MUSCLES.filter((m) => s.layers[m.depth - 1])
 }
+
+/** Level 4 ("challenge") = small muscles of the face, jaw, hand and foot; levels 1–3 are the rest by card level. */
+const SMALL_GROUPS = new Set(['head', 'hand', 'foot'])
+export function findPool(levels: boolean[]): Muscle[] {
+  return MUSCLES.filter((m) => (SMALL_GROUPS.has(m.group) ? levels[3] : levels[m.level - 1]))
+}
+/** Shuffle bag for the find quiz (left = ids still to ask in this round). */
+export const bag = { key: '', ids: [] as string[], total: 0 }
 
 const emptyFind: FindState = {
   targetId: null,
@@ -95,7 +103,7 @@ export const useStore = create<AppState>()(
       demo: null,
       mode: 'explore',
       find: emptyFind,
-      findLevels: [true, false, false],
+      findLevels: [true, false, false, false],
       cameraResetTick: 0,
       sheetInset: 0,
       focus: null,
@@ -115,15 +123,25 @@ export const useStore = create<AppState>()(
         if (mode === 'find') get().nextFindTarget()
       },
       nextFindTarget: () => {
-        // facial / jaw muscles are tiny and hidden inside the head: leave them out of the find game
-        const lv = get().findLevels
-        const pool = MUSCLES.filter((m) => m.group !== 'head' && lv[m.level - 1])
+        const pool = findPool(get().findLevels)
         const prev = get().find.targetId
         // after "show me", the camera zoomed in on the answer: go back to the whole body
         if (get().find.revealed) get().resetCamera()
-        const candidates = pool.length > 1 ? pool.filter((m) => m.id !== prev) : pool
-        const target = candidates[Math.floor(Math.random() * candidates.length)]
-        set({ find: { ...get().find, targetId: target?.id ?? null, feedback: null, revealed: false } })
+        // every muscle of the chosen levels comes up once, in random order, before any repeats
+        const poolKey = pool.map((m) => m.id).join(',')
+        if (bag.key !== poolKey || bag.ids.length === 0) {
+          const ids = pool.map((m) => m.id)
+          for (let i = ids.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1))
+            ;[ids[i], ids[j]] = [ids[j], ids[i]]
+          }
+          if (ids.length > 1 && ids[ids.length - 1] === prev) ids.unshift(ids.pop()!)
+          bag.key = poolKey
+          bag.ids = ids
+          bag.total = ids.length
+        }
+        const targetId = bag.ids.pop() ?? null
+        set({ find: { ...get().find, targetId, feedback: null, revealed: false } })
       },
       answerFind: (clickedId) => {
         const f = get().find
