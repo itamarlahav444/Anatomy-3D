@@ -7,6 +7,8 @@ Add notes for upcoming work under **Unreleased**; CI moves them under the new ve
 
 ## [Unreleased]
 
+## [0.9.3] - 2026-12-04
+
 ### Fixed
 - Spoken Latin names sound clearer: the app picks the most natural English voice on the device (Enhanced/Premium voices first, novelty voices skipped), waits for iOS to load its voices, and reads long names split into their parts with taught pronunciation (e.g. sterno-cleido-mastoideus, pterygoideus with a silent P, psoas, gastrocnemius).
 - New "קול להקראת השמות" setting to choose the voice and test it, with a tip for downloading an Enhanced voice on iPhone.
