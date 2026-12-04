@@ -1,6 +1,7 @@
 import { lazy, Suspense, useState } from 'react'
 import { BottomSheet, type Snap } from './features/BottomSheet'
 import { HoverLabel, MobileFabs, MuscleList, ViewerControls } from './features/Controls'
+import { DemoBadge } from './features/DemoBadge'
 import { DetailPanel } from './features/DetailPanel'
 import { Exercises } from './features/Exercises'
 import { FindQuiz } from './features/FindQuiz'
@@ -63,6 +64,9 @@ function MobileLayout() {
       <div className="pointer-events-none absolute end-3 top-3 z-10">
         <MobileFabs />
       </div>
+      <div className="pointer-events-none absolute inset-x-16 top-3 z-10 flex justify-center">
+        <DemoBadge />
+      </div>
       <BottomSheet snap={snap} onSnap={setSnap} peek={peek} contentKey={mode === 'learn' ? `${key}:${lessonStep}` : key}>
         <PanelContent />
       </BottomSheet>
@@ -80,6 +84,9 @@ function DesktopLayout() {
         <Viewer />
         <div className="pointer-events-none absolute inset-x-3 top-3 flex justify-end">
           <ViewerControls />
+        </div>
+        <div className="pointer-events-none absolute inset-x-0 top-3 flex justify-center">
+          <DemoBadge />
         </div>
         <div className="pointer-events-none absolute inset-x-0 bottom-3 flex justify-center">
           <HoverLabel />

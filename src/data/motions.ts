@@ -98,3 +98,39 @@ export const MOTIONS: Record<MotionId, Motion> = {
 
 /** Demo cycle timing in seconds: concentric → hold → eccentric → rest */
 export const DEMO_TIMING = { concentric: 1.4, hold: 0.5, eccentric: 1.8, rest: 0.5 }
+
+/** The joint movement seen while a demo returns to its start (the eccentric phase of the muscle). */
+const RETURN: Partial<Record<MotionId, MotionId>> = {
+  knee_extension: 'knee_flexion',
+  knee_flexion: 'knee_extension',
+  hip_flexion: 'hip_extension',
+  hip_extension: 'hip_flexion',
+  hip_abduction: 'hip_adduction',
+  hip_adduction: 'hip_abduction',
+  hip_lateral_rotation: 'hip_medial_rotation',
+  hip_medial_rotation: 'hip_lateral_rotation',
+  ankle_plantarflexion: 'ankle_dorsiflexion',
+  ankle_dorsiflexion: 'ankle_plantarflexion',
+  shoulder_flexion: 'shoulder_extension',
+  shoulder_extension: 'shoulder_flexion',
+  shoulder_abduction: 'shoulder_adduction',
+  shoulder_adduction: 'shoulder_abduction',
+  shoulder_lateral_rotation: 'shoulder_medial_rotation',
+  shoulder_medial_rotation: 'shoulder_lateral_rotation',
+  elbow_flexion: 'elbow_extension',
+  elbow_extension: 'elbow_flexion',
+  wrist_flexion: 'wrist_extension',
+  wrist_extension: 'wrist_flexion',
+  trunk_flexion: 'trunk_extension',
+  trunk_extension: 'trunk_flexion',
+}
+
+/** What the joint is doing right now in a demo of `motion`, by phase. */
+export function demoMovement(motion: MotionId, phase: string): { la: string; he: string } | null {
+  if (phase === 'concentric') return MOTIONS[motion]
+  if (phase === 'eccentric') {
+    const back = RETURN[motion]
+    return back ? MOTIONS[back] : { la: 'Return', he: 'חזרה למנח ההתחלה' }
+  }
+  return null
+}
