@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { canRecord, deleteMyRecording, getMyRecording, saveMyRecording, startRecording } from './myRecordings'
 
 /**
  * Real human pronunciations, no synthetic voices.
@@ -150,7 +151,10 @@ function findRecording(terms: string[]): Promise<Recording[] | null> {
 /** One shared element: iOS lets a tapped element keep playing the next clips of the same name. */
 let player: HTMLAudioElement | null = null
 
-/** 🔊 plays real people saying the name, inside the app. No synthetic voices. */
+/**
+ * 🔊 plays real people saying the name, inside the app. No synthetic voices.
+ * Your own recording comes first; with no free recording, 🎙 lets you record the name once.
+ */
 export function SpeakButton({ text, className = '' }: { text: string; className?: string }) {
   const terms = candidates(text)
   const key = terms.join('|')
@@ -158,6 +162,22 @@ export function SpeakButton({ text, className = '' }: { text: string; className?
   const [failed, setFailed] = useState(false)
   const [on, setOn] = useState(false)
   const [note, setNote] = useState('')
+  const [mine, setMine] = useState<string | null>(null)
+  const [recorder, setRecorder] = useState<{ stop: () => Promise<Blob> } | null>(null)
+
+  useEffect(() => {
+    let alive = true
+    let url: string | null = null
+    getMyRecording(text).then((b) => {
+      if (!alive || !b) return
+      url = URL.createObjectURL(b)
+      setMine(url)
+    })
+    return () => {
+      alive = false
+      if (url) URL.revokeObjectURL(url)
+    }
+  }, [text])
 
   useEffect(() => {
     let alive = true
@@ -176,7 +196,42 @@ export function SpeakButton({ text, className = '' }: { text: string; className?
 
   const btn = `inline-grid h-9 w-9 shrink-0 place-items-center rounded-full bg-accent/10 text-base text-accent transition hover:bg-accent/20 ${className}`
   const credits = [...new Set((clips ?? []).map((c) => c.credit))].join(' · ')
-  const missing = clips === null || failed
+  const missing = (clips === null || failed) && !mine
+
+  const play = (urls: string[], label: string) => {
+    player ??= new Audio()
+    player.pause()
+    const el = player
+    let i = 0
+    const next = () => {
+      if (i >= urls.length) return setOn(false)
+      el.src = urls[i++]
+      el.play().catch(() => setOn(false))
+    }
+    el.onended = next
+    el.onerror = () => setOn(false)
+    setOn(true)
+    setNote(label)
+    next()
+  }
+
+  const record = async () => {
+    if (recorder) {
+      const blob = await recorder.stop()
+      setRecorder(null)
+      if (blob.size < 500) return setNote('ההקלטה קצרה מדי, נסו שוב')
+      await saveMyRecording(text, blob)
+      setMine(URL.createObjectURL(blob))
+      setNote('נשמר. 🔊 משמיע את ההקלטה שלך')
+      return
+    }
+    try {
+      setRecorder(await startRecording())
+      setNote('מקליט… אמרו את השם ולחצו ⏹')
+    } catch {
+      setNote('אין גישה למיקרופון. אפשר לאשר אותה בהגדרות של Safari')
+    }
+  }
 
   return (
     <>
@@ -184,32 +239,41 @@ export function SpeakButton({ text, className = '' }: { text: string; className?
         type="button"
         onClick={(e) => {
           e.stopPropagation()
+          if (recorder) return void record()
+          if (mine) return play([mine], 'ההקלטה שלך')
           if (missing) {
+            if (canRecord) return void record()
             setNote(failed ? 'אין חיבור למאגר ההקלטות כרגע' : 'עוד אין הקלטה של אדם לשם הזה')
             return
           }
-          if (!clips) return
-          player ??= new Audio()
-          player.pause()
-          const el = player
-          let i = 0
-          const next = () => {
-            if (i >= clips.length) return setOn(false)
-            el.src = clips[i++].url
-            el.play().catch(() => setOn(false))
-          }
-          el.onended = next
-          el.onerror = () => setOn(false)
-          setOn(true)
-          setNote(`🎙 ${credits}`)
-          next()
+          if (clips)
+            play(
+              clips.map((c) => c.url),
+              `🎙 ${credits}`,
+            )
         }}
-        aria-label={`השמעת השם בקול אמיתי: ${terms[0] ?? ''}`}
-        title={missing ? 'אין הקלטה' : clips ? `הקלטה: ${credits}` : 'מחפש הקלטה…'}
-        className={`${btn} ${clips === undefined && !failed ? 'opacity-40' : ''} ${missing ? 'opacity-50 grayscale' : ''} ${on ? 'animate-pulse bg-accent/25' : ''}`}
+        aria-label={recorder ? 'עצירת ההקלטה' : missing && canRecord ? `הקלטת השם: ${text}` : `השמעת השם: ${text}`}
+        title={
+          recorder ? 'עצירה' : missing ? (canRecord ? 'אין הקלטה חופשית. הקליטו את השם בעצמכם' : 'אין הקלטה') : 'השמעה'
+        }
+        className={`${btn} ${clips === undefined && !failed && !mine ? 'opacity-40' : ''} ${on || recorder ? 'animate-pulse bg-accent/25' : ''}`}
       >
-        {missing ? '🔇' : '🔊'}
+        {recorder ? '⏹' : mine || !missing ? '🔊' : canRecord ? '🎙' : '🔇'}
       </button>
+      {mine && !recorder && (
+        <button
+          type="button"
+          onClick={async (e) => {
+            e.stopPropagation()
+            await deleteMyRecording(text)
+            setMine(null)
+            void record()
+          }}
+          className="shrink-0 text-[11px] text-muted underline"
+        >
+          הקלטה מחדש
+        </button>
+      )}
       {note && (
         <span dir={note.startsWith('🎙') ? 'ltr' : 'rtl'} className="min-w-0 truncate text-[10px] text-muted">
           {note}
