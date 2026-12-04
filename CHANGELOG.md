@@ -7,6 +7,8 @@ Add notes for upcoming work under **Unreleased**; CI moves them under the new ve
 
 ## [Unreleased]
 
+## [0.10.0] - 2026-12-04
+
 ### Changed
 - Lessons now teach the muscles first. After the foundations comes part A, "getting to know the muscles": for every region the learner spots each muscle on the model, learns where it is and what it does, and answers "which muscle is highlighted?" and action questions. Bones, origin, insertion and innervation come afterwards in part B. Completed lessons stay completed.
 
