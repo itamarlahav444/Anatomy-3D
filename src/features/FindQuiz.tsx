@@ -11,7 +11,8 @@ export function FindQuiz() {
   const clicked = find.feedback ? MUSCLE_BY_ID.get(find.feedback.clickedId) : null
   const pct = find.attempts ? Math.round((find.score / find.attempts) * 100) : 0
 
-  if (!target) return <div className="text-sm text-muted">אין שרירים גלויים – שנו את רמת הלימוד או את קילוף השכבות.</div>
+  if (!target)
+    return <div className="text-sm text-muted">אין שרירים גלויים – שנו את רמת הלימוד או את קילוף השכבות.</div>
 
   const done = find.feedback?.ok || find.revealed
   return (

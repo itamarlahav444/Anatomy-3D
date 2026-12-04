@@ -32,7 +32,11 @@ export function UpdateGate() {
   }, [])
   if (!next) return null
   return (
-    <div role="alertdialog" aria-modal="true" className="fixed inset-0 z-[100] grid place-items-center bg-black/70 p-6 backdrop-blur-sm">
+    <div
+      role="alertdialog"
+      aria-modal="true"
+      className="fixed inset-0 z-[100] grid place-items-center bg-black/70 p-6 backdrop-blur-sm"
+    >
       <div className="w-full max-w-sm rounded-2xl bg-surface p-6 text-center shadow-2xl">
         <div className="text-4xl">🚀</div>
         <h2 className="mt-2 text-xl font-extrabold">יצאה גרסה חדשה</h2>

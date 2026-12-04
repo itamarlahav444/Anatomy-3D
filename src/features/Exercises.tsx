@@ -39,7 +39,9 @@ function ExerciseList() {
         <h2 className="text-lg font-extrabold">
           <span dir="ltr">Exercises</span> <span className="text-sm font-medium text-muted">· תרגילים</span>
         </h2>
-        <p className="text-sm text-muted">כתבו שם של תרגיל או בחרו מהרשימה, ותראו על המודל את התנועה ואת השרירים שעובדים בה.</p>
+        <p className="text-sm text-muted">
+          כתבו שם של תרגיל או בחרו מהרשימה, ותראו על המודל את התנועה ואת השרירים שעובדים בה.
+        </p>
       </div>
       <input
         value={q}
@@ -64,7 +66,10 @@ function ExerciseList() {
       <ul className="divide-y divide-line">
         {list.map((e) => (
           <li key={e.id}>
-            <button onClick={() => open(e.id)} className="flex min-h-14 w-full items-center gap-3 px-1 py-2 text-start hover:bg-surface-2">
+            <button
+              onClick={() => open(e.id)}
+              className="flex min-h-14 w-full items-center gap-3 px-1 py-2 text-start hover:bg-surface-2"
+            >
               <span className="min-w-0 flex-1">
                 <span dir="ltr" className="block text-right text-[15px] font-extrabold leading-snug">
                   {e.en}
@@ -105,7 +110,9 @@ function PhaseBadge() {
   }, [])
   const p = PHASE[phase] ?? PHASE.rest
   return (
-    <div className={`flex min-h-9 items-center justify-between gap-2 rounded-lg px-3 text-sm font-bold transition-colors ${p.cls}`}>
+    <div
+      className={`flex min-h-9 items-center justify-between gap-2 rounded-lg px-3 text-sm font-bold transition-colors ${p.cls}`}
+    >
       <span>{p.he}</span>
       <span dir="ltr" className="text-xs font-medium opacity-80">
         {p.en}

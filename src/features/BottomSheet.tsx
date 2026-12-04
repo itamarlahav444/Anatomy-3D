@@ -12,7 +12,13 @@ function heights(peek: number) {
  * Mobile bottom sheet over the 3D canvas, with three snap points.
  * Drag the handle (or tap it) to resize. Reports its height so the camera can keep the model centred above it.
  */
-export function BottomSheet({ snap, onSnap, peek, contentKey, children }: {
+export function BottomSheet({
+  snap,
+  onSnap,
+  peek,
+  contentKey,
+  children,
+}: {
   snap: Snap
   onSnap: (s: Snap) => void
   peek: number
@@ -112,7 +118,10 @@ export function BottomSheet({ snap, onSnap, peek, contentKey, children }: {
         {children}
       </div>
       {/* fixed action bar that panels (e.g. a lesson's Back/Next) can portal into */}
-      <div id="sheet-footer" className="shrink-0 border-t border-line px-4 pb-[max(0.5rem,env(safe-area-inset-bottom))] empty:hidden" />
+      <div
+        id="sheet-footer"
+        className="shrink-0 border-t border-line px-4 pb-[max(0.5rem,env(safe-area-inset-bottom))] empty:hidden"
+      />
     </div>
   )
 }

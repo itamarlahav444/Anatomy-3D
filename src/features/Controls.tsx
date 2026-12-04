@@ -5,7 +5,6 @@ import type { Region } from '../data/types'
 import { JOINT_LIMITS, type JointPose } from '../data/motions'
 import { useStore, visibleMuscles } from '../store'
 import { NameBlock } from './Names'
-import { VoiceSettings } from './Speak'
 
 function Toggle({ on, onChange, label }: { on: boolean; onChange: (v: boolean) => void; label: string }) {
   return (
@@ -94,7 +93,6 @@ function ViewSettings() {
         </div>
         <p className="mt-1 text-[11px] text-muted">{LEVELS.find((l) => l.id === s.level)?.desc}</p>
       </div>
-      <VoiceSettings />
       <div>
         <button onClick={() => setJointsOpen(!jointsOpen)} className="min-h-9 text-xs font-bold text-accent">
           {jointsOpen ? '▾' : '◂'} הנעת מפרקים ידנית

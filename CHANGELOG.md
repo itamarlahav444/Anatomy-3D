@@ -7,6 +7,9 @@ Add notes for upcoming work under **Unreleased**; CI moves them under the new ve
 
 ## [Unreleased]
 
+### Changed
+- Muscle names are no longer read by a computer voice. 🔊 now plays a real person's recording from Wikimedia Commons (free licences, speaker credited after playing), and when no free recording exists it opens Forvo, where people record pronunciations. The voice picker was removed.
+
 ## [0.9.3] - 2026-12-04
 
 ### Fixed
