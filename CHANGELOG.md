@@ -7,6 +7,8 @@ Add notes for upcoming work under **Unreleased**; CI moves them under the new ve
 
 ## [Unreleased]
 
+## [0.9.5] - 2026-12-04
+
 ### Changed
 - The ☰ "layers and display" menu is reorganised for iPhone: clear sections (what is shown, muscle layers with checkboxes and short Hebrew examples, learning level as a list with descriptions, manual joints), and it no longer runs into the bottom panel.
 
