@@ -24,8 +24,10 @@ function demoTarget(now: number): JointPose | null {
   const m = MOTIONS[demo.motion]
   const from = { ...NEUTRAL_POSE, ...m.from }
   const to = { ...NEUTRAL_POSE, ...m.to }
-  const { concentric, hold, eccentric, rest } = DEMO_TIMING
-  const cycle = concentric + hold + eccentric + rest
+  // only the named movement is shown: move → hold → jump back to the start (no return movement,
+  // which would look like the opposite action) → short pause
+  const { concentric, hold, rest } = DEMO_TIMING
+  const cycle = concentric + hold + rest
   // first 0.6s: glide into the start position
   const t = now - demo.startedAt - 0.6
   if (t < 0) {
@@ -40,9 +42,6 @@ function demoTarget(now: number): JointPose | null {
   } else if (c < concentric + hold) {
     k = 1
     live.phase = 'hold'
-  } else if (c < concentric + hold + eccentric) {
-    k = 1 - ease((c - concentric - hold) / eccentric)
-    live.phase = 'eccentric'
   } else {
     k = 0
     live.phase = 'rest'
@@ -94,7 +93,9 @@ export function stepPose(dt: number) {
   const started = ex ? exercise!.startedAt : demo?.startedAt
   // follow demo closely once running; glide softly for manual changes / transitions
   const rate = started !== undefined && now - started > 0.6 ? 30 : 7
-  const a = 1 - Math.exp(-rate * dt)
+  // a running demo jumps straight back to its start instead of animating the opposite movement
+  const snap = !ex && demo && now - demo.startedAt > 0.6 && live.phase === 'rest'
+  const a = snap ? 1 : 1 - Math.exp(-rate * dt)
   for (const key of KEYS) live.pose[key] += (target[key] - live.pose[key]) * a
   live.trunk += ((ex?.trunk ?? 0) - live.trunk) * a
 }

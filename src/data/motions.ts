@@ -66,12 +66,32 @@ export const MOTIONS: Record<MotionId, Motion> = {
   hip_extension: { he: 'פשיטת ירך', la: 'Hip extension', from: { hipFlex: 40 }, to: { hipFlex: -20 } },
   hip_abduction: { he: 'הרחקת ירך', la: 'Hip abduction', from: { hipAbd: -5 }, to: { hipAbd: 40 } },
   hip_adduction: { he: 'קירוב ירך', la: 'Hip adduction', from: { hipAbd: 35 }, to: { hipAbd: -8 } },
-  hip_lateral_rotation: { he: 'סיבוב חיצוני של הירך', la: 'Hip lateral rotation', from: { hipRot: -30 }, to: { hipRot: 40 } },
-  hip_medial_rotation: { he: 'סיבוב פנימי של הירך', la: 'Hip medial rotation', from: { hipRot: 35 }, to: { hipRot: -30 } },
-  ankle_plantarflexion: { he: 'כפיפה פלנטרית', la: 'Plantarflexion', from: { ankleDorsi: 18 }, to: { ankleDorsi: -40 } },
+  hip_lateral_rotation: {
+    he: 'סיבוב חיצוני של הירך',
+    la: 'Hip lateral rotation',
+    from: { hipRot: -30 },
+    to: { hipRot: 40 },
+  },
+  hip_medial_rotation: {
+    he: 'סיבוב פנימי של הירך',
+    la: 'Hip medial rotation',
+    from: { hipRot: 35 },
+    to: { hipRot: -30 },
+  },
+  ankle_plantarflexion: {
+    he: 'כפיפה פלנטרית',
+    la: 'Plantarflexion',
+    from: { ankleDorsi: 18 },
+    to: { ankleDorsi: -40 },
+  },
   ankle_dorsiflexion: { he: 'כפיפה גבית', la: 'Dorsiflexion', from: { ankleDorsi: -40 }, to: { ankleDorsi: 18 } },
   shoulder_flexion: { he: 'כפיפת כתף', la: 'Shoulder flexion', from: { shoulderFlex: -20 }, to: { shoulderFlex: 150 } },
-  shoulder_extension: { he: 'פשיטת כתף', la: 'Shoulder extension', from: { shoulderFlex: 120 }, to: { shoulderFlex: -35 } },
+  shoulder_extension: {
+    he: 'פשיטת כתף',
+    la: 'Shoulder extension',
+    from: { shoulderFlex: 120 },
+    to: { shoulderFlex: -35 },
+  },
   shoulder_abduction: { he: 'הרחקת כתף', la: 'Shoulder abduction', from: { shoulderAbd: 0 }, to: { shoulderAbd: 150 } },
   shoulder_adduction: { he: 'קירוב כתף', la: 'Shoulder adduction', from: { shoulderAbd: 130 }, to: { shoulderAbd: 0 } },
   shoulder_lateral_rotation: {
@@ -88,49 +108,33 @@ export const MOTIONS: Record<MotionId, Motion> = {
   },
   elbow_flexion: { he: 'כפיפת מרפק', la: 'Elbow flexion', from: { elbowFlex: 5 }, to: { elbowFlex: 135 } },
   elbow_extension: { he: 'פשיטת מרפק', la: 'Elbow extension', from: { elbowFlex: 135 }, to: { elbowFlex: 5 } },
-  wrist_flexion: { he: 'כפיפת שורש כף היד', la: 'Wrist flexion', from: { elbowFlex: 90, wristFlex: -50 }, to: { elbowFlex: 90, wristFlex: 65 } },
-  wrist_extension: { he: 'פשיטת שורש כף היד', la: 'Wrist extension', from: { elbowFlex: 90, wristFlex: 60 }, to: { elbowFlex: 90, wristFlex: -55 } },
+  wrist_flexion: {
+    he: 'כפיפת שורש כף היד',
+    la: 'Wrist flexion',
+    from: { elbowFlex: 90, wristFlex: -50 },
+    to: { elbowFlex: 90, wristFlex: 65 },
+  },
+  wrist_extension: {
+    he: 'פשיטת שורש כף היד',
+    la: 'Wrist extension',
+    from: { elbowFlex: 90, wristFlex: 60 },
+    to: { elbowFlex: 90, wristFlex: -55 },
+  },
   trunk_flexion: { he: 'כפיפת הגו', la: 'Trunk flexion', from: { trunkFlex: -10 }, to: { trunkFlex: 50 } },
   trunk_extension: { he: 'פשיטת הגו', la: 'Trunk extension', from: { trunkFlex: 45 }, to: { trunkFlex: -20 } },
-  trunk_lateral_flexion: { he: 'כפיפה צידית של הגו', la: 'Lateral flexion', from: { trunkSide: -10 }, to: { trunkSide: 30 } },
+  trunk_lateral_flexion: {
+    he: 'כפיפה צידית של הגו',
+    la: 'Lateral flexion',
+    from: { trunkSide: -10 },
+    to: { trunkSide: 30 },
+  },
   trunk_rotation: { he: 'סיבוב הגו', la: 'Trunk rotation', from: { trunkRot: -25 }, to: { trunkRot: 35 } },
 }
 
-/** Demo cycle timing in seconds: concentric → hold → eccentric → rest */
-export const DEMO_TIMING = { concentric: 1.4, hold: 0.5, eccentric: 1.8, rest: 0.5 }
+/** Demo cycle timing in seconds: movement (concentric) → hold → jump back to the start and pause */
+export const DEMO_TIMING = { concentric: 1.6, hold: 0.7, rest: 0.7 }
 
-/** The joint movement seen while a demo returns to its start (the eccentric phase of the muscle). */
-const RETURN: Partial<Record<MotionId, MotionId>> = {
-  knee_extension: 'knee_flexion',
-  knee_flexion: 'knee_extension',
-  hip_flexion: 'hip_extension',
-  hip_extension: 'hip_flexion',
-  hip_abduction: 'hip_adduction',
-  hip_adduction: 'hip_abduction',
-  hip_lateral_rotation: 'hip_medial_rotation',
-  hip_medial_rotation: 'hip_lateral_rotation',
-  ankle_plantarflexion: 'ankle_dorsiflexion',
-  ankle_dorsiflexion: 'ankle_plantarflexion',
-  shoulder_flexion: 'shoulder_extension',
-  shoulder_extension: 'shoulder_flexion',
-  shoulder_abduction: 'shoulder_adduction',
-  shoulder_adduction: 'shoulder_abduction',
-  shoulder_lateral_rotation: 'shoulder_medial_rotation',
-  shoulder_medial_rotation: 'shoulder_lateral_rotation',
-  elbow_flexion: 'elbow_extension',
-  elbow_extension: 'elbow_flexion',
-  wrist_flexion: 'wrist_extension',
-  wrist_extension: 'wrist_flexion',
-  trunk_flexion: 'trunk_extension',
-  trunk_extension: 'trunk_flexion',
-}
-
-/** What the joint is doing right now in a demo of `motion`, by phase. */
+/** What the joint is doing right now in a demo of `motion` (only the named movement is ever animated). */
 export function demoMovement(motion: MotionId, phase: string): { la: string; he: string } | null {
-  if (phase === 'concentric') return MOTIONS[motion]
-  if (phase === 'eccentric') {
-    const back = RETURN[motion]
-    return back ? MOTIONS[back] : { la: 'Return', he: 'חזרה למנח ההתחלה' }
-  }
-  return null
+  return phase === 'concentric' ? MOTIONS[motion] : null
 }

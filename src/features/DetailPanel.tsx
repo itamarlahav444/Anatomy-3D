@@ -75,8 +75,7 @@ function LiveLength() {
   const phaseHe: Record<string, string> = {
     concentric: 'קונצנטרי – השריר מתקצר ומבצע את התנועה',
     hold: 'איזומטרי – החזקה',
-    eccentric: 'אקסצנטרי – חזרה: התנועה ההפוכה, והשריר מתארך בשליטה',
-    rest: 'מנוחה',
+    rest: 'חזרה למנח ההתחלה',
   }
   const bar = Math.max(0, Math.min(100, ((v.ratio - 0.6) / 0.8) * 100))
   return (
