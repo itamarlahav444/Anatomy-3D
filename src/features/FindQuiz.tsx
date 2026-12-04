@@ -1,4 +1,4 @@
-import { MUSCLE_BY_ID } from '../data'
+import { DEPTH_LABEL, LEVELS, MUSCLE_BY_ID } from '../data'
 import { useStore } from '../store'
 import { NameBlock } from './Names'
 
@@ -10,13 +10,47 @@ export function FindQuiz() {
   const target = find.targetId ? MUSCLE_BY_ID.get(find.targetId) : null
   const clicked = find.feedback ? MUSCLE_BY_ID.get(find.feedback.clickedId) : null
   const pct = find.attempts ? Math.round((find.score / find.attempts) * 100) : 0
+  const levels = useStore((s) => s.findLevels)
+  const setLevels = useStore((s) => s.setFindLevels)
 
-  if (!target)
-    return <div className="text-sm text-muted">אין שרירים גלויים – שנו את רמת הלימוד או את קילוף השכבות.</div>
+  const levelPicker = (
+    <div>
+      <div className="mb-1.5 text-xs font-bold">על אילו רמות להיבחן? אפשר לבחור כמה</div>
+      <div className="grid grid-cols-3 gap-1.5">
+        {LEVELS.map((l, i) => {
+          const on = levels[i]
+          const [num, name] = l.he.split(' · ')
+          return (
+            <button
+              key={l.id}
+              aria-pressed={on}
+              onClick={() => {
+                const next = [...levels] as [boolean, boolean, boolean]
+                next[i] = !on
+                if (next.some(Boolean)) setLevels(next)
+              }}
+              className={`flex min-h-12 flex-col items-center justify-center rounded-lg border px-1 text-center leading-tight ${
+                on ? 'border-accent bg-accent/10 text-accent' : 'border-line text-muted'
+              }`}
+            >
+              <span className="text-sm font-bold">
+                {on ? '✓ ' : ''}
+                {num}
+              </span>
+              <span className="text-[11px]">{name}</span>
+            </button>
+          )
+        })}
+      </div>
+    </div>
+  )
+
+  if (!target) return levelPicker
 
   const done = find.feedback?.ok || find.revealed
   return (
     <div className="space-y-3">
+      {levelPicker}
       <div className="flex items-center gap-3 rounded-xl border border-accent/40 bg-accent/10 p-3">
         <div className="min-w-0 flex-1">
           <div className="text-xs font-bold text-muted">🎯 הקישו על:</div>
@@ -37,7 +71,16 @@ export function FindQuiz() {
           {find.feedback.ok ? '✔ נכון! כל הכבוד.' : `✘ זה ${clicked?.la} (${clicked?.he}). נסו שוב.`}
         </div>
       )}
-      {find.revealed && <div className="rounded-lg bg-amber-500/15 p-2.5 text-sm">השריר מסומן בצהוב על המודל.</div>}
+      {find.revealed && (
+        <div className="rounded-lg bg-amber-500/15 p-2.5 text-sm">
+          השריר מסומן בצהוב, וכל השאר שקופים כדי שיהיה אפשר לראות אותו.
+        </div>
+      )}
+      {!done && target.depth > 1 && (
+        <p className="text-xs text-muted">
+          שריר {DEPTH_LABEL[target.depth]}: השרירים שמעליו שקופים עכשיו. סובבו את המודל כדי למצוא אותו.
+        </p>
+      )}
       {!done && (
         <button onClick={reveal} className="min-h-11 w-full rounded-lg border border-line text-sm">
           הראו לי איפה הוא
@@ -58,7 +101,6 @@ export function FindQuiz() {
           שיא רצף
         </div>
       </div>
-      <p className="text-xs text-muted">אפשר לסובב את המודל ולקלף שכבות (☰) כדי להגיע לשרירים עמוקים.</p>
     </div>
   )
 }

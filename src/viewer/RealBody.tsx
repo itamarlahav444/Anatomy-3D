@@ -1,7 +1,16 @@
 import { useGLTF } from '@react-three/drei'
 import { useFrame, useThree, type ThreeEvent } from '@react-three/fiber'
 import { useEffect, useMemo, useRef } from 'react'
-import { Color, DoubleSide, MeshStandardMaterial, Quaternion, SkinnedMesh, Vector3, type Bone, type Object3D } from 'three'
+import {
+  Color,
+  DoubleSide,
+  MeshStandardMaterial,
+  Quaternion,
+  SkinnedMesh,
+  Vector3,
+  type Bone,
+  type Object3D,
+} from 'three'
 import { MUSCLE_BY_ID } from '../data'
 import { EXERCISE_BY_ID, type Exercise } from '../data/exercises'
 import { NEUTRAL_POSE } from '../data/motions'
@@ -78,6 +87,8 @@ function isVisible(e: Entry, s: Store) {
   if (s.mode === 'explore' && s.selected?.id === e.sid) return true
   if (s.mode === 'learn' && s.focus?.includes(e.sid)) return true
   if (e.skind === 'bone' || e.info.kind === 'bone') return s.showSkeleton
+  // the find quiz picks from every layer, so it shows them all and see-throughs whatever covers the target
+  if (s.mode === 'find') return s.showMuscles || s.find.targetId === e.sid
   return s.showMuscles && s.layers[e.depth - 1]
 }
 
@@ -85,7 +96,10 @@ function visualOf(e: Entry, s: Store): Visual {
   if (s.mode === 'find') {
     const f = s.find
     if (f.feedback?.clickedId === e.sid) return f.feedback.ok ? 'correct' : 'wrong'
-    if (f.revealed && f.targetId === e.sid) return 'reveal'
+    if (f.revealed) return f.targetId === e.sid ? 'reveal' : 'ghost'
+    // a deeper target: the layers above it turn see-through (and can't be tapped), so it can be found
+    const target = f.targetId ? MUSCLE_BY_ID.get(f.targetId) : null
+    if (target && e.info.kind === 'muscle' && e.sid !== f.targetId && e.depth < target.depth) return 'ghost'
     return s.hovered === e.sid ? 'hover' : 'normal'
   }
   if (s.mode === 'exercise') {
@@ -176,7 +190,14 @@ function probeLength(p: LengthProbe) {
 
 const D = Math.PI / 180
 
-const BACK_GROUPS = new Set<GroupId>(['back_superficial', 'back_deep', 'gluteal', 'posterior_thigh', 'posterior_leg', 'arm_posterior'])
+const BACK_GROUPS = new Set<GroupId>([
+  'back_superficial',
+  'back_deep',
+  'gluteal',
+  'posterior_thigh',
+  'posterior_leg',
+  'arm_posterior',
+])
 const BACK_MUSCLES = new Set(['supraspinatus', 'infraspinatus', 'teres_minor', 'teres_major'])
 
 /** Camera goal that frames one structure: its right-side part (or midline), seen from the side it is easiest to see. */
@@ -222,8 +243,18 @@ function exerciseGoal(ex: Exercise) {
   const reach = side && !lying ? Math.sin((lean * Math.PI) / 180) : 0
   const target = lying
     ? new Vector3(0, 0.4, dz * 0.4)
-    : new Vector3(0, hanging ? 0.95 + dy * 0.6 : ex.anchor.point === 'hip' ? 0.6 : 0.85 - reach * 0.15, 0.05 + reach * 0.3)
-  const dir = side ? (lying ? new Vector3(1, 0.2, 0.04) : new Vector3(1, 0.12, 0.22)) : ex.view === 'back' ? new Vector3(-0.25, 0.12, -1) : new Vector3(0.3, 0.1, 1)
+    : new Vector3(
+        0,
+        hanging ? 0.95 + dy * 0.6 : ex.anchor.point === 'hip' ? 0.6 : 0.85 - reach * 0.15,
+        0.05 + reach * 0.3,
+      )
+  const dir = side
+    ? lying
+      ? new Vector3(1, 0.2, 0.04)
+      : new Vector3(1, 0.12, 0.22)
+    : ex.view === 'back'
+      ? new Vector3(-0.25, 0.12, -1)
+      : new Vector3(0.3, 0.1, 1)
   let dist = lying ? 3.2 : 3.1 + reach * 0.9
   if (ex.frame) {
     target.y = ex.frame[0]
@@ -249,7 +280,11 @@ export function RealBody() {
       mesh.frustumCulled = false
       mesh.userData.sid = id
       const tone =
-        info.kind === 'bone' ? BONE_COLOR : info.kind === 'connective' ? CONNECTIVE_COLOR : MUSCLE_TONES[hash(info.base) % MUSCLE_TONES.length]
+        info.kind === 'bone'
+          ? BONE_COLOR
+          : info.kind === 'connective'
+            ? CONNECTIVE_COLOR
+            : MUSCLE_TONES[hash(info.base) % MUSCLE_TONES.length]
       entries.push({
         mesh,
         info,
@@ -268,10 +303,12 @@ export function RealBody() {
     const apply = (s: Store) => {
       for (const e of entries) {
         const visible = isVisible(e, s)
+        const visual = visualOf(e, s)
         e.mesh.visible = visible
-        e.mesh.raycast = visible ? SkinnedMesh.prototype.raycast : noRaycast
-        e.mesh.material = material(e.tone, visualOf(e, s), e.info.kind !== 'muscle')
-        e.mesh.renderOrder = visualOf(e, s) === 'ghost' ? 2 : 0
+        const pickable = visible && !(s.mode === 'find' && visual === 'ghost')
+        e.mesh.raycast = pickable ? SkinnedMesh.prototype.raycast : noRaycast
+        e.mesh.material = material(e.tone, visual, e.info.kind !== 'muscle')
+        e.mesh.renderOrder = visual === 'ghost' ? 2 : 0
       }
     }
     apply(useStore.getState())
@@ -284,7 +321,12 @@ export function RealBody() {
     const pick = (s: Store) => {
       const id = s.selected?.kind === 'muscle' ? s.selected.id : null
       if (probe.current?.mesh.userData.sid === id) return
-      probe.current = id ? makeProbe(entries.filter((e) => e.sid === id), bones) : null
+      probe.current = id
+        ? makeProbe(
+            entries.filter((e) => e.sid === id),
+            bones,
+          )
+        : null
       live.lengthRatio = 1
     }
     pick(useStore.getState())
@@ -293,15 +335,27 @@ export function RealBody() {
 
   // fly the camera to whatever gets selected (until the user grabs the controls)
   const camera = useThree((st) => st.camera) as import('three').PerspectiveCamera
-  const controls = useThree((st) => st.controls) as unknown as
-    | { target: Vector3; update: () => void; addEventListener: (t: string, f: () => void) => void; removeEventListener: (t: string, f: () => void) => void }
-    | null
+  const controls = useThree((st) => st.controls) as unknown as {
+    target: Vector3
+    update: () => void
+    addEventListener: (t: string, f: () => void) => void
+    removeEventListener: (t: string, f: () => void) => void
+  } | null
   const fly = useRef<{ target: Vector3; position: Vector3; t: number; t0?: Vector3; p0?: Vector3 } | null>(null)
   useEffect(() => {
     let last: string | null = null
     const onSel = (s: Store) => {
       const ex = activeExercise(s)
-      const ids = s.mode === 'explore' ? (s.selected ? [s.selected.id] : null) : s.mode === 'learn' ? s.focus : null
+      const ids =
+        s.mode === 'explore'
+          ? s.selected
+            ? [s.selected.id]
+            : null
+          : s.mode === 'learn'
+            ? s.focus
+            : s.mode === 'find' && s.find.revealed && s.find.targetId
+              ? [s.find.targetId]
+              : null
       const id = ex ? `ex:${ex.id}` : (ids?.join(',') ?? null)
       if (id === last) return
       last = id
@@ -351,14 +405,16 @@ export function RealBody() {
       bones.get(`joint_thigh_${side}`)?.rotation.set(-leg.hipFlex * D, s * leg.hipRot * D, s * leg.hipAbd * D, 'ZXY')
       bones.get(`joint_leg_${side}`)?.rotation.set(leg.kneeFlex * D, 0, 0)
       bones.get(`joint_foot_${side}`)?.rotation.set(-leg.ankleDorsi * D, 0, 0)
-      bones.get(`joint_arm_${side}`)?.rotation.set(-p.shoulderFlex * D, s * p.shoulderRot * D, s * p.shoulderAbd * D, 'ZXY')
+      bones
+        .get(`joint_arm_${side}`)
+        ?.rotation.set(-p.shoulderFlex * D, s * p.shoulderRot * D, s * p.shoulderAbd * D, 'ZXY')
       bones.get(`joint_forearm_${side}`)?.rotation.set(-p.elbowFlex * D, 0, 0)
       bones.get(`joint_hand_${side}`)?.rotation.set(-p.wristFlex * D, 0, 0)
     }
     const trunk = bones.get('joint_trunk')
     const st = useStore.getState()
     const ex = activeExercise(st)
-    const trunkMoves = !ex && (Math.abs(p.trunkFlex) + Math.abs(p.trunkSide) + Math.abs(p.trunkRot) > 0.05)
+    const trunkMoves = !ex && Math.abs(p.trunkFlex) + Math.abs(p.trunkSide) + Math.abs(p.trunkRot) > 0.05
     if (trunk && ex) {
       trunk.rotation.set(live.trunk * D, 0, 0)
       trunk.position.set(0, 0, 0)
@@ -406,14 +462,13 @@ export function RealBody() {
     if (probe.current) live.lengthRatio = probeLength(probe.current) / probe.current.rest
 
     // skinned bounding spheres go stale when joints move; refresh them (throttled) for picking
-    const key = [...Object.values(p), live.trunk]
-      .map((x) => Math.round(x / 4))
-      .join(',')
+    const key = [...Object.values(p), live.trunk].map((x) => Math.round(x / 4)).join(',')
     const now = state.clock.elapsedTime
     if (key !== lastBounds.current.key && now - lastBounds.current.t > 0.4) {
       lastBounds.current = { key, t: now }
       const all = Math.abs(live.trunk) > 0.5 || trunkMoves
-      for (const e of entries) if (all || e.info.side !== 'M') (e.mesh as unknown as { boundingSphere: unknown }).boundingSphere = null
+      for (const e of entries)
+        if (all || e.info.side !== 'M') (e.mesh as unknown as { boundingSphere: unknown }).boundingSphere = null
     }
   })
 

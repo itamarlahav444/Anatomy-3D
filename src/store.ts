@@ -30,6 +30,8 @@ interface AppState {
   demo: { motion: MotionId; startedAt: number } | null
   mode: Mode
   find: FindState
+  /** Which learning levels the find quiz draws muscles from. */
+  findLevels: [boolean, boolean, boolean]
   /** Incremented to ask the 3D view to return to its starting camera. */
   cameraResetTick: number
   /** Pixels of the canvas covered by the mobile bottom sheet (used to centre the model above it). */
@@ -52,6 +54,7 @@ interface AppState {
   nextFindTarget: () => void
   answerFind: (clickedId: string) => void
   revealFind: () => void
+  setFindLevels: (l: [boolean, boolean, boolean]) => void
   resetCamera: () => void
   setSheetInset: (px: number) => void
   setFocus: (ids: string[] | null) => void
@@ -68,7 +71,15 @@ export function visibleMuscles(s: Pick<AppState, 'layers' | 'showMuscles'>): Mus
   return MUSCLES.filter((m) => s.layers[m.depth - 1])
 }
 
-const emptyFind: FindState = { targetId: null, feedback: null, revealed: false, score: 0, attempts: 0, streak: 0, best: 0 }
+const emptyFind: FindState = {
+  targetId: null,
+  feedback: null,
+  revealed: false,
+  score: 0,
+  attempts: 0,
+  streak: 0,
+  best: 0,
+}
 
 export const useStore = create<AppState>()(
   persist(
@@ -84,6 +95,7 @@ export const useStore = create<AppState>()(
       demo: null,
       mode: 'explore',
       find: emptyFind,
+      findLevels: [true, false, false],
       cameraResetTick: 0,
       sheetInset: 0,
       focus: null,
@@ -104,8 +116,11 @@ export const useStore = create<AppState>()(
       },
       nextFindTarget: () => {
         // facial / jaw muscles are tiny and hidden inside the head: leave them out of the find game
-        const pool = visibleMuscles(get()).filter((m) => m.group !== 'head')
+        const lv = get().findLevels
+        const pool = MUSCLES.filter((m) => m.group !== 'head' && lv[m.level - 1])
         const prev = get().find.targetId
+        // after "show me", the camera zoomed in on the answer: go back to the whole body
+        if (get().find.revealed) get().resetCamera()
         const candidates = pool.length > 1 ? pool.filter((m) => m.id !== prev) : pool
         const target = candidates[Math.floor(Math.random() * candidates.length)]
         set({ find: { ...get().find, targetId: target?.id ?? null, feedback: null, revealed: false } })
@@ -130,23 +145,35 @@ export const useStore = create<AppState>()(
       resetCamera: () => set({ cameraResetTick: get().cameraResetTick + 1 }),
       setSheetInset: (sheetInset) => set({ sheetInset }),
       setFocus: (focus) => set({ focus }),
-      openLesson: (lessonId) => set({ learn: { ...get().learn, lessonId, step: 0 }, focus: null, demo: null, pose: { ...NEUTRAL_POSE } }),
+      openLesson: (lessonId) =>
+        set({ learn: { ...get().learn, lessonId, step: 0 }, focus: null, demo: null, pose: { ...NEUTRAL_POSE } }),
       setLessonStep: (step) => set({ learn: { ...get().learn, step } }),
       completeLesson: (id) => {
         const done = get().learn.done
         if (!done.includes(id)) set({ learn: { ...get().learn, done: [...done, id] } })
       },
       openExercise: (id) =>
-        set({ exercise: id ? { id, startedAt: performance.now() / 1000, pausedAt: null } : null, demo: null, pose: { ...NEUTRAL_POSE } }),
+        set({
+          exercise: id ? { id, startedAt: performance.now() / 1000, pausedAt: null } : null,
+          demo: null,
+          pose: { ...NEUTRAL_POSE },
+        }),
       toggleExercisePause: () => {
         const ex = get().exercise
         if (!ex) return
         const now = performance.now() / 1000
         set({
-          exercise: ex.pausedAt === null ? { ...ex, pausedAt: now } : { ...ex, startedAt: ex.startedAt + now - ex.pausedAt, pausedAt: null },
+          exercise:
+            ex.pausedAt === null
+              ? { ...ex, pausedAt: now }
+              : { ...ex, startedAt: ex.startedAt + now - ex.pausedAt, pausedAt: null },
         })
       },
       revealFind: () => set({ find: { ...get().find, revealed: true, streak: 0 } }),
+      setFindLevels: (findLevels) => {
+        set({ findLevels })
+        get().nextFindTarget()
+      },
     }),
     {
       name: 'anatomy3d-ui',
@@ -155,6 +182,7 @@ export const useStore = create<AppState>()(
         showSkeleton: s.showSkeleton,
         ghost: s.ghost,
         level: s.level,
+        findLevels: s.findLevels,
         learn: { lessonId: null, step: 0, done: s.learn.done },
         find: { ...emptyFind, score: s.find.score, attempts: s.find.attempts, best: s.find.best },
       }),

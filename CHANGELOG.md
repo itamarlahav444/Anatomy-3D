@@ -7,6 +7,12 @@ Add notes for upcoming work under **Unreleased**; CI moves them under the new ve
 
 ## [Unreleased]
 
+### Added
+- The find-the-muscle quiz works by levels: choose level 1, 2, 3 or any mix, and targets come only from those levels.
+
+### Fixed
+- "Show me where it is" now makes every other muscle see-through and zooms the camera onto the answer, so deep and back-side muscles can be seen. A deeper target also makes the layers above it see-through (and untappable) while you look for it.
+
 ## [0.10.1] - 2026-12-04
 
 ### Fixed
