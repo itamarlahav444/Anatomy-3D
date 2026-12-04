@@ -32,6 +32,8 @@ interface AppState {
   find: FindState
   /** Which learning levels the find quiz draws muscles from. */
   findLevels: [boolean, boolean, boolean, boolean]
+  /** Which layers the find quiz draws from: [superficial, intermediate, deep]. */
+  findDepths: [boolean, boolean, boolean]
   /** Incremented to ask the 3D view to return to its starting camera. */
   cameraResetTick: number
   /** Pixels of the canvas covered by the mobile bottom sheet (used to centre the model above it). */
@@ -55,6 +57,7 @@ interface AppState {
   answerFind: (clickedId: string) => void
   revealFind: () => void
   setFindLevels: (l: [boolean, boolean, boolean, boolean]) => void
+  setFindDepths: (d: [boolean, boolean, boolean]) => void
   resetCamera: () => void
   setSheetInset: (px: number) => void
   setFocus: (ids: string[] | null) => void
@@ -73,8 +76,10 @@ export function visibleMuscles(s: Pick<AppState, 'layers' | 'showMuscles'>): Mus
 
 /** Level 4 ("challenge") = small muscles of the face, jaw, hand and foot; levels 1–3 are the rest by card level. */
 const SMALL_GROUPS = new Set(['head', 'hand', 'foot'])
-export function findPool(levels: boolean[]): Muscle[] {
-  return MUSCLES.filter((m) => (SMALL_GROUPS.has(m.group) ? levels[3] : levels[m.level - 1]))
+export function findPool(levels: boolean[], depths: boolean[] = [true, true, true]): Muscle[] {
+  return MUSCLES.filter(
+    (m) => (SMALL_GROUPS.has(m.group) ? levels[3] : levels[m.level - 1]) && depths[m.depth - 1] !== false,
+  )
 }
 /** Shuffle bag for the find quiz (left = ids still to ask in this round). */
 export const bag = { key: '', ids: [] as string[], total: 0 }
@@ -104,6 +109,7 @@ export const useStore = create<AppState>()(
       mode: 'explore',
       find: emptyFind,
       findLevels: [true, false, false, false],
+      findDepths: [true, true, true],
       cameraResetTick: 0,
       sheetInset: 0,
       focus: null,
@@ -123,7 +129,7 @@ export const useStore = create<AppState>()(
         if (mode === 'find') get().nextFindTarget()
       },
       nextFindTarget: () => {
-        const pool = findPool(get().findLevels)
+        const pool = findPool(get().findLevels, get().findDepths)
         const prev = get().find.targetId
         // after "show me", the camera zoomed in on the answer: go back to the whole body
         if (get().find.revealed) get().resetCamera()
@@ -192,6 +198,10 @@ export const useStore = create<AppState>()(
         set({ findLevels })
         get().nextFindTarget()
       },
+      setFindDepths: (findDepths) => {
+        set({ findDepths })
+        get().nextFindTarget()
+      },
     }),
     {
       name: 'anatomy3d-ui',
@@ -201,6 +211,7 @@ export const useStore = create<AppState>()(
         ghost: s.ghost,
         level: s.level,
         findLevels: s.findLevels,
+        findDepths: s.findDepths,
         learn: { lessonId: null, step: 0, done: s.learn.done },
         find: { ...emptyFind, score: s.find.score, attempts: s.find.attempts, best: s.find.best },
       }),

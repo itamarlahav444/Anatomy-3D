@@ -11,6 +11,8 @@ export function FindQuiz() {
   const clicked = find.feedback ? MUSCLE_BY_ID.get(find.feedback.clickedId) : null
   const pct = find.attempts ? Math.round((find.score / find.attempts) * 100) : 0
   const levels = useStore((s) => s.findLevels)
+  const depths = useStore((s) => s.findDepths) ?? [true, true, true]
+  const setDepths = useStore((s) => s.setFindDepths)
   const setLevels = useStore((s) => s.setFindLevels)
 
   const levelPicker = (
@@ -20,7 +22,10 @@ export function FindQuiz() {
         {[...LEVELS.map((l) => l.he), 'רמה 4 · מאתגר: פנים, יד וכף רגל'].map((he, i) => {
           const on = !!levels[i]
           const [num, name] = he.split(' · ')
-          const count = findPool([0, 1, 2, 3].map((k) => k === i)).length
+          const count = findPool(
+            [0, 1, 2, 3].map((k) => k === i),
+            depths,
+          ).length
           return (
             <button
               key={he}
@@ -48,10 +53,49 @@ export function FindQuiz() {
           )
         })}
       </div>
+      <div className="mb-1.5 mt-3 text-xs font-bold">ובאילו שכבות?</div>
+      <div className="grid grid-cols-3 gap-1.5">
+        {(['Superficial · שטחי', 'Intermediate · ביניים', 'Deep · עמוק'] as const).map((t, i) => {
+          const on = depths[i]
+          const [la, he] = t.split(' · ')
+          const count = findPool(
+            levels,
+            [0, 1, 2].map((k) => k === i),
+          ).length
+          return (
+            <button
+              key={t}
+              aria-pressed={on}
+              onClick={() => {
+                const next = [0, 1, 2].map((k) => (k === i ? !on : depths[k])) as [boolean, boolean, boolean]
+                if (next.some(Boolean)) setDepths(next)
+              }}
+              className={`flex min-h-12 flex-col items-center justify-center rounded-lg border px-1 text-center leading-tight ${
+                on ? 'border-accent bg-accent/10 text-accent' : 'border-line text-muted'
+              }`}
+            >
+              <span className="text-sm font-bold">
+                {on ? '✓ ' : ''}
+                {he}
+              </span>
+              <span dir="ltr" className="text-[11px] italic">
+                {la}
+              </span>
+              <span className="text-[10px] opacity-70">{count} שרירים</span>
+            </button>
+          )
+        })}
+      </div>
     </div>
   )
 
-  if (!target) return levelPicker
+  if (!target)
+    return (
+      <div className="space-y-2">
+        {levelPicker}
+        <p className="text-sm text-muted">אין שרירים בשילוב הזה של רמה ושכבה. בחרו עוד רמה או שכבה.</p>
+      </div>
+    )
 
   const done = find.feedback?.ok || find.revealed
   return (
