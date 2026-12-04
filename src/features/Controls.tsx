@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { LEVELS, MUSCLE_BY_ID, REGIONS } from '../data'
 import { matchesMuscle } from '../data/aliases'
 import type { Region } from '../data/types'
@@ -6,50 +6,48 @@ import { JOINT_LIMITS, type JointPose } from '../data/motions'
 import { useStore, visibleMuscles } from '../store'
 import { NameBlock } from './Names'
 
-function Toggle({ on, onChange, label }: { on: boolean; onChange: (v: boolean) => void; label: string }) {
+const LAYERS = [
+  { la: 'Superficial', he: 'שטחי', eg: 'דלתואיד, חזה, ארבע־ראשי' },
+  { la: 'Intermediate', he: 'ביניים', eg: 'זוקפי הגב, רומבואידים, סולאוס' },
+  { la: 'Deep', he: 'עמוק', eg: 'מרובע המותני, פסואס, סרעפת' },
+] as const
+
+function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <button
-      onClick={() => onChange(!on)}
-      className={`min-h-9 rounded-lg border px-3 py-1 text-sm font-medium transition ${
-        on ? 'border-accent bg-accent/15 text-accent' : 'border-line text-muted hover:border-accent'
-      }`}
-      aria-pressed={on}
-    >
-      {label}
-    </button>
+    <section className="border-t border-line pt-3 first:border-t-0 first:pt-0">
+      <h3 className="mb-2 text-[13px] font-bold">{title}</h3>
+      {children}
+    </section>
   )
 }
-
-const LAYERS = [
-  { la: 'Superficial', he: 'שטחי', eg: 'Deltoid, Pec major, Latissimus, Rectus abdominis, Quadriceps' },
-  { la: 'Intermediate', he: 'ביניים', eg: 'Erector spinae, Rhomboids, Rotator cuff, Internal oblique, Soleus' },
-  { la: 'Deep', he: 'עמוק', eg: 'Quadratus lumborum, Multifidus, Transversus abdominis, Iliopsoas, Diaphragm' },
-] as const
 
 /** Layer / level / joint settings, shared by the desktop panel and the mobile popover. */
 function ViewSettings() {
   const s = useStore()
   const [jointsOpen, setJointsOpen] = useState(false)
+  const seg = (on: boolean) =>
+    `flex min-h-11 flex-col items-center justify-center gap-0.5 rounded-lg border px-1 text-center leading-tight transition ${
+      on ? 'border-accent bg-accent/10 text-accent' : 'border-line text-muted'
+    }`
+  const shown = [
+    { on: s.showSkeleton, label: '🦴 שלד', set: (v: boolean) => s.set({ showSkeleton: v }) },
+    { on: s.showMuscles, label: '💪 שרירים', set: (v: boolean) => s.set({ showMuscles: v }) },
+    ...(s.mode === 'explore' ? [{ on: s.ghost, label: '👻 רנטגן', set: (v: boolean) => s.set({ ghost: v }) }] : []),
+  ]
   return (
     <div className="space-y-3">
-      <div className="flex flex-wrap gap-1.5">
-        <Toggle on={s.showSkeleton} onChange={(v) => s.set({ showSkeleton: v })} label="🦴 שלד" />
-        <Toggle on={s.showMuscles} onChange={(v) => s.set({ showMuscles: v })} label="💪 שרירים" />
-        {s.mode === 'explore' && <Toggle on={s.ghost} onChange={(v) => s.set({ ghost: v })} label="👻 מצב רנטגן" />}
-      </div>
-      <div>
-        <div className="mb-1.5 flex items-center justify-between text-xs">
-          <span className="font-bold">שכבות שרירים</span>
-          <span className="flex gap-1">
-            <button className="rounded px-1.5 text-accent" onClick={() => s.set({ layers: [true, true, true] })}>
-              הכל
+      <Section title="מה רואים על המודל">
+        <div className={`grid gap-1.5 ${shown.length === 3 ? 'grid-cols-3' : 'grid-cols-2'}`}>
+          {shown.map((t) => (
+            <button key={t.label} aria-pressed={t.on} onClick={() => t.set(!t.on)} className={seg(t.on)}>
+              <span className="text-sm font-medium">{t.label}</span>
             </button>
-            <button className="rounded px-1.5 text-accent" onClick={() => s.set({ layers: [false, false, true] })}>
-              רק עמוק
-            </button>
-          </span>
+          ))}
         </div>
-        <div className="grid grid-cols-3 gap-1 rounded-lg bg-surface-2 p-1">
+      </Section>
+
+      <Section title="שכבות שרירים">
+        <div className="space-y-1.5">
           {LAYERS.map((l, i) => {
             const on = s.layers[i]
             return (
@@ -61,41 +59,76 @@ function ViewSettings() {
                   next[i] = !on
                   s.set({ layers: next })
                 }}
-                className={`flex min-h-11 flex-col items-center justify-center rounded-md px-1 leading-tight ${on ? 'bg-surface text-accent shadow' : 'text-muted line-through opacity-70'}`}
+                className={`flex min-h-11 w-full items-center gap-2.5 rounded-lg border px-2.5 text-start transition ${
+                  on ? 'border-accent bg-accent/10' : 'border-line opacity-60'
+                }`}
               >
-                <span dir="ltr" className="text-xs font-bold italic">
-                  {l.la}
+                <span
+                  className={`grid h-5 w-5 shrink-0 place-items-center rounded border text-[11px] text-white ${
+                    on ? 'border-accent bg-accent' : 'border-line'
+                  }`}
+                  aria-hidden
+                >
+                  {on ? '✓' : ''}
                 </span>
-                <span className="text-[11px]">{l.he}</span>
+                <span className="min-w-0 flex-1">
+                  <span className="text-sm font-bold">{l.he}</span>{' '}
+                  <span dir="ltr" className="text-xs italic text-muted">
+                    {l.la}
+                  </span>
+                  <span className="block truncate text-[11px] text-muted">למשל {l.eg}</span>
+                </span>
               </button>
             )
           })}
         </div>
-        <p dir="ltr" className="mt-1 text-right text-[11px] leading-snug text-muted">
-          {LAYERS.filter((_, i) => s.layers[i])
-            .map((l) => l.eg)
-            .join(' · ') || 'No muscle layers shown'}
-        </p>
-      </div>
-      <div>
-        <span className="mb-1.5 block text-xs font-bold">רמת לימוד</span>
-        <div className="grid grid-cols-3 gap-1 rounded-lg bg-surface-2 p-1">
-          {LEVELS.map((l) => (
-            <button
-              key={l.id}
-              onClick={() => s.set({ level: l.id })}
-              title={l.desc}
-              className={`min-h-9 rounded-md px-1 text-xs font-medium ${s.level === l.id ? 'bg-surface text-accent shadow' : 'text-muted'}`}
-            >
-              {l.he}
-            </button>
-          ))}
+        {!s.layers.every(Boolean) && (
+          <button
+            onClick={() => s.set({ layers: [true, true, true] })}
+            className="mt-1.5 min-h-9 text-xs font-medium text-accent"
+          >
+            הצגת כל השכבות
+          </button>
+        )}
+      </Section>
+
+      <Section title="רמת לימוד">
+        <div className="space-y-1.5">
+          {LEVELS.map((l) => {
+            const on = s.level === l.id
+            const [num, name] = l.he.split(' · ')
+            return (
+              <button
+                key={l.id}
+                aria-pressed={on}
+                onClick={() => s.set({ level: l.id })}
+                className={`flex min-h-11 w-full items-start gap-2.5 rounded-lg border px-2.5 py-2 text-start transition ${
+                  on ? 'border-accent bg-accent/10' : 'border-line'
+                }`}
+              >
+                <span
+                  className={`mt-0.5 h-4 w-4 shrink-0 rounded-full border-2 ${on ? 'border-accent bg-accent shadow-[inset_0_0_0_2px_var(--surface)]' : 'border-line'}`}
+                  aria-hidden
+                />
+                <span className="min-w-0 flex-1">
+                  <span className={`block text-sm font-bold ${on ? 'text-accent' : ''}`}>
+                    {num} · {name}
+                  </span>
+                  <span className="block text-[11px] leading-snug text-muted">{l.desc}</span>
+                </span>
+              </button>
+            )
+          })}
         </div>
-        <p className="mt-1 text-[11px] text-muted">{LEVELS.find((l) => l.id === s.level)?.desc}</p>
-      </div>
-      <div>
-        <button onClick={() => setJointsOpen(!jointsOpen)} className="min-h-9 text-xs font-bold text-accent">
-          {jointsOpen ? '▾' : '◂'} הנעת מפרקים ידנית
+      </Section>
+
+      <section className="border-t border-line pt-2">
+        <button
+          onClick={() => setJointsOpen(!jointsOpen)}
+          className="flex min-h-11 w-full items-center justify-between text-[13px] font-bold"
+          aria-expanded={jointsOpen}
+        >
+          הנעת מפרקים ידנית <span className="text-muted">{jointsOpen ? '▾' : '◂'}</span>
         </button>
         {jointsOpen && (
           <div className="mt-1 space-y-2">
@@ -121,7 +154,7 @@ function ViewSettings() {
             </button>
           </div>
         )}
-      </div>
+      </section>
     </div>
   )
 }
@@ -188,7 +221,7 @@ export function MobileFabs() {
         </Fab>
       </div>
       {open && (
-        <div className="absolute end-14 top-0 z-40 max-h-[60dvh] w-[min(80vw,300px)] overflow-y-auto rounded-2xl border border-line bg-surface/95 p-3 text-sm shadow-2xl backdrop-blur">
+        <div className="absolute end-14 top-0 z-40 max-h-[min(70dvh,560px)] w-[min(82vw,320px)] overflow-y-auto overscroll-contain rounded-2xl border border-line bg-surface p-3 text-sm shadow-2xl backdrop-blur">
           <div className="mb-2 flex items-center justify-between">
             <span className="text-xs font-bold text-muted">שכבות ותצוגה</span>
             <button
