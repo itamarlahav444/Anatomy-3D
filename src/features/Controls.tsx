@@ -5,6 +5,7 @@ import type { Region } from '../data/types'
 import { JOINT_LIMITS, type JointPose } from '../data/motions'
 import { useStore, visibleMuscles } from '../store'
 import { NameBlock } from './Names'
+import { VoiceSettings } from './Speak'
 
 function Toggle({ on, onChange, label }: { on: boolean; onChange: (v: boolean) => void; label: string }) {
   return (
@@ -93,6 +94,7 @@ function ViewSettings() {
         </div>
         <p className="mt-1 text-[11px] text-muted">{LEVELS.find((l) => l.id === s.level)?.desc}</p>
       </div>
+      <VoiceSettings />
       <div>
         <button onClick={() => setJointsOpen(!jointsOpen)} className="min-h-9 text-xs font-bold text-accent">
           {jointsOpen ? '▾' : '◂'} הנעת מפרקים ידנית
@@ -135,10 +137,18 @@ export function ViewerControls() {
       <div className="flex items-center justify-between">
         <span className="text-xs font-bold text-muted">שכבות ותצוגה</span>
         <span className="flex gap-1">
-          <button onClick={resetCamera} className="rounded px-1.5 text-xs text-muted hover:bg-surface-2" title="איפוס מבט">
+          <button
+            onClick={resetCamera}
+            className="rounded px-1.5 text-xs text-muted hover:bg-surface-2"
+            title="איפוס מבט"
+          >
             ⟲ מבט
           </button>
-          <button onClick={() => setOpen(!open)} className="rounded px-1.5 text-muted hover:bg-surface-2" aria-label="מזעור">
+          <button
+            onClick={() => setOpen(!open)}
+            className="rounded px-1.5 text-muted hover:bg-surface-2"
+            aria-label="מזעור"
+          >
             {open ? '▴' : '▾'}
           </button>
         </span>
@@ -248,7 +258,9 @@ export function MuscleList() {
         </h2>
         <p className="text-sm text-muted">
           <span className="md:hidden">הקישו על שריר במודל או ברשימה. אצבע אחת לסיבוב, שתיים לזום והזזה.</span>
-          <span className="hidden md:inline">לחצו על שריר במודל או ברשימה. גררו לסיבוב, גלגלת לזום, קליק ימני להזזה.</span>
+          <span className="hidden md:inline">
+            לחצו על שריר במודל או ברשימה. גררו לסיבוב, גלגלת לזום, קליק ימני להזזה.
+          </span>
         </p>
       </div>
       <div className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1">
@@ -293,7 +305,9 @@ export function MuscleList() {
           </section>
         )
       })}
-      {list.length === 0 && <p className="text-sm text-muted">{query ? 'לא נמצא שריר בשם או בכינוי הזה.' : 'לא נמצאו שרירים ברמה הזו.'}</p>}
+      {list.length === 0 && (
+        <p className="text-sm text-muted">{query ? 'לא נמצא שריר בשם או בכינוי הזה.' : 'לא נמצאו שרירים ברמה הזו.'}</p>
+      )}
     </div>
   )
 }

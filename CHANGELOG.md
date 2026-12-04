@@ -7,6 +7,10 @@ Add notes for upcoming work under **Unreleased**; CI moves them under the new ve
 
 ## [Unreleased]
 
+### Fixed
+- Spoken Latin names sound clearer: the app picks the most natural English voice on the device (Enhanced/Premium voices first, novelty voices skipped), waits for iOS to load its voices, and reads long names split into their parts with taught pronunciation (e.g. sterno-cleido-mastoideus, pterygoideus with a silent P, psoas, gastrocnemius).
+- New "קול להקראת השמות" setting to choose the voice and test it, with a tip for downloading an Enhanced voice on iPhone.
+
 ## [0.9.2] - 2026-12-04
 
 - **הדגמות התנועה מראות רק את התנועה שבשם שלהן.** למשל, Knee extension מראה רק פשיטת ברך: התנועה, החזקה קצרה, ואז קפיצה חזרה לנקודת ההתחלה, בלי תנועת חזרה שנראית כמו כפיפה
