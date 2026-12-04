@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef } from 'react'
 import { Color, DoubleSide, MeshStandardMaterial, Quaternion, SkinnedMesh, Vector3, type Bone, type Object3D } from 'three'
 import { MUSCLE_BY_ID } from '../data'
 import { EXERCISE_BY_ID, type Exercise } from '../data/exercises'
+import { NEUTRAL_POSE } from '../data/motions'
 import type { GroupId } from '../data/types'
 import { defaultDepth, MANIFEST, structureIdOf, type MeshInfo } from '../data/structures'
 import type { Depth } from '../data/types'
@@ -341,11 +342,15 @@ export function RealBody() {
       if (f.t >= 1) fly.current = null
     }
     const p = live.pose
+    // outside exercises only the right leg moves, so hip/knee/ankle demos look like standing on one leg
+    // (moving both legs together would lift the body into the air)
+    const bothLegs = !!activeExercise(useStore.getState())
     for (const side of ['L', 'R'] as const) {
       const s = side === 'L' ? 1 : -1
-      bones.get(`joint_thigh_${side}`)?.rotation.set(-p.hipFlex * D, s * p.hipRot * D, s * p.hipAbd * D, 'ZXY')
-      bones.get(`joint_leg_${side}`)?.rotation.set(p.kneeFlex * D, 0, 0)
-      bones.get(`joint_foot_${side}`)?.rotation.set(-p.ankleDorsi * D, 0, 0)
+      const leg = side === 'R' || bothLegs ? p : NEUTRAL_POSE
+      bones.get(`joint_thigh_${side}`)?.rotation.set(-leg.hipFlex * D, s * leg.hipRot * D, s * leg.hipAbd * D, 'ZXY')
+      bones.get(`joint_leg_${side}`)?.rotation.set(leg.kneeFlex * D, 0, 0)
+      bones.get(`joint_foot_${side}`)?.rotation.set(-leg.ankleDorsi * D, 0, 0)
       bones.get(`joint_arm_${side}`)?.rotation.set(-p.shoulderFlex * D, s * p.shoulderRot * D, s * p.shoulderAbd * D, 'ZXY')
       bones.get(`joint_forearm_${side}`)?.rotation.set(-p.elbowFlex * D, 0, 0)
       bones.get(`joint_hand_${side}`)?.rotation.set(-p.wristFlex * D, 0, 0)

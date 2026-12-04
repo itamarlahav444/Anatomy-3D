@@ -63,7 +63,7 @@ export const MOTIONS: Record<MotionId, Motion> = {
   knee_extension: { he: 'פשיטת ברך', la: 'Knee extension', from: { kneeFlex: 95 }, to: { kneeFlex: 0 } },
   knee_flexion: { he: 'כפיפת ברך', la: 'Knee flexion', from: { kneeFlex: 0 }, to: { kneeFlex: 110 } },
   hip_flexion: { he: 'כפיפת ירך', la: 'Hip flexion', from: { hipFlex: -10 }, to: { hipFlex: 75 } },
-  hip_extension: { he: 'פשיטת ירך', la: 'Hip extension', from: { hipFlex: 75 }, to: { hipFlex: -15 } },
+  hip_extension: { he: 'פשיטת ירך', la: 'Hip extension', from: { hipFlex: 40 }, to: { hipFlex: -20 } },
   hip_abduction: { he: 'הרחקת ירך', la: 'Hip abduction', from: { hipAbd: -5 }, to: { hipAbd: 40 } },
   hip_adduction: { he: 'קירוב ירך', la: 'Hip adduction', from: { hipAbd: 35 }, to: { hipAbd: -8 } },
   hip_lateral_rotation: { he: 'סיבוב חיצוני של הירך', la: 'Hip lateral rotation', from: { hipRot: -30 }, to: { hipRot: 40 } },
