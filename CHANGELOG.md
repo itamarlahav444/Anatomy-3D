@@ -7,6 +7,9 @@ Add notes for upcoming work under **Unreleased**; CI moves them under the new ve
 
 ## [Unreleased]
 
+### Fixed
+- 🔊 never leaves the app any more. It plays a real person's recording of the full name, or human recordings of each word in a row; when none exist yet it shows 🔇 and says so, instead of opening Forvo.
+
 ## [0.10.0] - 2026-12-04
 
 ### Changed
