@@ -88,7 +88,7 @@ function LessonsHome() {
           <span dir="ltr">Lectiones</span> <span className="text-sm font-medium text-muted">· Lessons · שיעורים</span>
         </h2>
         <p className="text-sm text-muted">
-          מסלול לפי הסדר הנכון ללמידה: קודם יסודות, אחר כך אזור אחרי אזור. כל שיעור נפתח אחרי שמסיימים את הקודם.
+          מסלול לפי הסדר הנכון ללמידה: קודם יסודות, אחר כך אזור אחרי אזור. מומלץ ללכת לפי הסדר, אבל כל שיעור פתוח.
         </p>
         <div className="mt-2 flex items-center gap-2 text-xs">
           <div className="h-2 flex-1 overflow-hidden rounded-full bg-line">
@@ -124,10 +124,10 @@ function LessonsHome() {
               const unlocked = isUnlocked(l.id, done)
               return (
                 <li key={l.id}>
+                  {/* the order is a recommendation, never a wall: a lost or reset progress must not lock anyone out */}
                   <button
-                    disabled={!unlocked}
                     onClick={() => open(l.id)}
-                    className="flex min-h-14 w-full items-center gap-3 px-1 py-2 text-start disabled:opacity-45"
+                    className={`flex min-h-14 w-full items-center gap-3 px-1 py-2 text-start ${unlocked ? '' : 'opacity-60'}`}
                   >
                     <span
                       className={`grid h-8 w-8 shrink-0 place-items-center rounded-full text-xs font-bold ${
@@ -138,7 +138,7 @@ function LessonsHome() {
                             : 'bg-surface-2 text-muted'
                       }`}
                     >
-                      {isDone ? '✓' : unlocked ? n : '🔒'}
+                      {isDone ? '✓' : n}
                     </span>
                     <span className="min-w-0">
                       <span dir="ltr" className="block truncate text-right text-sm font-bold italic">
@@ -301,6 +301,10 @@ function LessonPlayer({ lesson }: { lesson: Lesson }) {
   const total = lesson.steps.length
   const last = stepIdx === total - 1
   const blocked = step?.kind === 'quiz' && !answered.has(stepIdx)
+  // reaching the last step (and answering it, if it's a quiz) counts as finishing, even without tapping "finish"
+  useEffect(() => {
+    if (last && !blocked) complete(lesson.id)
+  }, [last, blocked, complete, lesson.id])
   const n = LESSONS.indexOf(lesson)
   const nextLesson = LESSONS[n + 1]
   const finished = stepIdx >= total
