@@ -1,4 +1,5 @@
 import manifestJson from './bodyManifest.json'
+import { EXTRA_PARTS } from './extraMuscles'
 import type { Depth } from './types'
 
 export interface MeshInfo {
@@ -106,7 +107,7 @@ const BONE_PARTS: Record<string, RegExp> = {
   foot: /talus|calcaneus|navicular|cuboid|cuneiform|metatarsal|of_foot|sesamoid_bones_of_foot/,
 }
 
-const BASE_TO_MUSCLE = new Map(Object.entries(MUSCLE_PARTS).flatMap(([id, bases]) => bases.map((b) => [b, id])))
+const BASE_TO_MUSCLE = new Map(Object.entries({ ...MUSCLE_PARTS, ...EXTRA_PARTS }).flatMap(([id, bases]) => bases.map((b) => [b, id])))
 
 /** Selection id for a model mesh: a muscle card, a bone card, or a generic "z:" structure. */
 export function structureIdOf(info: MeshInfo): { kind: 'muscle' | 'bone' | 'other'; id: string } {

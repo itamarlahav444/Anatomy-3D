@@ -103,7 +103,8 @@ export const useStore = create<AppState>()(
         if (mode === 'find') get().nextFindTarget()
       },
       nextFindTarget: () => {
-        const pool = visibleMuscles(get())
+        // facial / jaw muscles are tiny and hidden inside the head: leave them out of the find game
+        const pool = visibleMuscles(get()).filter((m) => m.group !== 'head')
         const prev = get().find.targetId
         const candidates = pool.length > 1 ? pool.filter((m) => m.id !== prev) : pool
         const target = candidates[Math.floor(Math.random() * candidates.length)]

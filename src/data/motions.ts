@@ -12,6 +12,10 @@ export interface JointPose {
   shoulderRot: number
   elbowFlex: number
   wristFlex: number
+  /** Whole trunk (spine + pelvis as one block) around the hips: forward bend, side bend to the right, twist. */
+  trunkFlex: number
+  trunkSide: number
+  trunkRot: number
 }
 
 export const NEUTRAL_POSE: JointPose = {
@@ -25,6 +29,9 @@ export const NEUTRAL_POSE: JointPose = {
   shoulderRot: 0,
   elbowFlex: 0,
   wristFlex: 0,
+  trunkFlex: 0,
+  trunkSide: 0,
+  trunkRot: 0,
 }
 
 export const JOINT_LIMITS: Record<keyof JointPose, { min: number; max: number; he: string }> = {
@@ -38,6 +45,9 @@ export const JOINT_LIMITS: Record<keyof JointPose, { min: number; max: number; h
   shoulderRot: { min: -70, max: 80, he: 'כתף: סיבוב פנימי ↔ חיצוני' },
   elbowFlex: { min: 0, max: 145, he: 'מרפק: פשיטה ↔ כפיפה' },
   wristFlex: { min: -60, max: 70, he: 'שורש כף היד: פשיטה ↔ כפיפה' },
+  trunkFlex: { min: -25, max: 60, he: 'גו: פשיטה ↔ כפיפה' },
+  trunkSide: { min: -35, max: 35, he: 'גו: כפיפה לשמאל ↔ לימין' },
+  trunkRot: { min: -40, max: 40, he: 'גו: סיבוב' },
 }
 
 export interface Motion {
@@ -78,6 +88,12 @@ export const MOTIONS: Record<MotionId, Motion> = {
   },
   elbow_flexion: { he: 'כפיפת מרפק', la: 'Elbow flexion', from: { elbowFlex: 5 }, to: { elbowFlex: 135 } },
   elbow_extension: { he: 'פשיטת מרפק', la: 'Elbow extension', from: { elbowFlex: 135 }, to: { elbowFlex: 5 } },
+  wrist_flexion: { he: 'כפיפת שורש כף היד', la: 'Wrist flexion', from: { elbowFlex: 90, wristFlex: -50 }, to: { elbowFlex: 90, wristFlex: 65 } },
+  wrist_extension: { he: 'פשיטת שורש כף היד', la: 'Wrist extension', from: { elbowFlex: 90, wristFlex: 60 }, to: { elbowFlex: 90, wristFlex: -55 } },
+  trunk_flexion: { he: 'כפיפת הגו', la: 'Trunk flexion', from: { trunkFlex: -10 }, to: { trunkFlex: 50 } },
+  trunk_extension: { he: 'פשיטת הגו', la: 'Trunk extension', from: { trunkFlex: 45 }, to: { trunkFlex: -20 } },
+  trunk_lateral_flexion: { he: 'כפיפה צידית של הגו', la: 'Lateral flexion', from: { trunkSide: -10 }, to: { trunkSide: 30 } },
+  trunk_rotation: { he: 'סיבוב הגו', la: 'Trunk rotation', from: { trunkRot: -25 }, to: { trunkRot: 35 } },
 }
 
 /** Demo cycle timing in seconds: concentric → hold → eccentric → rest */

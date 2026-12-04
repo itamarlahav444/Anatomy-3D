@@ -1,7 +1,7 @@
 import { useGLTF } from '@react-three/drei'
 import { useFrame, useThree, type ThreeEvent } from '@react-three/fiber'
 import { useEffect, useMemo, useRef } from 'react'
-import { Color, DoubleSide, MeshStandardMaterial, SkinnedMesh, Vector3, type Bone, type Object3D } from 'three'
+import { Color, DoubleSide, MeshStandardMaterial, Quaternion, SkinnedMesh, Vector3, type Bone, type Object3D } from 'three'
 import { MUSCLE_BY_ID } from '../data'
 import { EXERCISE_BY_ID, type Exercise } from '../data/exercises'
 import type { GroupId } from '../data/types'
@@ -109,6 +109,9 @@ function visualOf(e: Entry, s: Store): Visual {
 
 const _v = new Vector3()
 const _w = new Vector3()
+const _qt = new Quaternion()
+/** Trunk movements pivot around the middle of the hip joints. */
+const HIP_PIVOT = new Vector3(0, 0.861, -0.005)
 
 /** Muscle length estimate: path from one end, through the point nearest each crossed joint, to the other end. */
 interface LengthProbe {
@@ -347,13 +350,38 @@ export function RealBody() {
       bones.get(`joint_forearm_${side}`)?.rotation.set(-p.elbowFlex * D, 0, 0)
       bones.get(`joint_hand_${side}`)?.rotation.set(-p.wristFlex * D, 0, 0)
     }
-    bones.get('joint_trunk')?.rotation.set(live.trunk * D, 0, 0)
+    const trunk = bones.get('joint_trunk')
+    const st = useStore.getState()
+    const ex = activeExercise(st)
+    const trunkMoves = !ex && (Math.abs(p.trunkFlex) + Math.abs(p.trunkSide) + Math.abs(p.trunkRot) > 0.05)
+    if (trunk && ex) {
+      trunk.rotation.set(live.trunk * D, 0, 0)
+      trunk.position.set(0, 0, 0)
+    } else if (trunk) {
+      // spine + pelvis move as one block around the hips; the legs keep their own orientation in space
+      trunk.rotation.set(p.trunkFlex * D, p.trunkRot * D, p.trunkSide * D, 'YXZ')
+      trunk.position.copy(HIP_PIVOT).sub(_v.copy(HIP_PIVOT).applyEuler(trunk.rotation))
+      if (trunkMoves) {
+        _qt.copy(trunk.quaternion).invert()
+        for (const side of ['L', 'R'] as const) {
+          const thigh = bones.get(`joint_thigh_${side}`)
+          if (thigh) thigh.quaternion.premultiply(_qt)
+        }
+      }
+    }
     scene.updateMatrixWorld(true)
 
     // keep the exercise's support point (feet, hands, seat) fixed in space
-    const st = useStore.getState()
-    const ex = activeExercise(st)
     const goal = _w.set(0, 0, 0)
+    if (trunkMoves) {
+      // side bends lift one hip: stand on the lower foot, the other leg hikes up
+      let low = Infinity
+      for (const side of ['L', 'R'] as const) {
+        bones.get(`joint_foot_${side}`)?.getWorldPosition(_v)
+        low = Math.min(low, _v.y - scene.position.y)
+      }
+      goal.set(0, REST.ankle[0] - low, 0)
+    }
     if (ex) {
       const a = ex.anchor
       const bone = bones.get(ANCHOR_BONE[a.point])
@@ -366,7 +394,7 @@ export function RealBody() {
     }
     if (!goal.equals(scene.position)) {
       const running = st.exercise && performance.now() / 1000 - st.exercise.startedAt > 0.6
-      scene.position.lerp(goal, ex && running ? 1 : 1 - Math.exp(-7 * Math.min(dt, 0.05)))
+      scene.position.lerp(goal, (ex && running) || trunkMoves ? 1 : 1 - Math.exp(-7 * Math.min(dt, 0.05)))
       if (scene.position.distanceToSquared(goal) < 1e-8) scene.position.copy(goal)
       scene.updateMatrixWorld(true)
     }
@@ -379,7 +407,7 @@ export function RealBody() {
     const now = state.clock.elapsedTime
     if (key !== lastBounds.current.key && now - lastBounds.current.t > 0.4) {
       lastBounds.current = { key, t: now }
-      const all = Math.abs(live.trunk) > 0.5
+      const all = Math.abs(live.trunk) > 0.5 || trunkMoves
       for (const e of entries) if (all || e.info.side !== 'M') (e.mesh as unknown as { boundingSphere: unknown }).boundingSphere = null
     }
   })

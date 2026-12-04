@@ -96,6 +96,31 @@ function LiveLength() {
   )
 }
 
+/** Why a card has no 3D movement demo: the model only moves the joints listed in JointPose. */
+function noMotionReason(m: Muscle) {
+  if (m.group === 'head') return 'הוא מזיז את הלסת או את עור הפנים, ובמודל אין מפרקים בפנים.'
+  if (m.group === 'neck' || m.region === 'head_neck')
+    return 'הוא מזיז את הצוואר, את הראש או את עצם הלשון, ובמודל הצוואר והראש עדיין לא זזים.'
+  if (m.group === 'hand' || m.group === 'foot') return 'הוא מזיז את האצבעות, ובמודל האצבעות עדיין לא זזות.'
+  if (
+    ['trapezius', 'rhomboids', 'levator_scapulae', 'pectoralis_minor', 'serratus_anterior', 'subclavius'].includes(m.id)
+  )
+    return 'הוא מזיז את השכמה או את עצם הבריח, ובמודל השכמה מחוברת לגו ולא זזה לבד.'
+  if (
+    [
+      'pronator_teres',
+      'pronator_quadratus',
+      'supinator',
+      'abductor_pollicis_longus',
+      'extensor_pollicis_brevis',
+      'extensor_pollicis_longus',
+      'flexor_pollicis_longus',
+    ].includes(m.id)
+  )
+    return 'התנועה שלו היא סיבוב האמה (פרונציה/סופינציה) או תנועת אגודל, ובמודל הרדיוס לא מסתובב סביב האולנה והאצבעות לא זזות.'
+  return 'הפעולה שלו היא בעיקר ייצוב, נשימה או הידוק, ולא תנועה של מפרק שהמודל מזיז.'
+}
+
 function MuscleCard({ m }: { m: Muscle }) {
   const demo = useStore((s) => s.demo)
   const playDemo = useStore((s) => s.playDemo)
@@ -119,6 +144,12 @@ function MuscleCard({ m }: { m: Muscle }) {
         </div>
       </header>
 
+      {m.motions.length === 0 && (
+        <p className="rounded-lg bg-surface-2 p-2.5 text-xs leading-relaxed text-muted">
+          <span className="font-bold text-fg">אין הדגמת תנועה לשריר הזה. </span>
+          {noMotionReason(m)}
+        </p>
+      )}
       {m.motions.length > 0 && (
         <div className="space-y-2">
           <div className="text-xs font-bold text-muted">הדגמת תנועה בתלת-ממד</div>
@@ -179,26 +210,34 @@ function MuscleCard({ m }: { m: Muscle }) {
           ))}
         </ul>
       </Section>
-      <Section title="סינרגיסטים" en="Synergists">
-        <MuscleChips ids={m.synergists} tone="syn" />
-      </Section>
-      <Section title="אנטגוניסטים" en="Antagonists">
-        <MuscleChips ids={m.antagonists} tone="ant" />
-      </Section>
-      <Section title="בחדר הכושר" en="Exercises">
-        <ul className="list-disc space-y-1 ps-5 text-sm">
-          {m.exercises.map((x) => (
-            <li key={x}>{x}</li>
-          ))}
-        </ul>
-      </Section>
-      <Section title="רלוונטיות קלינית" en="Clinical / Physio">
-        <ul className="list-disc space-y-1.5 ps-5 text-sm">
-          {m.clinical.map((x) => (
-            <li key={x}>{x}</li>
-          ))}
-        </ul>
-      </Section>
+      {m.synergists.length > 0 && (
+        <Section title="סינרגיסטים" en="Synergists">
+          <MuscleChips ids={m.synergists} tone="syn" />
+        </Section>
+      )}
+      {m.antagonists.length > 0 && (
+        <Section title="אנטגוניסטים" en="Antagonists">
+          <MuscleChips ids={m.antagonists} tone="ant" />
+        </Section>
+      )}
+      {m.exercises.length > 0 && (
+        <Section title="בחדר הכושר" en="Exercises">
+          <ul className="list-disc space-y-1 ps-5 text-sm">
+            {m.exercises.map((x) => (
+              <li key={x}>{x}</li>
+            ))}
+          </ul>
+        </Section>
+      )}
+      {m.clinical.length > 0 && (
+        <Section title="רלוונטיות קלינית" en="Clinical / Physio">
+          <ul className="list-disc space-y-1.5 ps-5 text-sm">
+            {m.clinical.map((x) => (
+              <li key={x}>{x}</li>
+            ))}
+          </ul>
+        </Section>
+      )}
       {m.tip && (
         <div className="rounded-lg border border-amber-500/40 bg-amber-500/10 p-2.5 text-sm">
           <span className="font-bold">💡 טיפ: </span>

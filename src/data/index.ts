@@ -1,4 +1,5 @@
 import { BONES } from './bones'
+import { EXTRA_MUSCLES } from './extraMuscles'
 import { LOWER_LIMB_MUSCLES } from './lowerLimb'
 import { MORE_MUSCLES } from './moreMuscles'
 import type { Region, Term } from './types'
@@ -6,7 +7,7 @@ import type { Region, Term } from './types'
 export { GROUPS } from './groups'
 export { MOTIONS } from './motions'
 
-export const MUSCLES = [...LOWER_LIMB_MUSCLES, ...MORE_MUSCLES]
+export const MUSCLES = [...LOWER_LIMB_MUSCLES, ...MORE_MUSCLES, ...EXTRA_MUSCLES]
 export const MUSCLE_BY_ID = new Map(MUSCLES.map((m) => [m.id, m]))
 export const BONE_BY_ID = new Map(BONES.map((b) => [b.id, b]))
 
