@@ -3,43 +3,44 @@
 All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 Releases are cut automatically by CI on every push to `main` (see `scripts/release.mjs`).
-Add notes for upcoming work under **Unreleased**; CI moves them under the new version number.
+Add notes for upcoming work under **Unreleased**, written in Hebrew (they are shown in the app's "מה חדש"); CI moves them under the new version number.
 
 ## [Unreleased]
 
+- **אייקון לאפליקציה:** כשמוסיפים את האתר למסך הבית באייפון מופיע אייקון כתום עם דמות, והשם "אנטומיה". האפליקציה נפתחת במסך מלא, בלי סרגל הכתובת של Safari. אם כבר הוספת אותה, צריך למחוק את הקיצור הישן ולהוסיף מחדש
+- "מה חדש" מוצג עכשיו בעברית
+
 ## [0.11.0] - 2026-12-04
 
-### Added
-- The find-the-muscle quiz works by levels: choose level 1, 2, 3 or any mix, and targets come only from those levels.
-
-### Fixed
-- "Show me where it is" now makes every other muscle see-through and zooms the camera onto the answer, so deep and back-side muscles can be seen. A deeper target also makes the layers above it see-through (and untappable) while you look for it.
+- **מבחן לפי רמות:** בראש המבחן בוחרים רמה 1, 2 או 3, או כמה רמות יחד, והשרירים בשאלות מגיעים רק מהרמות שסומנו
+- "הראו לי איפה הוא" הופך את כל שאר השרירים לשקופים ומקרב את המצלמה לשריר, כך שרואים גם שרירים עמוקים ושרירים בצד האחורי
+- כשהשאלה היא על שריר עמוק, השרירים שמכסים אותו שקופים ואי אפשר ללחוץ עליהם
 
 ## [0.10.1] - 2026-12-04
 
-### Fixed
-- 🔊 never leaves the app any more. It plays a real person's recording of the full name, or human recordings of each word in a row; when none exist yet it shows 🔇 and says so, instead of opening Forvo.
+- 🔊 לא פותח יותר אתר אחר. ההשמעה קורית בתוך האפליקציה: הקלטה של אדם שאומר את השם המלא, או הקלטות אנושיות של כל מילה ברצף
+- כשאין עדיין הקלטה לשם, מופיע 🔇 וכתוב שאין הקלטה. אין קול ממוחשב
 
 ## [0.10.0] - 2026-12-04
 
-### Changed
-- Lessons now teach the muscles first. After the foundations comes part A, "getting to know the muscles": for every region the learner spots each muscle on the model, learns where it is and what it does, and answers "which muscle is highlighted?" and action questions. Bones, origin, insertion and innervation come afterwards in part B. Completed lessons stay completed.
+- **סדר שיעורים חדש: קודם מכירים את השרירים.** אחרי היסודות מגיע חלק א׳, "הכרת השרירים": בכל אזור מזהים כל שריר על המודל, לומדים איפה הוא ומה הוא עושה, ועונים על שאלות כמו "איזה שריר מודגש על המודל?"
+- עצמות, תחילה, אחיזה ועצבוב מגיעים רק בחלק ב׳, "לעומק"
+- שיעורים שכבר סיימת נשארים מסומנים כגמורים
 
 ## [0.9.5] - 2026-12-04
 
-### Changed
-- The ☰ "layers and display" menu is reorganised for iPhone: clear sections (what is shown, muscle layers with checkboxes and short Hebrew examples, learning level as a list with descriptions, manual joints), and it no longer runs into the bottom panel.
+- תפריט ☰ "שכבות ותצוגה" מסודר מחדש לאייפון: מה רואים על המודל, שכבות שרירים עם תיבות סימון ודוגמאות בעברית, ורמת לימוד כרשימה עם הסבר לכל רמה
+- התפריט לא נכנס יותר לחלונית התחתונה
 
 ## [0.9.4] - 2026-12-04
 
-### Changed
-- Muscle names are no longer read by a computer voice. 🔊 now plays a real person's recording from Wikimedia Commons (free licences, speaker credited after playing), and when no free recording exists it opens Forvo, where people record pronunciations. The voice picker was removed.
+- הקולות הממוחשבים הוסרו. 🔊 מנגן הקלטה של אדם אמיתי מ־Wikimedia Commons, עם קרדיט לדובר
+- בורר הקולות הוסר מההגדרות
 
 ## [0.9.3] - 2026-12-04
 
-### Fixed
-- Spoken Latin names sound clearer: the app picks the most natural English voice on the device (Enhanced/Premium voices first, novelty voices skipped), waits for iOS to load its voices, and reads long names split into their parts with taught pronunciation (e.g. sterno-cleido-mastoideus, pterygoideus with a silent P, psoas, gastrocnemius).
-- New "קול להקראת השמות" setting to choose the voice and test it, with a tip for downloading an Enhanced voice on iPhone.
+- הקראת השמות הלטיניים ברורה יותר: נבחר הקול הטבעי ביותר במכשיר, ושמות ארוכים נקראים בחלקים
+- הגדרה חדשה לבחירת קול ההקראה (הוסרה בגרסה 0.9.4)
 
 ## [0.9.2] - 2026-12-04
 
