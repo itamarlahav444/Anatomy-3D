@@ -7,6 +7,8 @@ Add notes for upcoming work under **Unreleased**; CI moves them under the new ve
 
 ## [Unreleased]
 
+## [0.11.0] - 2026-12-04
+
 ### Added
 - The find-the-muscle quiz works by levels: choose level 1, 2, 3 or any mix, and targets come only from those levels.
 
