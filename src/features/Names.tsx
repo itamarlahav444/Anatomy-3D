@@ -36,7 +36,7 @@ export function NameBlock({
         <div dir="ltr" lang="la" className={`min-w-0 text-right font-extrabold italic ${z.la}`}>
           {item.la}
         </div>
-        {speak && <SpeakButton key={item.la} text={item.la} />}
+        {speak && <SpeakButton text={item.la} />}
       </div>
       {showEn && (
         <div dir="ltr" lang="en" className={`text-right text-muted ${z.en}`}>

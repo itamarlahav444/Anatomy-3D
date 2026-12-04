@@ -5,6 +5,7 @@ import type { Region } from '../data/types'
 import { JOINT_LIMITS, type JointPose } from '../data/motions'
 import { useStore, visibleMuscles } from '../store'
 import { NameBlock } from './Names'
+import { VoiceSettings } from './Speak'
 
 const LAYERS = [
   { la: 'Superficial', he: 'שטחי', eg: 'דלתואיד, חזה, ארבע־ראשי' },
@@ -121,6 +122,9 @@ function ViewSettings() {
           })}
         </div>
       </Section>
+      <section className="border-t border-line pt-3">
+        <VoiceSettings />
+      </section>
 
       <section className="border-t border-line pt-2">
         <button
