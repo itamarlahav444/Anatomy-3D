@@ -1,4 +1,4 @@
-import { MUSCLE_BY_ID } from '.'
+import { DEPTH_LABEL, GROUPS, MUSCLE_BY_ID } from '.'
 import type { MotionId, Muscle } from './types'
 
 /**
@@ -18,7 +18,7 @@ export type LessonStep =
       focus?: string[]
       motion?: MotionId
     }
-  | { kind: 'muscle'; id: string; note?: string }
+  | { kind: 'muscle'; id: string; note?: string; /** identity only: where it is and what it does */ basic?: boolean }
   | {
       kind: 'quiz'
       q: string
@@ -37,13 +37,24 @@ export interface Lesson {
   steps: LessonStep[]
 }
 
+/**
+ * Part A (units 1–4) gets to know the muscles: where each one is, how to spot it on the model and what it does.
+ * Part B (units 5–8) goes deeper on the same regions: bones, origin, insertion and innervation.
+ */
 export const UNITS: { la: string; he: string }[] = [
   { la: 'Fundamenta', he: 'יסודות' },
-  { la: 'Membrum inferius', he: 'גפה תחתונה' },
-  { la: 'Truncus', he: 'גו: עמוד שדרה, בטן וגב' },
-  { la: 'Membrum superius', he: 'חגורת הכתף והגפה העליונה' },
-  { la: 'Collum', he: 'צוואר' },
+  { la: 'Musculi membri inferioris', he: 'הכרת השרירים: גפה תחתונה' },
+  { la: 'Musculi trunci', he: 'הכרת השרירים: בטן וגב' },
+  { la: 'Musculi membri superioris', he: 'הכרת השרירים: כתף וגפה עליונה' },
+  { la: 'Musculi colli', he: 'הכרת השרירים: צוואר' },
+  { la: 'Membrum inferius', he: 'לעומק: עצמות, תחילה, אחיזה ועצבוב בגפה התחתונה' },
+  { la: 'Truncus', he: 'לעומק: עמוד השדרה, הבטן והגב' },
+  { la: 'Membrum superius', he: 'לעומק: חגורת הכתף והגפה העליונה' },
+  { la: 'Collum', he: 'לעומק: הצוואר' },
 ]
+
+/** Authored lessons use units 0–4; region lessons move to part B (unit + 4), and part A is generated from them. */
+const PART_B = 4
 
 const read = (title: string, body: Para[], extra: Partial<Extract<LessonStep, { kind: 'read' }>> = {}): LessonStep => ({
   kind: 'read',
@@ -851,10 +862,92 @@ function generated(lesson: Lesson): LessonStep[] {
   return out
 }
 
-export const LESSONS: Lesson[] = AUTHORED.map((l) => ({
+const label = (m: Muscle) => `${m.la} · ${m.he}`
+
+/** Part A lesson for one authored region lesson: the same muscles, identity, location and action only. */
+function intro(lesson: Lesson): Lesson | null {
+  const here = lesson.steps
+    .flatMap((s) => (s.kind === 'muscle' ? [MUSCLE_BY_ID.get(s.id)] : []))
+    .filter((m): m is Muscle => !!m)
+  if (here.length < 2) return null
+  const r = rng(`${lesson.id}-intro`)
+  const ids = here.map((m) => m.id)
+  const region = [...MUSCLE_BY_ID.values()].filter((m) => m.region === here[0].region && !ids.includes(m.id))
+  const quizzes: LessonStep[] = []
+  // "which muscle is highlighted?": learn to recognise it on the body
+  for (const m of shuffle(here, r).slice(0, 4)) {
+    const others = shuffle(
+      here.filter((o) => o.id !== m.id),
+      r,
+    )
+    const extra = shuffle(region, r)
+    const options = shuffle([m, ...[...others, ...extra].slice(0, 3)], r).map(label)
+    quizzes.push({
+      kind: 'quiz',
+      q: 'איזה שריר מודגש עכשיו על המודל?',
+      options,
+      answer: options.indexOf(label(m)),
+      why: `${label(m)}. ${GROUPS[m.group].he}, שריר ${DEPTH_LABEL[m.depth]}.`,
+      focus: [m.id],
+    })
+  }
+  // "what does it do?"
+  for (const m of shuffle(here, r).slice(0, 2)) {
+    const correct = m.actions.primary[0]
+    const mine = new Set([...m.actions.primary, ...m.actions.secondary].map(keyOf))
+    const distractors = shuffle(
+      [
+        ...new Set(
+          [...here, ...region]
+            .filter((o) => o.id !== m.id && !mine.has(keyOf(o.actions.primary[0])))
+            .map((o) => o.actions.primary[0]),
+        ),
+      ],
+      r,
+    ).slice(0, 3)
+    if (distractors.length < 2) continue
+    const options = shuffle([correct, ...distractors], r)
+    quizzes.push({
+      kind: 'quiz',
+      q: `מה הפעולה העיקרית של ${m.la}?`,
+      options,
+      answer: options.indexOf(correct),
+      why: `${m.la}: ${m.actions.primary.join(' · ')}`,
+      focus: [m.id],
+    })
+  }
+  return {
+    id: `${lesson.id}-intro`,
+    unit: lesson.unit,
+    la: lesson.la,
+    he: `${lesson.he}: היכרות`,
+    goal: 'לזהות כל שריר על המודל, לדעת איפה הוא נמצא ומה הוא עושה. תחילה, אחיזה ועצבוב יגיעו בחלק השני.',
+    steps: [
+      read(
+        'השרירים שנכיר בשיעור',
+        [
+          ...here.map((m): Para => [m.la, `${m.he}. ${GROUPS[m.group].he}`]),
+          'בכל שריר נסתכל איפה הוא נמצא על המודל ומה הוא עושה, ונפעיל את התנועה שלו.',
+        ],
+        { focus: ids, motion: here.find((m) => m.motions.length)?.motions[0] },
+      ),
+      ...here.map((m): LessonStep => ({ kind: 'muscle', id: m.id, basic: true })),
+      ...quizzes,
+    ],
+  }
+}
+
+const FULL: Lesson[] = AUTHORED.map((l) => ({
   ...l,
+  unit: l.unit === 0 ? 0 : l.unit + PART_B,
   steps: [...l.steps, ...generated(l)],
 }))
+const INTROS = AUTHORED.filter((l) => l.unit > 0)
+  .map(intro)
+  .filter((l): l is Lesson => !!l)
+
+/** Foundations, then part A (getting to know the muscles), then part B (in depth). */
+export const LESSONS: Lesson[] = [...FULL, ...INTROS].sort((a, b) => a.unit - b.unit)
 export const LESSON_BY_ID = new Map(LESSONS.map((l) => [l.id, l]))
 
 /** A lesson is open once every earlier lesson is done. */

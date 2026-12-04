@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
-import { MOTIONS, MUSCLE_BY_ID } from '../data'
+import { DEPTH_LABEL, GROUPS, MOTIONS, MUSCLE_BY_ID } from '../data'
 import { isUnlocked, LESSON_BY_ID, LESSONS, UNITS, type Lesson, type LessonStep } from '../data/lessons'
 import { useStore } from '../store'
 import { NameBlock } from './Names'
@@ -88,7 +88,8 @@ function LessonsHome() {
           <span dir="ltr">Lectiones</span> <span className="text-sm font-medium text-muted">· Lessons · שיעורים</span>
         </h2>
         <p className="text-sm text-muted">
-          מסלול לפי הסדר הנכון ללמידה: קודם יסודות, אחר כך אזור אחרי אזור. מומלץ ללכת לפי הסדר, אבל כל שיעור פתוח.
+          מסלול לפי הסדר הנכון ללמידה: קודם יסודות, אחר כך היכרות עם השרירים (איפה הם ומה הם עושים), ורק אז לעומק:
+          עצמות, תחילה, אחיזה ועצבוב. מומלץ ללכת לפי הסדר, אבל כל שיעור פתוח.
         </p>
         <div className="mt-2 flex items-center gap-2 text-xs">
           <div className="h-2 flex-1 overflow-hidden rounded-full bg-line">
@@ -168,7 +169,7 @@ function Row({ en, he, children }: { en: string; he: string; children: ReactNode
   )
 }
 
-function MuscleStep({ id, note }: { id: string; note?: string }) {
+function MuscleStep({ id, note, basic }: { id: string; note?: string; basic?: boolean }) {
   const m = MUSCLE_BY_ID.get(id)
   const demo = useStore((s) => s.demo)
   const playDemo = useStore((s) => s.playDemo)
@@ -182,27 +183,37 @@ function MuscleStep({ id, note }: { id: string; note?: string }) {
           💡 <Iso text={note} />
         </p>
       )}
-      <Row en="Origin" he="תחילה">
-        {m.origin.map((x) => (
-          <div key={x.la} dir="ltr" className="text-right text-sm">
-            {x.la}
+      {basic ? (
+        <Row en="Location" he="איפה הוא">
+          <div className="text-sm">
+            {GROUPS[m.group].he}, שריר {DEPTH_LABEL[m.depth]}
           </div>
-        ))}
-      </Row>
-      <Row en="Insertion" he="אחיזה">
-        {m.insertion.map((x) => (
-          <div key={x.la} dir="ltr" className="text-right text-sm">
-            {x.la}
-          </div>
-        ))}
-      </Row>
-      <Row en="Innervation" he="עצבוב">
-        {m.innervation.map((n) => (
-          <div key={n.nerve.la} dir="ltr" className="text-right text-sm">
-            {n.nerve.la} <span className="font-mono text-xs text-accent">({n.roots})</span>
-          </div>
-        ))}
-      </Row>
+        </Row>
+      ) : (
+        <>
+          <Row en="Origin" he="תחילה">
+            {m.origin.map((x) => (
+              <div key={x.la} dir="ltr" className="text-right text-sm">
+                {x.la}
+              </div>
+            ))}
+          </Row>
+          <Row en="Insertion" he="אחיזה">
+            {m.insertion.map((x) => (
+              <div key={x.la} dir="ltr" className="text-right text-sm">
+                {x.la}
+              </div>
+            ))}
+          </Row>
+          <Row en="Innervation" he="עצבוב">
+            {m.innervation.map((n) => (
+              <div key={n.nerve.la} dir="ltr" className="text-right text-sm">
+                {n.nerve.la} <span className="font-mono text-xs text-accent">({n.roots})</span>
+              </div>
+            ))}
+          </Row>
+        </>
+      )}
       <Row en="Actions" he="פעולות">
         <ul className="list-disc ps-5 text-sm">
           {m.actions.primary.map((a) => (
@@ -408,7 +419,7 @@ function LessonPlayer({ lesson }: { lesson: Lesson }) {
             {step.focus && <p className="text-xs text-muted">👀 המבנים המודגשים בכתום במודל. אפשר לסובב ולהגדיל.</p>}
           </div>
         )}
-        {step.kind === 'muscle' && <MuscleStep id={step.id} note={step.note} />}
+        {step.kind === 'muscle' && <MuscleStep id={step.id} note={step.note} basic={step.basic} />}
         {step.kind === 'quiz' && (
           <QuizStep
             key={`${lesson.id}:${stepIdx}`}
