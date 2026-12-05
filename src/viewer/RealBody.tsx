@@ -104,6 +104,8 @@ function visualOf(e: Entry, s: Store): Visual {
     const f = s.find
     if (f.feedback?.clickedId === e.sid) return f.feedback.ok ? 'correct' : 'wrong'
     if (f.revealed) return f.targetId === e.sid ? 'reveal' : 'ghost'
+    // "name it": the muscle is shown highlighted, the learner types its name
+    if (s.findType === 'name') return f.targetId === e.sid ? 'reveal' : 'normal'
     return s.hovered === e.sid ? 'hover' : 'normal'
   }
   if (s.mode === 'exercise') {
@@ -357,7 +359,7 @@ export function RealBody() {
             : null
           : s.mode === 'learn'
             ? s.focus
-            : s.mode === 'find' && s.find.revealed && s.find.targetId
+            : s.mode === 'find' && (s.find.revealed || s.findType === 'name') && s.find.targetId
               ? [s.find.targetId]
               : null
       const id = ex ? `ex:${ex.id}` : (ids?.join(',') ?? null)
@@ -485,6 +487,7 @@ export function RealBody() {
     const kind = sid.startsWith('z:') ? 'other' : MUSCLE_BY_ID.has(sid) ? 'muscle' : 'bone'
     if (st.mode === 'learn' || st.mode === 'exercise') return
     if (st.mode === 'find') {
+      if (st.findType === 'name') return
       // tapping the right spot counts even when another muscle (or its sheet of tendon) lies on top of the target…
       const target = st.find.targetId
       // …but only just under the surface (5 cm), so a tap on the back doesn't count for a muscle at the front

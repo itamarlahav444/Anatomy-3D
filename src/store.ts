@@ -36,6 +36,8 @@ interface AppState {
   findLevels: [boolean, boolean, boolean, boolean, boolean]
   /** Which layers the find quiz draws from: [superficial, intermediate, deep]. */
   findDepths: [boolean, boolean, boolean]
+  /** 'find': tap the named muscle; 'name': the muscle is highlighted and you type its name. */
+  findType: 'find' | 'name'
   /** Incremented to ask the 3D view to return to its starting camera. */
   cameraResetTick: number
   /** Pixels of the canvas covered by the mobile bottom sheet (used to centre the model above it). */
@@ -60,6 +62,7 @@ interface AppState {
   revealFind: () => void
   setFindLevels: (l: [boolean, boolean, boolean, boolean, boolean]) => void
   setFindDepths: (d: [boolean, boolean, boolean]) => void
+  setFindType: (t: 'find' | 'name') => void
   resetCamera: () => void
   setSheetInset: (px: number) => void
   setFocus: (ids: string[] | null) => void
@@ -109,6 +112,7 @@ export const useStore = create<AppState>()(
       find: emptyFind,
       findLevels: [true, false, false, false, false],
       findDepths: [true, true, true],
+      findType: 'find',
       cameraResetTick: 0,
       sheetInset: 0,
       focus: null,
@@ -197,6 +201,10 @@ export const useStore = create<AppState>()(
         set({ findLevels })
         get().nextFindTarget()
       },
+      setFindType: (findType) => {
+        set({ findType })
+        get().nextFindTarget()
+      },
       setFindDepths: (findDepths) => {
         set({ findDepths })
         get().nextFindTarget()
@@ -222,6 +230,7 @@ export const useStore = create<AppState>()(
         level: s.level,
         findLevels: s.findLevels,
         findDepths: s.findDepths,
+        findType: s.findType,
         learn: { lessonId: null as string | null, step: 0, done: s.learn.done },
         find: { ...emptyFind, score: s.find.score, attempts: s.find.attempts, best: s.find.best },
       }),

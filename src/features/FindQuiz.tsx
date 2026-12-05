@@ -1,6 +1,8 @@
 import { DEPTH_LABEL, MUSCLE_BY_ID } from '../data'
 import { STUDY_LEVELS } from '../data/studyLevels'
 import { bag, findPool, useStore } from '../store'
+import { useState } from 'react'
+import { checkName, type NameCheck } from './nameAnswer'
 import { NameBlock } from './Names'
 
 /** "Find the muscle" mode: the user must locate the named muscle on the 3D model. */
@@ -15,6 +17,38 @@ export function FindQuiz() {
   const depths = useStore((s) => s.findDepths) ?? [true, true, true]
   const setDepths = useStore((s) => s.setFindDepths)
   const setLevels = useStore((s) => s.setFindLevels)
+  const type = useStore((s) => s.findType) ?? 'find'
+  const setType = useStore((s) => s.setFindType)
+  const answer = useStore((s) => s.answerFind)
+  const [typed, setTyped] = useState('')
+  const [check, setCheck] = useState<NameCheck | null>(null)
+  const [shownFor, setShownFor] = useState<string | null>(null)
+  // a new question clears the answer box
+  if (shownFor !== find.targetId) {
+    setShownFor(find.targetId)
+    setTyped('')
+    setCheck(null)
+  }
+
+  const typePicker = (
+    <div className="grid grid-cols-2 gap-1 rounded-xl bg-surface-2 p-1">
+      {(
+        [
+          ['find', '🎯 מצאו את השריר'],
+          ['name', '✍️ כתבו את השם'],
+        ] as const
+      ).map(([id, label]) => (
+        <button
+          key={id}
+          aria-pressed={type === id}
+          onClick={() => type !== id && setType(id)}
+          className={`min-h-10 rounded-lg text-sm font-bold ${type === id ? 'bg-surface text-accent shadow' : 'text-muted'}`}
+        >
+          {label}
+        </button>
+      ))}
+    </div>
+  )
 
   const levelPicker = (
     <div>
@@ -94,14 +128,98 @@ export function FindQuiz() {
   if (!target)
     return (
       <div className="space-y-2">
+        {typePicker}
         {levelPicker}
         <p className="text-sm text-muted">אין שרירים בשילוב הזה של רמה ושכבה. בחרו עוד רמה או שכבה.</p>
       </div>
     )
 
   const done = find.feedback?.ok || find.revealed
+
+  if (type === 'name') {
+    const submit = () => {
+      if (done || !typed.trim()) return
+      const c = checkName(target, typed)
+      setCheck(c)
+      answer(c.ok ? target.id : c.ok === false && c.other ? c.other.id : '__typed__')
+    }
+    const round = bag.total > 1 ? `${bag.total - bag.ids.length} מתוך ${bag.total} בסבב` : ''
+    return (
+      <div className="space-y-3">
+        {typePicker}
+        <div className="space-y-2 rounded-xl border border-accent/40 bg-accent/10 p-3">
+          <div className="flex justify-between text-xs font-bold text-muted">
+            <span>✍️ איך קוראים לשריר שמסומן בצהוב?</span>
+            <span className="font-normal">{round}</span>
+          </div>
+          {done ? (
+            <NameBlock item={target} size="lg" />
+          ) : (
+            <form
+              onSubmit={(e) => {
+                e.preventDefault()
+                submit()
+              }}
+              className="flex gap-2"
+            >
+              <input
+                value={typed}
+                onChange={(e) => setTyped(e.target.value)}
+                dir="auto"
+                autoCapitalize="off"
+                autoCorrect="off"
+                spellCheck={false}
+                enterKeyHint="done"
+                placeholder="בלטינית, באנגלית או בעברית"
+                className="min-h-11 min-w-0 flex-1 rounded-lg border border-line bg-surface px-3 text-base"
+              />
+              <button
+                type="submit"
+                className="min-h-11 shrink-0 rounded-lg bg-accent px-4 text-sm font-bold text-white"
+              >
+                בדיקה
+              </button>
+            </form>
+          )}
+        </div>
+
+        {check && (
+          <div
+            className={`rounded-lg p-2.5 text-sm ${check.ok ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300' : 'bg-red-500/15 text-red-700 dark:text-red-300'}`}
+          >
+            {check.ok
+              ? check.exact
+                ? '✔ נכון! כל הכבוד.'
+                : `✔ נכון, עם טעות כתיב קטנה. הכתיב הנכון: ${target.la}`
+              : check.vague
+                ? 'כמעט: זה שם של קבוצה. כתבו את השם של השריר הזה בדיוק.'
+                : check.other
+                  ? `✘ ${check.other.la} (${check.other.he}) הוא שריר אחר. נסו שוב.`
+                  : '✘ לא נכון. נסו שוב.'}
+          </div>
+        )}
+        <div className="flex gap-2">
+          {!done && (
+            <button onClick={reveal} className="min-h-11 flex-1 rounded-lg border border-line text-sm">
+              הראו לי את התשובה
+            </button>
+          )}
+          <button
+            onClick={next}
+            className={`min-h-11 flex-1 rounded-lg text-sm font-bold ${done ? 'bg-accent text-white' : 'border border-line'}`}
+          >
+            {done ? 'הבא ←' : 'דלג'}
+          </button>
+        </div>
+        {levelPicker}
+        <p className="text-xs text-muted">אפשר לכתוב שם לטיני, אנגלי או עברי, וגם כינוי כמו Lats או Quads.</p>
+      </div>
+    )
+  }
+
   return (
     <div className="space-y-3">
+      {typePicker}
       {levelPicker}
       <div className="flex items-center gap-3 rounded-xl border border-accent/40 bg-accent/10 p-3">
         <div className="min-w-0 flex-1">
