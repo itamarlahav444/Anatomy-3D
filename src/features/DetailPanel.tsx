@@ -5,6 +5,7 @@ import { useStore } from '../store'
 import { live } from '../viewer/pose'
 import { otherLabel } from '../data/structures'
 import { NameBlock } from './Names'
+import { studyLevel } from '../data/studyLevels'
 
 function Section({ title, en, children }: { title: string; en: string; children: ReactNode }) {
   return (
@@ -139,7 +140,7 @@ function MuscleCard({ m }: { m: Muscle }) {
             {GROUPS[m.group].he}
           </span>
           <span className="rounded bg-surface-2 px-1.5 py-0.5">{DEPTH_LABEL[m.depth]}</span>
-          <span className="rounded bg-surface-2 px-1.5 py-0.5">רמה {m.level}</span>
+          <span className="rounded bg-surface-2 px-1.5 py-0.5">רמה {studyLevel(m)}</span>
         </div>
       </header>
 

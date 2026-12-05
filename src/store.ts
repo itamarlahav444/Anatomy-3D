@@ -2,7 +2,8 @@ import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import { MUSCLES } from './data'
 import { NEUTRAL_POSE, type JointPose } from './data/motions'
-import type { Level, MotionId, Muscle } from './data/types'
+import type { MotionId, Muscle } from './data/types'
+import { currentStudyLevel, studyLevel, type StudyLevel } from './data/studyLevels'
 
 export type Selection = { kind: 'muscle' | 'bone' | 'other'; id: string } | null
 export type Mode = 'explore' | 'learn' | 'exercise' | 'find'
@@ -25,13 +26,14 @@ interface AppState {
   ghost: boolean
   /** Which muscle layers are shown: [superficial, intermediate, deep]. */
   layers: [boolean, boolean, boolean]
-  level: Level
+  /** Show muscles up to this study level in the muscle list. */
+  level: StudyLevel
   pose: JointPose
   demo: { motion: MotionId; startedAt: number } | null
   mode: Mode
   find: FindState
   /** Which learning levels the find quiz draws muscles from. */
-  findLevels: [boolean, boolean, boolean, boolean]
+  findLevels: [boolean, boolean, boolean, boolean, boolean]
   /** Which layers the find quiz draws from: [superficial, intermediate, deep]. */
   findDepths: [boolean, boolean, boolean]
   /** Incremented to ask the 3D view to return to its starting camera. */
@@ -56,7 +58,7 @@ interface AppState {
   nextFindTarget: () => void
   answerFind: (clickedId: string) => void
   revealFind: () => void
-  setFindLevels: (l: [boolean, boolean, boolean, boolean]) => void
+  setFindLevels: (l: [boolean, boolean, boolean, boolean, boolean]) => void
   setFindDepths: (d: [boolean, boolean, boolean]) => void
   resetCamera: () => void
   setSheetInset: (px: number) => void
@@ -74,12 +76,9 @@ export function visibleMuscles(s: Pick<AppState, 'layers' | 'showMuscles'>): Mus
   return MUSCLES.filter((m) => s.layers[m.depth - 1])
 }
 
-/** Level 4 ("challenge") = small muscles of the face, jaw, hand and foot; levels 1–3 are the rest by card level. */
-const SMALL_GROUPS = new Set(['head', 'hand', 'foot'])
+/** Muscles for the find quiz from the chosen study levels and layers. */
 export function findPool(levels: boolean[], depths: boolean[] = [true, true, true]): Muscle[] {
-  return MUSCLES.filter(
-    (m) => (SMALL_GROUPS.has(m.group) ? levels[3] : levels[m.level - 1]) && depths[m.depth - 1] !== false,
-  )
+  return MUSCLES.filter((m) => levels[studyLevel(m) - 1] && depths[m.depth - 1] !== false)
 }
 /** Shuffle bag for the find quiz (left = ids still to ask in this round). */
 export const bag = { key: '', ids: [] as string[], total: 0 }
@@ -103,12 +102,12 @@ export const useStore = create<AppState>()(
       showMuscles: true,
       ghost: false,
       layers: [true, true, true],
-      level: 3,
+      level: 5,
       pose: { ...NEUTRAL_POSE },
       demo: null,
       mode: 'explore',
       find: emptyFind,
-      findLevels: [true, false, false, false],
+      findLevels: [true, false, false, false, false],
       findDepths: [true, true, true],
       cameraResetTick: 0,
       sheetInset: 0,
@@ -205,14 +204,25 @@ export const useStore = create<AppState>()(
     }),
     {
       name: 'anatomy3d-ui',
-      version: 1,
+      version: 2,
+      // v1 had 3 card levels (4 in the quiz); v2 follows the lessons. Lessons done, quiz scores and layers are kept.
+      migrate: (old, from) => {
+        const o = (old ?? {}) as Record<string, unknown>
+        if (from < 2) {
+          const done = ((o.learn as { done?: string[] } | undefined)?.done ?? []) as string[]
+          const now = currentStudyLevel(done)
+          o.findLevels = [1, 2, 3, 4, 5].map((l) => l === now)
+          o.level = ({ 1: 1, 2: 3 } as Record<number, StudyLevel>)[o.level as number] ?? 5
+        }
+        return o as never
+      },
       partialize: (s) => ({
         showSkeleton: s.showSkeleton,
         ghost: s.ghost,
         level: s.level,
         findLevels: s.findLevels,
         findDepths: s.findDepths,
-        learn: { lessonId: null, step: 0, done: s.learn.done },
+        learn: { lessonId: null as string | null, step: 0, done: s.learn.done },
         find: { ...emptyFind, score: s.find.score, attempts: s.find.attempts, best: s.find.best },
       }),
     },

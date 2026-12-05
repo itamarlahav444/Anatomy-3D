@@ -1,4 +1,5 @@
-import { DEPTH_LABEL, LEVELS, MUSCLE_BY_ID } from '../data'
+import { DEPTH_LABEL, MUSCLE_BY_ID } from '../data'
+import { STUDY_LEVELS } from '../data/studyLevels'
 import { bag, findPool, useStore } from '../store'
 import { NameBlock } from './Names'
 
@@ -17,9 +18,9 @@ export function FindQuiz() {
 
   const levelPicker = (
     <div>
-      <div className="mb-1.5 text-xs font-bold">על אילו רמות להיבחן? אפשר לבחור כמה</div>
-      <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4">
-        {[...LEVELS.map((l) => l.he), 'רמה 4 · מאתגר: פנים, יד וכף רגל'].map((he, i) => {
+      <div className="mb-1.5 text-xs font-bold">על אילו רמות להיבחן? הרמות לפי סדר השיעורים, ואפשר לבחור כמה</div>
+      <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-5">
+        {STUDY_LEVELS.map(({ he }, i) => {
           const on = !!levels[i]
           const [num, name] = he.split(' · ')
           const count = findPool(
@@ -31,7 +32,8 @@ export function FindQuiz() {
               key={he}
               aria-pressed={on}
               onClick={() => {
-                const next = [0, 1, 2, 3].map((k) => (k === i ? !on : !!levels[k])) as [
+                const next = [0, 1, 2, 3, 4].map((k) => (k === i ? !on : !!levels[k])) as [
+                  boolean,
                   boolean,
                   boolean,
                   boolean,

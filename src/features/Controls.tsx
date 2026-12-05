@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react'
-import { LEVELS, MUSCLE_BY_ID, REGIONS } from '../data'
+import { MUSCLE_BY_ID, REGIONS } from '../data'
+import { STUDY_LEVELS as LEVELS, studyLevel } from '../data/studyLevels'
 import { matchesMuscle } from '../data/aliases'
 import type { Region } from '../data/types'
 import { JOINT_LIMITS, type JointPose } from '../data/motions'
@@ -281,7 +282,7 @@ export function MuscleList() {
   const query = q.trim()
   // a search looks through every muscle, whatever the level filter is set to
   const list = [...MUSCLE_BY_ID.values()].filter(
-    (m) => (query ? matchesMuscle(m, query) : m.level <= level) && (region === 'all' || m.region === region),
+    (m) => (query ? matchesMuscle(m, query) : studyLevel(m) <= level) && (region === 'all' || m.region === region),
   )
   const chip = (active: boolean) =>
     `min-h-9 shrink-0 rounded-full border px-3 text-xs font-medium ${active ? 'border-accent bg-accent text-white' : 'border-line text-muted'}`
