@@ -40,7 +40,7 @@ function ExerciseList() {
           <span dir="ltr">Exercises</span> <span className="text-sm font-medium text-muted">· תרגילים</span>
         </h2>
         <p className="text-sm text-muted">
-          כתבו שם של תרגיל או בחרו מהרשימה, ותראו על המודל את התנועה ואת השרירים שעובדים בה.
+          כתבו שם של תרגיל או מתיחה, או בחרו מהרשימה. במתיחות רואים על המודל את השרירים שמתארכים.
         </p>
       </div>
       <input
@@ -48,7 +48,7 @@ function ExerciseList() {
         onChange={(e) => setQ(e.target.value)}
         type="search"
         enterKeyHint="search"
-        placeholder="Squat, RDL, מתח, לחיצת חזה…"
+        placeholder="Squat, RDL, מתח, יונה, פרפר…"
         className="w-full rounded-lg border border-line bg-surface px-3 py-2 text-base md:text-sm"
       />
       {!query && (
@@ -100,15 +100,18 @@ const PHASE: Record<string, { he: string; en: string; cls: string }> = {
   eccentric: { he: 'אקסצנטרי: השריר מתארך בשליטה', en: 'Eccentric', cls: 'bg-sky-600 text-white' },
   hold: { he: 'החזקה', en: 'Isometric', cls: 'bg-surface-2 text-fg' },
   rest: { he: 'מנוחה', en: 'Rest', cls: 'bg-surface-2 text-muted' },
+  stretch: { he: 'נכנסים למתיחה: השרירים המסומנים מתארכים', en: 'Stretch', cls: 'bg-violet-600 text-white' },
+  release: { he: 'שחרור: חוזרים לאט', en: 'Release', cls: 'bg-surface-2 text-fg' },
 }
+const STRETCH_HOLD = { he: 'מחזיקים את המתיחה', en: 'Hold', cls: 'bg-violet-500/20 text-fg' }
 
-function PhaseBadge() {
+function PhaseBadge({ stretch = false }: { stretch?: boolean }) {
   const [phase, setPhase] = useState('')
   useEffect(() => {
     const t = setInterval(() => setPhase(live.phase), 100)
     return () => clearInterval(t)
   }, [])
-  const p = PHASE[phase] ?? PHASE.rest
+  const p = stretch && phase === 'hold' ? STRETCH_HOLD : (PHASE[phase] ?? PHASE.rest)
   return (
     <div
       className={`flex min-h-9 items-center justify-between gap-2 rounded-lg px-3 text-sm font-bold transition-colors ${p.cls}`}
@@ -180,13 +183,14 @@ function ExercisePlayer({ ex }: { ex: Exercise }) {
         </h2>
         <div className="text-base font-medium">{ex.he}</div>
       </div>
-      <PhaseBadge />
+      <PhaseBadge stretch={ex.stretch} />
 
       <section>
         <h3 className="mb-1.5 text-xs font-bold">
-          <span className="me-1 inline-block h-2.5 w-2.5 rounded-full bg-[#ffb020] align-middle" /> שרירים עיקריים{' '}
+          <span className="me-1 inline-block h-2.5 w-2.5 rounded-full bg-[#ffb020] align-middle" />{' '}
+          {ex.stretch ? 'השרירים שנמתחים' : 'שרירים עיקריים'}{' '}
           <span dir="ltr" className="font-normal text-muted">
-            · Prime movers
+            · {ex.stretch ? 'Stretched muscles' : 'Prime movers'}
           </span>
         </h3>
         <MuscleChips ids={ex.primary} tone="primary" />
@@ -194,9 +198,10 @@ function ExercisePlayer({ ex }: { ex: Exercise }) {
       {ex.secondary.length > 0 && (
         <section>
           <h3 className="mb-1.5 text-xs font-bold">
-            <span className="me-1 inline-block h-2.5 w-2.5 rounded-full bg-[#f2d36b] align-middle" /> מסייעים ומייצבים{' '}
+            <span className="me-1 inline-block h-2.5 w-2.5 rounded-full bg-[#f2d36b] align-middle" />{' '}
+            {ex.stretch ? 'נמתחים פחות' : 'מסייעים ומייצבים'}{' '}
             <span dir="ltr" className="font-normal text-muted">
-              · Synergists & stabilizers
+              · {ex.stretch ? 'Also stretched' : 'Synergists & stabilizers'}
             </span>
           </h3>
           <MuscleChips ids={ex.secondary} tone="secondary" />
@@ -205,9 +210,9 @@ function ExercisePlayer({ ex }: { ex: Exercise }) {
 
       <section>
         <h3 className="mb-1.5 text-xs font-bold">
-          תנועות במפרקים בשלב הקונצנטרי{' '}
+          {ex.stretch ? 'מנח המפרקים שמאריך את השרירים' : 'תנועות במפרקים בשלב הקונצנטרי'}{' '}
           <span dir="ltr" className="font-normal text-muted">
-            · Joint actions
+            · {ex.stretch ? 'Stretch position' : 'Joint actions'}
           </span>
         </h3>
         <div className="space-y-1.5">

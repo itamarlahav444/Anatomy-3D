@@ -407,15 +407,17 @@ export function RealBody() {
     const bothLegs = !!activeExercise(useStore.getState())
     for (const side of ['L', 'R'] as const) {
       const s = side === 'L' ? 1 : -1
-      const leg = side === 'R' || bothLegs ? p : NEUTRAL_POSE
+      // exercises can pose the right side differently (one-legged / one-armed positions)
+      const own = side === 'R' && bothLegs ? live.poseR : p
+      const leg = side === 'R' || bothLegs ? own : NEUTRAL_POSE
       bones.get(`joint_thigh_${side}`)?.rotation.set(-leg.hipFlex * D, s * leg.hipRot * D, s * leg.hipAbd * D, 'ZXY')
       bones.get(`joint_leg_${side}`)?.rotation.set(leg.kneeFlex * D, 0, 0)
       bones.get(`joint_foot_${side}`)?.rotation.set(-leg.ankleDorsi * D, 0, 0)
       bones
         .get(`joint_arm_${side}`)
-        ?.rotation.set(-p.shoulderFlex * D, s * p.shoulderRot * D, s * p.shoulderAbd * D, 'ZXY')
-      bones.get(`joint_forearm_${side}`)?.rotation.set(-p.elbowFlex * D, 0, 0)
-      bones.get(`joint_hand_${side}`)?.rotation.set(-p.wristFlex * D, 0, 0)
+        ?.rotation.set(-own.shoulderFlex * D, s * own.shoulderRot * D, s * own.shoulderAbd * D, 'ZXY')
+      bones.get(`joint_forearm_${side}`)?.rotation.set(-own.elbowFlex * D, 0, 0)
+      bones.get(`joint_hand_${side}`)?.rotation.set(-own.wristFlex * D, 0, 0)
     }
     const trunk = bones.get('joint_trunk')
     const st = useStore.getState()
@@ -468,7 +470,7 @@ export function RealBody() {
     if (probe.current) live.lengthRatio = probeLength(probe.current) / probe.current.rest
 
     // skinned bounding spheres go stale when joints move; refresh them (throttled) for picking
-    const key = [...Object.values(p), live.trunk].map((x) => Math.round(x / 4)).join(',')
+    const key = [...Object.values(p), ...Object.values(live.poseR), live.trunk].map((x) => Math.round(x / 4)).join(',')
     const now = state.clock.elapsedTime
     if (key !== lastBounds.current.key && now - lastBounds.current.t > 0.4) {
       lastBounds.current = { key, t: now }
