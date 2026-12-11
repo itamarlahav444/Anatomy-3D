@@ -16,6 +16,10 @@ export interface JointPose {
   trunkFlex: number
   trunkSide: number
   trunkRot: number
+  /** Pelvis alone around the hip joints, rib cage stays upright: + anterior tilt, − posterior tilt. */
+  pelvisTilt: number
+  /** Right side of the pelvis up (hip hike), pivoting on the left hip. */
+  pelvisSide: number
 }
 
 export const NEUTRAL_POSE: JointPose = {
@@ -32,6 +36,8 @@ export const NEUTRAL_POSE: JointPose = {
   trunkFlex: 0,
   trunkSide: 0,
   trunkRot: 0,
+  pelvisTilt: 0,
+  pelvisSide: 0,
 }
 
 export const JOINT_LIMITS: Record<keyof JointPose, { min: number; max: number; he: string }> = {
@@ -48,6 +54,8 @@ export const JOINT_LIMITS: Record<keyof JointPose, { min: number; max: number; h
   trunkFlex: { min: -25, max: 60, he: 'גו: פשיטה ↔ כפיפה' },
   trunkSide: { min: -35, max: 35, he: 'גו: כפיפה לשמאל ↔ לימין' },
   trunkRot: { min: -40, max: 40, he: 'גו: סיבוב' },
+  pelvisTilt: { min: -15, max: 20, he: 'אגן: הטיה אחורית ↔ קדמית' },
+  pelvisSide: { min: -5, max: 15, he: 'אגן: הרמת צד ימין' },
 }
 
 export interface Motion {
@@ -129,6 +137,24 @@ export const MOTIONS: Record<MotionId, Motion> = {
     to: { trunkSide: 30 },
   },
   trunk_rotation: { he: 'סיבוב הגו', la: 'Trunk rotation', from: { trunkRot: -25 }, to: { trunkRot: 35 } },
+  pelvic_anterior_tilt: {
+    he: 'הטיה קדמית של האגן',
+    la: 'Anterior pelvic tilt (APT)',
+    from: { pelvisTilt: -5 },
+    to: { pelvisTilt: 18 },
+  },
+  pelvic_posterior_tilt: {
+    he: 'הטיה אחורית של האגן',
+    la: 'Posterior pelvic tilt (PPT)',
+    from: { pelvisTilt: 8 },
+    to: { pelvisTilt: -14 },
+  },
+  pelvic_elevation: {
+    he: 'הרמת אגן (Hip hike)',
+    la: 'Pelvic elevation (hip hike)',
+    from: { pelvisSide: -3 },
+    to: { pelvisSide: 13 },
+  },
 }
 
 /** Demo cycle timing in seconds: movement (concentric) → hold → jump back to the start and pause */

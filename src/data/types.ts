@@ -44,6 +44,9 @@ export type MotionId =
   | 'trunk_extension'
   | 'trunk_lateral_flexion'
   | 'trunk_rotation'
+  | 'pelvic_anterior_tilt'
+  | 'pelvic_posterior_tilt'
+  | 'pelvic_elevation'
 
 export type GroupId =
   | 'shoulder'

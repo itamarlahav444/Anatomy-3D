@@ -517,7 +517,7 @@ export const MORE_MUSCLES: Muscle[] = [
     exercises: ['פשיטת גב (Back extension)', 'דדליפט (Deadlift – איזומטרי)', 'גוד מורנינג (Good morning)', 'ציפור-כלב (Bird-dog)'],
     clinical: ['מעורב בכאבי גב תחתון; עווית שרירית מגינה (Muscle guarding).', 'תופעת "הרפיית הכפיפה" (Flexion-relaxation) – השריר נח בכפיפה מלאה.'],
     tip: 'מצד לצד: I Love Spine – Iliocostalis, Longissimus, Spinalis.',
-    motions: ['trunk_extension', 'trunk_lateral_flexion'],
+    motions: ['trunk_extension', 'trunk_lateral_flexion', 'pelvic_anterior_tilt', 'pelvic_elevation'],
     color: '#b8382f',
   },
   {
@@ -537,7 +537,7 @@ export const MORE_MUSCLES: Muscle[] = [
     antagonists: ['rectus_abdominis'],
     exercises: ['ציפור-כלב (Bird-dog)', 'גשר (Bridge)', 'אימון שליטה מוטורית (Motor control training)'],
     clinical: ['דלדול וחדירת שומן ב-L4–L5 / L5–S1 אצל מטופלים עם כאב גב תחתון כרוני.'],
-    motions: ['trunk_extension', 'trunk_rotation'],
+    motions: ['trunk_extension', 'trunk_rotation', 'pelvic_anterior_tilt'],
     color: '#a93229',
   },
   {
@@ -557,7 +557,7 @@ export const MORE_MUSCLES: Muscle[] = [
     antagonists: [],
     exercises: ['פלאנק צידי (Side plank)', 'הליכת מזוודה (Suitcase carry)'],
     clinical: ['מקור שכיח לכאב גב תחתון צידי.', 'פיצוי בהליכה ("הרמת ירך") כשהגלוטאוס מדיוס חלש.'],
-    motions: ['trunk_lateral_flexion', 'trunk_extension'],
+    motions: ['trunk_lateral_flexion', 'trunk_extension', 'pelvic_elevation', 'pelvic_anterior_tilt'],
     color: '#c2453a',
   },
   // ───────────────────────── Abdomen ─────────────────────────
@@ -578,7 +578,7 @@ export const MORE_MUSCLES: Muscle[] = [
     antagonists: ['erector_spinae'],
     exercises: ['כפיפות בטן (Crunch)', 'הרמת רגליים בתלייה (Hanging leg raise)', 'גלגלת בטן (Ab wheel)'],
     clinical: ['הפרדה בקו הלבן (Diastasis recti) – נפוצה בהריון ואחריו.', 'הגידים החוצים (Tendinous intersections) יוצרים את מראה ה"שש-פאק".'],
-    motions: ['trunk_flexion'],
+    motions: ['trunk_flexion', 'pelvic_posterior_tilt'],
     color: '#b13d33',
   },
   {
@@ -598,7 +598,7 @@ export const MORE_MUSCLES: Muscle[] = [
     antagonists: ['erector_spinae'],
     exercises: ['פלאנק צידי (Side plank)', 'חטיבת עצים בכבל (Cable woodchop)', 'פאלוף פרס (Pallof press)'],
     clinical: ['האפונאורוזה שלו יוצרת את הרצועה המפשעתית ואת דופן התעלה המפשעתית.'],
-    motions: ['trunk_rotation', 'trunk_lateral_flexion', 'trunk_flexion'],
+    motions: ['trunk_rotation', 'trunk_lateral_flexion', 'trunk_flexion', 'pelvic_posterior_tilt', 'pelvic_elevation'],
     color: '#a93229',
   },
   {
@@ -618,7 +618,7 @@ export const MORE_MUSCLES: Muscle[] = [
     antagonists: ['erector_spinae'],
     exercises: ['טוויסט רוסי (Russian twist)', 'חטיבת עצים בכבל (Cable woodchop)'],
     clinical: ['סיבוב הגו: האלכסוני הפנימי של צד אחד עובד יחד עם החיצוני של הצד הנגדי.'],
-    motions: ['trunk_rotation', 'trunk_lateral_flexion', 'trunk_flexion'],
+    motions: ['trunk_rotation', 'trunk_lateral_flexion', 'trunk_flexion', 'pelvic_posterior_tilt', 'pelvic_elevation'],
     color: '#c2453a',
   },
   {

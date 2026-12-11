@@ -8,6 +8,7 @@ import {
   Quaternion,
   SkinnedMesh,
   Vector3,
+  Euler,
   type Bone,
   type Object3D,
 } from 'three'
@@ -23,7 +24,7 @@ import { live, stepPose } from './pose'
 export const HOME_POSITION: [number, number, number] = [0.9, 1.15, 2.9]
 export const HOME_TARGET: [number, number, number] = [0, 0.9, 0]
 
-export const MODEL_URL = `${import.meta.env.BASE_URL}models/body.glb`
+export const MODEL_URL = `${import.meta.env.BASE_URL}models/body.glb?v=2`
 
 type Visual = 'normal' | 'hover' | 'selected' | 'secondary' | 'dim' | 'ghost' | 'correct' | 'wrong' | 'reveal'
 
@@ -133,6 +134,10 @@ const _w = new Vector3()
 const _qt = new Quaternion()
 /** Trunk movements pivot around the middle of the hip joints. */
 const HIP_PIVOT = new Vector3(0, 0.861, -0.005)
+/** Hip joints relative to the pelvis joint (which sits at HIP_PIVOT). */
+const HIP_L_REL = new Vector3(0.0841, 0, 0)
+const HIP_R_REL = new Vector3(-0.0841, 0, 0)
+const _e = new Euler()
 
 /** Muscle length estimate: path from one end, through the point nearest each crossed joint, to the other end. */
 interface LengthProbe {
@@ -436,6 +441,22 @@ export function RealBody() {
           const thigh = bones.get(`joint_thigh_${side}`)
           if (thigh) thigh.quaternion.premultiply(_qt)
         }
+      }
+    }
+    // pelvis alone: tilts around the hip joints (APT/PPT) or hikes the right side, pivoting on the left hip.
+    // The lumbar spine blends between pelvis and rib cage; the hip joints ride along with the pelvis.
+    const pelvis = bones.get('joint_pelvis')
+    if (pelvis) {
+      _e.set(p.pelvisTilt * D, 0, -p.pelvisSide * D)
+      pelvis.quaternion.setFromEuler(_e)
+      // rotate about the left hip for a hike: origin moves by (pivot - R·pivot) in pelvis space
+      _v.copy(HIP_L_REL).applyQuaternion(pelvis.quaternion)
+      pelvis.position.copy(HIP_PIVOT).add(HIP_L_REL).sub(_v)
+      for (const side of ['L', 'R'] as const) {
+        const thigh = bones.get(`joint_thigh_${side}`)
+        if (!thigh) continue
+        _v.copy(side === 'L' ? HIP_L_REL : HIP_R_REL).applyQuaternion(pelvis.quaternion)
+        thigh.position.copy(pelvis.position).add(_v)
       }
     }
     scene.updateMatrixWorld(true)

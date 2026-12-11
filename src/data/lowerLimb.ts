@@ -67,7 +67,7 @@ export const LOWER_LIMB_MUSCLES: Muscle[] = [
       'בגיל ההתבגרות: תלישת ה-AIIS (Avulsion fracture) בבעיטה חזקה.',
     ],
     tip: 'כיוון שהוא חוצה שני מפרקים, כוחו יורד כשהירך כפופה והברך פשוטה בו-זמנית (אי-ספיקה אקטיבית – Active insufficiency).',
-    motions: ['knee_extension', 'hip_flexion'],
+    motions: ['knee_extension', 'hip_flexion', 'pelvic_anterior_tilt'],
     color: '#c8463d',
   },
   {
@@ -188,7 +188,7 @@ export const LOWER_LIMB_MUSCLES: Muscle[] = [
       'תלישת ה-ASIS בספורטאים צעירים (ספרינט).',
     ],
     tip: 'הפעולה המשולבת שלו יוצרת את תנוחת "החייט" – ישיבה ברגליים משוכלות.',
-    motions: ['hip_flexion', 'hip_lateral_rotation', 'knee_flexion'],
+    motions: ['hip_flexion', 'hip_lateral_rotation', 'knee_flexion', 'pelvic_anterior_tilt'],
     color: '#d0614f',
   },
   {
@@ -221,7 +221,7 @@ export const LOWER_LIMB_MUSCLES: Muscle[] = [
       'מבחן תומאס (Thomas test) להערכת קיצור כופפי הירך.',
       '"ירך מקליקה" פנימית (Internal snapping hip) – החלקת הגיד מעל הבליטה הכסלית-חיקית.',
     ],
-    motions: ['hip_flexion'],
+    motions: ['hip_flexion', 'pelvic_anterior_tilt'],
     color: '#9c3a36',
   },
   // ───────────────────────── Medial thigh ─────────────────────────
@@ -335,7 +335,7 @@ export const LOWER_LIMB_MUSCLES: Muscle[] = [
       'תרגיל הנורדיק (אקסצנטרי) מפחית את שיעור פציעות ההמסטרינג.',
       'עצב השוקית המשותף עובר צמוד לגיד ליד ראש השוקית – פגיע בפציעות ברך צידיות.',
     ],
-    motions: ['knee_flexion', 'hip_extension'],
+    motions: ['knee_flexion', 'hip_extension', 'pelvic_posterior_tilt'],
     color: '#bf4a3f',
   },
   {
@@ -359,7 +359,7 @@ export const LOWER_LIMB_MUSCLES: Muscle[] = [
       'הגיד הארוך שלו משמש שתל נפוץ בשחזור ACL (Hamstring graft).',
       'חלק מ"רגל האווז" יחד עם החייט והדקיק (Sartorius, Gracilis, semiTendinosus).',
     ],
-    motions: ['knee_flexion', 'hip_extension'],
+    motions: ['knee_flexion', 'hip_extension', 'pelvic_posterior_tilt'],
     color: '#c75344',
   },
   {
@@ -386,7 +386,7 @@ export const LOWER_LIMB_MUSCLES: Muscle[] = [
       'מושך את המניסקוס המדיאלי לאחור בזמן כפיפה – מגן עליו מלכידה.',
       'שוכב עמוק לסמיטנדינוסוס.',
     ],
-    motions: ['knee_flexion', 'hip_extension'],
+    motions: ['knee_flexion', 'hip_extension', 'pelvic_posterior_tilt'],
     color: '#a9473c',
   },
   // ───────────────────────── Gluteal region ─────────────────────────
@@ -420,7 +420,7 @@ export const LOWER_LIMB_MUSCLES: Muscle[] = [
       'פעיל בעיקר בפשיטה מתנוחה כפופה – קימה מכיסא, עליית מדרגות, ריצה בעלייה; בהליכה במישור פעילותו מועטה.',
       'חולשה גורמת ל"הליכת גלוטאוס מקסימוס" – הטיית הגו לאחור בשלב העמידה.',
     ],
-    motions: ['hip_extension', 'hip_lateral_rotation'],
+    motions: ['hip_extension', 'hip_lateral_rotation', 'pelvic_posterior_tilt'],
     color: '#b54a3e',
   },
   {
@@ -474,7 +474,7 @@ export const LOWER_LIMB_MUSCLES: Muscle[] = [
       'מבחן אובר (Ober test) להערכת קיצור ה-TFL/ITB.',
       'נוטה לפעילות-יתר כשהגלוטאוס מדיוס חלש.',
     ],
-    motions: ['hip_abduction', 'hip_medial_rotation', 'hip_flexion'],
+    motions: ['hip_abduction', 'hip_medial_rotation', 'hip_flexion', 'pelvic_anterior_tilt'],
     color: '#c45d4a',
   },
   {

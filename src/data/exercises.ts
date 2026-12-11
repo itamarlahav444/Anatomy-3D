@@ -13,7 +13,7 @@ export interface Anchor {
   at?: [number, number]
 }
 
-export type ExCategory = 'legs' | 'push' | 'pull' | 'shoulders' | 'arms' | 'stretch'
+export type ExCategory = 'legs' | 'push' | 'pull' | 'shoulders' | 'arms' | 'pelvis' | 'stretch'
 
 export interface JointAction {
   /** English name of the joint action (shown first). */
@@ -60,6 +60,7 @@ export const EX_CATEGORIES: { id: ExCategory; he: string }[] = [
   { id: 'pull', he: 'משיכה' },
   { id: 'shoulders', he: 'כתפיים' },
   { id: 'arms', he: 'ידיים' },
+  { id: 'pelvis', he: 'אגן' },
   { id: 'stretch', he: 'מתיחות' },
 ]
 
@@ -726,7 +727,8 @@ const RAW: Exercise[] = [
   },
 ]
 
+import { PELVIC_MOVES } from './pelvicMoves'
 import { STRETCHES } from './stretches'
 
-export const EXERCISES = [...RAW, ...STRETCHES]
+export const EXERCISES = [...RAW, ...PELVIC_MOVES, ...STRETCHES]
 export const EXERCISE_BY_ID = new Map(EXERCISES.map((e) => [e.id, e]))
