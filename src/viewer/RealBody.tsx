@@ -84,7 +84,9 @@ function activeExercise(s: Store) {
 
 function isVisible(e: Entry, s: Store) {
   const ex = activeExercise(s)
-  if (ex && (ex.primary.includes(e.sid) || ex.secondary.includes(e.sid))) return true
+  // highlighted exercise muscles follow the layer toggles too, so a deep worker can be seen on its own
+  if (ex && (ex.primary.includes(e.sid) || ex.secondary.includes(e.sid)))
+    return s.showMuscles && s.layers[e.depth - 1] !== false
   if (s.mode === 'explore' && s.selected?.id === e.sid) return true
   if (s.mode === 'learn' && s.focus?.includes(e.sid)) return true
   if (e.skind === 'bone' || e.info.kind === 'bone') return s.showSkeleton
