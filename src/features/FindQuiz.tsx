@@ -4,6 +4,7 @@ import { bag, findPool, useStore } from '../store'
 import { useState } from 'react'
 import { checkName, type NameCheck } from './nameAnswer'
 import { NameBlock } from './Names'
+import { WeakBanner, WeakMuscles } from './WeakMuscles'
 
 /** "Find the muscle" mode: the user must locate the named muscle on the 3D model. */
 export function FindQuiz() {
@@ -20,6 +21,8 @@ export function FindQuiz() {
   const type = useStore((s) => s.findType) ?? 'find'
   const setType = useStore((s) => s.setFindType)
   const answer = useStore((s) => s.answerFind)
+  const weakOnly = useStore((s) => s.findWeak) ?? false
+  const setWeak = useStore((s) => s.setFindWeak)
   const [typed, setTyped] = useState('')
   const [check, setCheck] = useState<NameCheck | null>(null)
   const [shownFor, setShownFor] = useState<string | null>(null)
@@ -50,7 +53,9 @@ export function FindQuiz() {
     </div>
   )
 
-  const levelPicker = (
+  const levelPicker = weakOnly ? (
+    <WeakBanner />
+  ) : (
     <div>
       <div className="mb-1.5 text-xs font-bold">על אילו רמות להיבחן? הרמות לפי סדר השיעורים, ואפשר לבחור כמה</div>
       <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-5">
@@ -124,6 +129,24 @@ export function FindQuiz() {
       </div>
     </div>
   )
+
+  if (!target && weakOnly)
+    return (
+      <div className="space-y-3">
+        {typePicker}
+        <div className="space-y-2 rounded-xl bg-emerald-500/10 p-4 text-center">
+          <div className="text-3xl">🎉</div>
+          <p className="font-bold">אין יותר שרירים חלשים ברשימה</p>
+          <p className="text-sm text-muted">עניתם נכון על כולם פעמיים ברצף.</p>
+          <button
+            onClick={() => setWeak(false)}
+            className="min-h-12 w-full rounded-xl bg-accent px-4 font-bold text-white"
+          >
+            חזרה למבחן על כל השרירים
+          </button>
+        </div>
+      </div>
+    )
 
   if (!target)
     return (
@@ -213,6 +236,7 @@ export function FindQuiz() {
         </div>
         {levelPicker}
         <p className="text-xs text-muted">אפשר לכתוב שם לטיני, אנגלי או עברי, וגם כינוי כמו Lats או Quads.</p>
+        {!weakOnly && <WeakMuscles />}
       </div>
     )
   }
@@ -278,6 +302,7 @@ export function FindQuiz() {
           שיא רצף
         </div>
       </div>
+      {!weakOnly && <WeakMuscles />}
     </div>
   )
 }

@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
-import { MUSCLES } from './data'
+import { MUSCLE_BY_ID, MUSCLES } from './data'
 import { NEUTRAL_POSE, type JointPose } from './data/motions'
 import type { MotionId, Muscle } from './data/types'
 import { currentStudyLevel, studyLevel, type StudyLevel } from './data/studyLevels'
@@ -16,6 +16,28 @@ interface FindState {
   attempts: number
   streak: number
   best: number
+}
+
+/** Per-muscle quiz record, kept on the phone. Only the first answer to each question counts. */
+export interface MuscleStat {
+  right: number
+  wrong: number
+  /** Correct first answers in a row since the last mistake. */
+  run: number
+  /** When the last mistake happened (ms since epoch). */
+  lastWrong: number
+}
+
+/** Correct answers in a row that take a muscle off the weak list. */
+export const MASTERED_RUN = 2
+
+/** Muscles answered wrong that haven't since been answered right twice in a row: most mistakes first. */
+export function weakMuscles(stats: Record<string, MuscleStat> | undefined): { muscle: Muscle; stat: MuscleStat }[] {
+  return Object.entries(stats ?? {})
+    .filter(([, st]) => st.wrong > 0 && st.run < MASTERED_RUN)
+    .map(([id, stat]) => ({ muscle: MUSCLE_BY_ID.get(id)!, stat }))
+    .filter((x) => x.muscle)
+    .sort((a, b) => b.stat.wrong - a.stat.wrong || b.stat.lastWrong - a.stat.lastWrong)
 }
 
 interface AppState {
@@ -38,6 +60,10 @@ interface AppState {
   findDepths: [boolean, boolean, boolean]
   /** 'find': tap the named muscle; 'name': the muscle is highlighted and you type its name. */
   findType: 'find' | 'name'
+  /** Quiz history per muscle id. */
+  stats: Record<string, MuscleStat>
+  /** Practise only the weak muscles (ignores the level and layer pickers). */
+  findWeak: boolean
   /** Incremented to ask the 3D view to return to its starting camera. */
   cameraResetTick: number
   /** Pixels of the canvas covered by the mobile bottom sheet (used to centre the model above it). */
@@ -63,6 +89,7 @@ interface AppState {
   setFindLevels: (l: [boolean, boolean, boolean, boolean, boolean]) => void
   setFindDepths: (d: [boolean, boolean, boolean]) => void
   setFindType: (t: 'find' | 'name') => void
+  setFindWeak: (on: boolean) => void
   resetCamera: () => void
   setSheetInset: (px: number) => void
   setFocus: (ids: string[] | null) => void
@@ -98,7 +125,20 @@ const emptyFind: FindState = {
 
 export const useStore = create<AppState>()(
   persist(
-    (set, get) => ({
+    (set, get) => {
+      const record = (id: string, ok: boolean) => {
+        const stats = get().stats ?? {}
+        const st = stats[id] ?? { right: 0, wrong: 0, run: 0, lastWrong: 0 }
+        set({
+          stats: {
+            ...stats,
+            [id]: ok
+              ? { ...st, right: st.right + 1, run: st.run + 1 }
+              : { ...st, wrong: st.wrong + 1, run: 0, lastWrong: Date.now() },
+          },
+        })
+      }
+      return {
       selected: null,
       hovered: null,
       showSkeleton: true,
@@ -113,6 +153,8 @@ export const useStore = create<AppState>()(
       findLevels: [true, false, false, false, false],
       findDepths: [true, true, true],
       findType: 'find',
+      stats: {},
+      findWeak: false,
       cameraResetTick: 0,
       sheetInset: 0,
       focus: null,
@@ -132,7 +174,9 @@ export const useStore = create<AppState>()(
         if (mode === 'find') get().nextFindTarget()
       },
       nextFindTarget: () => {
-        const pool = findPool(get().findLevels, get().findDepths)
+        const pool = get().findWeak
+          ? weakMuscles(get().stats).map((w) => w.muscle)
+          : findPool(get().findLevels, get().findDepths)
         const prev = get().find.targetId
         // after "show me", the camera zoomed in on the answer: go back to the whole body
         if (get().find.revealed) get().resetCamera()
@@ -158,6 +202,7 @@ export const useStore = create<AppState>()(
         const ok = clickedId === f.targetId
         const firstTry = !f.feedback
         const streak = ok ? (firstTry ? f.streak + 1 : f.streak) : 0
+        if (firstTry) record(f.targetId, ok)
         set({
           find: {
             ...f,
@@ -196,7 +241,16 @@ export const useStore = create<AppState>()(
               : { ...ex, startedAt: ex.startedAt + now - ex.pausedAt, pausedAt: null },
         })
       },
-      revealFind: () => set({ find: { ...get().find, revealed: true, streak: 0 } }),
+      revealFind: () => {
+        const f = get().find
+        // asking for the answer before trying counts as not knowing it
+        if (f.targetId && !f.feedback && !f.revealed) record(f.targetId, false)
+        set({ find: { ...f, revealed: true, streak: 0 } })
+      },
+      setFindWeak: (findWeak) => {
+        set({ findWeak })
+        get().nextFindTarget()
+      },
       setFindLevels: (findLevels) => {
         set({ findLevels })
         get().nextFindTarget()
@@ -209,7 +263,7 @@ export const useStore = create<AppState>()(
         set({ findDepths })
         get().nextFindTarget()
       },
-    }),
+    }},
     {
       name: 'anatomy3d-ui',
       version: 2,
@@ -231,6 +285,8 @@ export const useStore = create<AppState>()(
         findLevels: s.findLevels,
         findDepths: s.findDepths,
         findType: s.findType,
+        stats: s.stats,
+        findWeak: s.findWeak,
         learn: { lessonId: null as string | null, step: 0, done: s.learn.done },
         find: { ...emptyFind, score: s.find.score, attempts: s.find.attempts, best: s.find.best },
       }),
