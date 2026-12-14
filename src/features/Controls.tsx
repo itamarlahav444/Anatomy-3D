@@ -7,6 +7,7 @@ import { JOINT_LIMITS, type JointPose } from '../data/motions'
 import { useStore, visibleMuscles } from '../store'
 import { NameBlock } from './Names'
 import { VoiceSettings } from './Speak'
+import { BoneIcon, CloseIcon, LayersIcon, ResetIcon, XrayIcon } from './Icons'
 
 const LAYERS = [
   { la: 'Superficial', he: 'שטחי', eg: 'דלתואיד, חזה, ארבע־ראשי' },
@@ -32,9 +33,9 @@ function ViewSettings() {
       on ? 'border-accent bg-accent/10 text-accent' : 'border-line text-muted'
     }`
   const shown = [
-    { on: s.showSkeleton, label: '🦴 שלד', set: (v: boolean) => s.set({ showSkeleton: v }) },
-    { on: s.showMuscles, label: '💪 שרירים', set: (v: boolean) => s.set({ showMuscles: v }) },
-    ...(s.mode === 'explore' ? [{ on: s.ghost, label: '👻 רנטגן', set: (v: boolean) => s.set({ ghost: v }) }] : []),
+    { on: s.showSkeleton, label: 'שלד', set: (v: boolean) => s.set({ showSkeleton: v }) },
+    { on: s.showMuscles, label: 'שרירים', set: (v: boolean) => s.set({ showMuscles: v }) },
+    ...(s.mode === 'explore' ? [{ on: s.ghost, label: 'שקוף', set: (v: boolean) => s.set({ ghost: v }) }] : []),
   ]
   return (
     <div className="space-y-3">
@@ -66,7 +67,7 @@ function ViewSettings() {
                 }`}
               >
                 <span
-                  className={`grid h-5 w-5 shrink-0 place-items-center rounded border text-[11px] text-white ${
+                  className={`grid h-5 w-5 shrink-0 place-items-center rounded border text-[11px] text-surface ${
                     on ? 'border-accent bg-accent' : 'border-line'
                   }`}
                   aria-hidden
@@ -75,7 +76,7 @@ function ViewSettings() {
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="text-sm font-bold">{l.he}</span>{' '}
-                  <span dir="ltr" className="text-xs italic text-muted">
+                  <span dir="ltr" className="text-xs font-latin italic text-muted">
                     {l.la}
                   </span>
                   <span className="block truncate text-[11px] text-muted">למשל {l.eg}</span>
@@ -178,7 +179,7 @@ export function ViewerControls() {
             className="rounded px-1.5 text-xs text-muted hover:bg-surface-2"
             title="איפוס מבט"
           >
-            ⟲ מבט
+            איפוס מבט
           </button>
           <button
             onClick={() => setOpen(!open)}
@@ -198,14 +199,14 @@ export function ViewerControls() {
   )
 }
 
-function Fab({ on, onClick, label, children }: { on?: boolean; onClick: () => void; label: string; children: string }) {
+function Fab({ on, onClick, label, children }: { on?: boolean; onClick: () => void; label: string; children: ReactNode }) {
   return (
     <button
       onClick={onClick}
       aria-label={label}
       aria-pressed={on}
-      className={`grid h-12 w-12 place-items-center rounded-full border text-xl shadow-lg backdrop-blur transition active:scale-95 ${
-        on ? 'border-accent bg-accent text-white' : 'border-line bg-surface/90'
+      className={`grid h-11 w-11 place-items-center rounded-full border shadow-[0_1px_2px_rgba(16,32,43,0.08),0_4px_14px_rgba(16,32,43,0.08)] backdrop-blur transition active:scale-95 ${
+        on ? 'border-accent bg-accent text-surface' : 'border-line bg-surface/85 text-fg'
       }`}
     >
       {children}
@@ -222,7 +223,7 @@ export function MobileFabs() {
       {open && <div className="fixed inset-0 z-30" onClick={() => setOpen(false)} aria-hidden />}
       <div className="relative z-40">
         <Fab on={open} onClick={() => setOpen(!open)} label={open ? 'סגירה' : 'שכבות ותצוגה'}>
-          {open ? '✕' : '☰'}
+          {open ? <CloseIcon /> : <LayersIcon />}
         </Fab>
       </div>
       {open && (
@@ -231,25 +232,25 @@ export function MobileFabs() {
             <span className="text-xs font-bold text-muted">שכבות ותצוגה</span>
             <button
               onClick={() => setOpen(false)}
-              className="grid h-9 w-9 place-items-center rounded-full bg-surface-2 text-base text-muted"
+              className="grid h-9 w-9 place-items-center rounded-full bg-surface-2 text-muted"
               aria-label="סגירה"
             >
-              ✕
+              <CloseIcon />
             </button>
           </div>
           <ViewSettings />
         </div>
       )}
       <Fab on={s.showSkeleton} onClick={() => s.set({ showSkeleton: !s.showSkeleton })} label="שלד">
-        🦴
+        <BoneIcon />
       </Fab>
       {s.mode === 'explore' && (
-        <Fab on={s.ghost} onClick={() => s.set({ ghost: !s.ghost })} label="מצב רנטגן">
-          👻
+        <Fab on={s.ghost} onClick={() => s.set({ ghost: !s.ghost })} label="מצב שקוף">
+          <XrayIcon />
         </Fab>
       )}
       <Fab onClick={s.resetCamera} label="איפוס מבט">
-        ⟲
+        <ResetIcon />
       </Fab>
     </div>
   )
@@ -262,8 +263,8 @@ export function HoverLabel() {
   const m = MUSCLE_BY_ID.get(hovered)
   if (!m) return null
   return (
-    <div className="pointer-events-none rounded-lg bg-black/75 px-3 py-1.5 text-sm text-white shadow">
-      <span dir="ltr" className="font-bold italic">
+    <div className="pointer-events-none rounded-full bg-[#10202b]/85 px-4 py-1.5 text-sm text-white shadow backdrop-blur">
+      <span dir="ltr" lang="la" className="text-base italic">
         {m.la}
       </span>{' '}
       · {m.he}
@@ -285,12 +286,13 @@ export function MuscleList() {
     (m) => (query ? matchesMuscle(m, query) : studyLevel(m) <= level) && (region === 'all' || m.region === region),
   )
   const chip = (active: boolean) =>
-    `min-h-9 shrink-0 rounded-full border px-3 text-xs font-medium ${active ? 'border-accent bg-accent text-white' : 'border-line text-muted'}`
+    `min-h-9 shrink-0 rounded-full border px-3 text-xs font-medium ${active ? 'border-fg bg-fg text-bg' : 'border-line text-muted hover:text-fg'}`
   return (
     <div className="space-y-3">
       <div>
-        <h2 className="text-lg font-extrabold">
-          <span dir="ltr">Musculi</span> <span className="text-sm font-medium text-muted">· Muscles · שרירים</span>
+        <h2 className="flex items-baseline gap-2">
+          <span dir="ltr" lang="la" className="text-[26px] italic leading-none">Musculi</span>{' '}
+          <span className="text-sm text-muted">Muscles · שרירים</span>
         </h2>
         <p className="text-sm text-muted">
           <span className="md:hidden">הקישו על שריר במודל או ברשימה. אצבע אחת לסיבוב, שתיים לזום והזזה.</span>
@@ -313,15 +315,18 @@ export function MuscleList() {
         value={q}
         onChange={(e) => setQ(e.target.value)}
         placeholder="Search · חיפוש (Latin / English / עברית / QL, VMO…)"
-        className="w-full rounded-lg border border-line bg-surface px-3 py-2 text-base md:text-sm"
+        className="w-full rounded-xl border border-line bg-surface-2 px-3.5 py-2.5 text-base placeholder:text-muted/80 focus:border-accent focus:bg-surface md:text-sm"
       />
       {REGIONS.map((r) => {
         const items = list.filter((m) => m.region === r.id)
         if (!items.length) return null
         return (
           <section key={r.id}>
-            <h3 className="sticky top-0 z-10 bg-surface/95 py-1 text-xs font-bold text-accent backdrop-blur">
-              <span dir="ltr">{r.name.la}</span> <span className="font-normal text-muted">· {r.name.he}</span>
+            <h3 className="sticky top-0 z-10 flex items-baseline gap-2 bg-surface/95 pb-1 pt-3 backdrop-blur">
+              <span dir="ltr" lang="la" className="text-[17px] italic">
+                {r.name.la}
+              </span>
+              <span className="text-xs text-muted">{r.name.he}</span>
             </h3>
             <ul className="divide-y divide-line">
               {items.map((m) => (

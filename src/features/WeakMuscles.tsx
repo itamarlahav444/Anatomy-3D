@@ -12,7 +12,7 @@ export function WeakMuscles() {
   return (
     <section className="space-y-2 rounded-xl border border-line p-3">
       <h3>
-        <span className="text-base font-extrabold">💪 השרירים החלשים שלי</span>{' '}
+        <span className="text-base font-extrabold">השרירים החלשים שלי</span>{' '}
         {weak.length > 0 && <span className="text-sm text-muted">({weak.length})</span>}
       </h3>
       {weak.length === 0 ? (
@@ -25,7 +25,7 @@ export function WeakMuscles() {
         <>
           <button
             onClick={() => setWeak(true)}
-            className="min-h-12 w-full rounded-xl bg-accent px-4 font-bold text-white"
+            className="min-h-12 w-full rounded-xl bg-accent px-4 font-bold text-surface"
           >
             ▶ לתרגל רק אותם ({weak.length})
           </button>
@@ -78,7 +78,7 @@ export function WeakBanner() {
   return (
     <div className="flex items-center gap-2 rounded-xl border border-amber-500/50 bg-amber-500/10 p-2.5">
       <div className="min-w-0 flex-1 text-sm">
-        <div className="font-bold">💪 מתרגלים רק שרירים חלשים</div>
+        <div className="font-bold">מתרגלים רק שרירים חלשים</div>
         <div className="text-xs text-muted">נשארו {left} ברשימה</div>
       </div>
       <button
