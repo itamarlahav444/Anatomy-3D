@@ -2,7 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { DEPTH_LABEL, GROUPS, MOTIONS, MUSCLE_BY_ID } from '../data'
 import { isUnlocked, LESSON_BY_ID, LESSONS, UNITS, type Lesson, type LessonStep } from '../data/lessons'
-import { useStore } from '../store'
+import { useStore, weakMuscles } from '../store'
 import { NameBlock } from './Names'
 
 /** Latin/English runs inside Hebrew text, isolated so their punctuation doesn't jump around in RTL. */
@@ -81,6 +81,9 @@ function LessonsHome() {
   const done = useStore((s) => s.learn.done)
   const open = useStore((s) => s.openLesson)
   const next = LESSONS.find((l) => !done.includes(l.id))
+  const weakCount = useStore((s) => weakMuscles(s.stats).length)
+  const setMode = useStore((s) => s.setMode)
+  const setWeak = useStore((s) => s.setFindWeak)
   return (
     <div className="space-y-4">
       <div>
@@ -109,6 +112,17 @@ function LessonsHome() {
           >
             {done.length ? '▶ להמשיך: ' : '▶ להתחיל: '}
             {next.he}
+          </button>
+        )}
+        {weakCount > 0 && (
+          <button
+            onClick={() => {
+              setMode('find')
+              setWeak(true)
+            }}
+            className="mt-2 min-h-11 w-full rounded-xl border border-amber-500/60 bg-amber-500/10 px-4 text-start text-sm font-bold"
+          >
+            💪 לתרגל את השרירים החלשים שלי ({weakCount})
           </button>
         )}
       </div>
