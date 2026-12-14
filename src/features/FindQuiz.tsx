@@ -135,7 +135,7 @@ export function FindQuiz() {
       <div className="space-y-3">
         {typePicker}
         <div className="space-y-2 rounded-xl bg-emerald-500/10 p-4 text-center">
-                    <p className="font-bold">אין יותר שרירים חלשים ברשימה</p>
+          <p className="font-bold">אין יותר שרירים חלשים ברשימה</p>
           <p className="text-sm text-muted">עניתם נכון על כולם פעמיים ברצף.</p>
           <button
             onClick={() => setWeak(false)}
@@ -168,71 +168,73 @@ export function FindQuiz() {
     const round = bag.total > 1 ? `${bag.total - bag.ids.length} מתוך ${bag.total} בסבב` : ''
     return (
       <div className="space-y-3">
-        {typePicker}
-        <div className="space-y-2 rounded-xl border border-accent/40 bg-accent/10 p-3">
-          <div className="flex justify-between text-xs font-bold text-muted">
-            <span>איך קוראים לשריר שמסומן בצהוב?</span>
-            <span className="font-normal">{round}</span>
-          </div>
-          {done ? (
-            <NameBlock item={target} size="lg" />
-          ) : (
-            <form
-              onSubmit={(e) => {
-                e.preventDefault()
-                submit()
-              }}
-              className="flex gap-2"
-            >
-              <input
-                value={typed}
-                onChange={(e) => setTyped(e.target.value)}
-                dir="auto"
-                autoCapitalize="off"
-                autoCorrect="off"
-                spellCheck={false}
-                enterKeyHint="done"
-                placeholder="בלטינית, באנגלית או בעברית"
-                className="min-h-11 min-w-0 flex-1 rounded-lg border border-line bg-surface px-3 text-base"
-              />
-              <button
-                type="submit"
-                className="min-h-11 shrink-0 rounded-lg bg-accent px-4 text-sm font-bold text-surface"
+        <div data-peek-end className="space-y-3">
+          <div className="space-y-2 rounded-xl border border-accent/40 bg-accent/10 p-3">
+            <div className="flex justify-between text-xs font-bold text-muted">
+              <span>איך קוראים לשריר שמסומן בצהוב?</span>
+              <span className="font-normal">{round}</span>
+            </div>
+            {done ? (
+              <NameBlock item={target} size="lg" />
+            ) : (
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault()
+                  submit()
+                }}
+                className="flex gap-2"
               >
-                בדיקה
-              </button>
-            </form>
-          )}
-        </div>
-
-        {check && (
-          <div
-            className={`rounded-lg p-2.5 text-sm ${check.ok ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300' : 'bg-red-500/15 text-red-700 dark:text-red-300'}`}
-          >
-            {check.ok
-              ? check.exact
-                ? '✔ נכון! כל הכבוד.'
-                : `✔ נכון, עם טעות כתיב קטנה. הכתיב הנכון: ${target.la}`
-              : check.vague
-                ? 'כמעט: זה שם של קבוצה. כתבו את השם של השריר הזה בדיוק.'
-                : check.other
-                  ? `✘ ${check.other.la} (${check.other.he}) הוא שריר אחר. נסו שוב.`
-                  : '✘ לא נכון. נסו שוב.'}
+                <input
+                  value={typed}
+                  onChange={(e) => setTyped(e.target.value)}
+                  dir="auto"
+                  autoCapitalize="off"
+                  autoCorrect="off"
+                  spellCheck={false}
+                  enterKeyHint="done"
+                  placeholder="בלטינית, באנגלית או בעברית"
+                  className="min-h-11 min-w-0 flex-1 rounded-lg border border-line bg-surface px-3 text-base"
+                />
+                <button
+                  type="submit"
+                  className="min-h-11 shrink-0 rounded-lg bg-accent px-4 text-sm font-bold text-surface"
+                >
+                  בדיקה
+                </button>
+              </form>
+            )}
           </div>
-        )}
-        <div className="flex gap-2">
-          {!done && (
-            <button onClick={reveal} className="min-h-11 flex-1 rounded-lg border border-line text-sm">
-              הראו לי את התשובה
-            </button>
+
+          {check && (
+            <div
+              className={`rounded-lg p-2.5 text-sm ${check.ok ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300' : 'bg-red-500/15 text-red-700 dark:text-red-300'}`}
+            >
+              {check.ok
+                ? check.exact
+                  ? '✔ נכון! כל הכבוד.'
+                  : `✔ נכון, עם טעות כתיב קטנה. הכתיב הנכון: ${target.la}`
+                : check.vague
+                  ? 'כמעט: זה שם של קבוצה. כתבו את השם של השריר הזה בדיוק.'
+                  : check.other
+                    ? `✘ ${check.other.la} (${check.other.he}) הוא שריר אחר. נסו שוב.`
+                    : '✘ לא נכון. נסו שוב.'}
+            </div>
           )}
-          <button
-            onClick={next}
-            className={`min-h-11 flex-1 rounded-lg text-sm font-bold ${done ? 'bg-accent text-surface' : 'border border-line'}`}
-          >
-            {done ? 'הבא ←' : 'דלג'}
-          </button>
+          <div className="flex gap-2">
+            {!done && (
+              <button onClick={reveal} className="min-h-11 flex-1 rounded-lg border border-line text-sm">
+                הראו לי את התשובה
+              </button>
+            )}
+            <button
+              onClick={next}
+              className={`min-h-11 flex-1 rounded-lg text-sm font-bold ${done ? 'bg-accent text-surface' : 'border border-line'}`}
+            >
+              {done ? 'הבא ←' : 'דלג'}
+            </button>
+          </div>
         </div>
+        {typePicker}
         {levelPicker}
         <p className="text-xs text-muted">אפשר לכתוב שם לטיני, אנגלי או עברי, וגם כינוי כמו Lats או Quads.</p>
         {!weakOnly && <WeakMuscles />}
@@ -242,50 +244,53 @@ export function FindQuiz() {
 
   return (
     <div className="space-y-3">
-      {typePicker}
-      {levelPicker}
-      <div className="flex items-center gap-3 rounded-xl border border-accent/40 bg-accent/10 p-3">
-        <div className="min-w-0 flex-1">
-          <div className="flex justify-between text-xs font-bold text-muted">
-            <span>הקישו על:</span>
-            {bag.total > 1 && (
-              <span className="font-normal">
-                {bag.total - bag.ids.length} מתוך {bag.total} בסבב
-              </span>
-            )}
+      <div data-peek-end className="space-y-3">
+        <div className="flex items-center gap-3 rounded-xl border border-accent/40 bg-accent/10 p-3">
+          <div className="min-w-0 flex-1">
+            <div className="flex justify-between text-xs font-bold text-muted">
+              <span>הקישו על:</span>
+              {bag.total > 1 && (
+                <span className="font-normal">
+                  {bag.total - bag.ids.length} מתוך {bag.total} בסבב
+                </span>
+              )}
+            </div>
+            <NameBlock item={target} size="lg" />
           </div>
-          <NameBlock item={target} size="lg" />
+          <button
+            onClick={next}
+            className={`min-h-11 shrink-0 rounded-lg px-4 text-sm font-bold ${done ? 'bg-accent text-surface' : 'border border-line bg-surface'}`}
+          >
+            {done ? 'הבא ←' : 'דלג'}
+          </button>
         </div>
-        <button
-          onClick={next}
-          className={`min-h-11 shrink-0 rounded-lg px-4 text-sm font-bold ${done ? 'bg-accent text-surface' : 'border border-line bg-surface'}`}
-        >
-          {done ? 'הבא ←' : 'דלג'}
-        </button>
-      </div>
 
-      {find.feedback && (
-        <div
-          className={`rounded-lg p-2.5 text-sm ${find.feedback.ok ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300' : 'bg-red-500/15 text-red-700 dark:text-red-300'}`}
-        >
-          {find.feedback.ok ? '✔ נכון! כל הכבוד.' : `✘ זה ${clicked?.la} (${clicked?.he}). נסו שוב.`}
-        </div>
-      )}
-      {find.revealed && (
-        <div className="rounded-lg bg-amber-500/15 p-2.5 text-sm">
-          השריר מסומן בצהוב, וכל השאר שקופים כדי שיהיה אפשר לראות אותו.
-        </div>
-      )}
-      {!done && target.depth > 1 && (
-        <p className="text-xs text-muted">
-          שריר {DEPTH_LABEL[target.depth]}: השכבות שמעליו קולפו, והוא חשוף עכשיו. סובבו את המודל כדי למצוא אותו.
-        </p>
-      )}
+        {find.feedback && (
+          <div
+            className={`rounded-lg p-2.5 text-sm ${find.feedback.ok ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300' : 'bg-red-500/15 text-red-700 dark:text-red-300'}`}
+          >
+            {find.feedback.ok ? '✔ נכון! כל הכבוד.' : `✘ זה ${clicked?.la} (${clicked?.he}). נסו שוב.`}
+          </div>
+        )}
+        {find.revealed && (
+          <div className="rounded-lg bg-amber-500/15 p-2.5 text-sm">
+            השריר מסומן בצהוב, וכל השאר שקופים כדי שיהיה אפשר לראות אותו.
+          </div>
+        )}
+        {!done && target.depth > 1 && (
+          <p className="text-xs text-muted">
+            שריר {DEPTH_LABEL[target.depth]}: השכבות שמעליו קולפו, והוא חשוף עכשיו. סובבו את המודל כדי למצוא אותו.
+          </p>
+        )}
+      </div>
       {!done && (
         <button onClick={reveal} className="min-h-11 w-full rounded-lg border border-line text-sm">
           הראו לי איפה הוא
         </button>
       )}
+
+      {typePicker}
+      {levelPicker}
 
       <div className="grid grid-cols-3 gap-2 text-center text-xs">
         <div className="rounded-lg bg-surface-2 p-2">

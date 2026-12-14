@@ -37,7 +37,34 @@ export function BottomSheet({
     return () => window.removeEventListener('resize', onResize)
   }, [])
 
-  const H = heights(peek)
+  // Content can mark the end of what must show while peeking with [data-peek-end]; the peek height then fits it.
+  const [fitPeek, setFitPeek] = useState<number | null>(null)
+  useEffect(() => {
+    const sc = scroller.current
+    if (!sc) return
+    const measure = () => {
+      const el = sc.querySelector<HTMLElement>('[data-peek-end]')
+      if (!el) return setFitPeek(null)
+      const bottom = el.getBoundingClientRect().bottom - sc.getBoundingClientRect().top + sc.scrollTop
+      // + the drag handle (h-7) above the scroller and a little breathing room below
+      setFitPeek(Math.min(Math.ceil(bottom + 28 + 14), Math.round(window.innerHeight * 0.5)))
+    }
+    measure()
+    const ro = new ResizeObserver(measure)
+    ro.observe(sc)
+    const mo = new MutationObserver(() => {
+      measure()
+      for (const c of sc.children) ro.observe(c)
+    })
+    for (const c of sc.children) ro.observe(c)
+    mo.observe(sc, { childList: true, subtree: true, characterData: true })
+    return () => {
+      ro.disconnect()
+      mo.disconnect()
+    }
+  }, [])
+
+  const H = heights(fitPeek ?? peek)
   void vh // re-render on viewport changes
   const height = drag ?? H[snap]
 
