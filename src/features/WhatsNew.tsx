@@ -47,11 +47,11 @@ export function WhatsNew({ compact = false }: { compact?: boolean }) {
     <div className="relative">
       <button
         onClick={toggle}
-        className="flex min-h-9 items-center gap-1.5 rounded-full border border-line bg-surface px-2.5 py-1 text-xs hover:border-accent"
+        className="flex min-h-9 items-center gap-1.5 rounded-full px-2 py-1 text-xs text-muted hover:text-fg"
       >
-        {unseen && <span className="h-2 w-2 animate-pulse rounded-full bg-accent" />}
+        {unseen && <span className="h-2 w-2 rounded-full bg-accent" />}
         {!compact && <span>מה חדש</span>}
-        <span dir="ltr" className="font-mono text-muted">
+        <span dir="ltr">
           v{__APP_VERSION__}
         </span>
       </button>

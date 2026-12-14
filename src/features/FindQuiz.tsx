@@ -37,8 +37,8 @@ export function FindQuiz() {
     <div className="grid grid-cols-2 gap-1 rounded-xl bg-surface-2 p-1">
       {(
         [
-          ['find', '🎯 מצאו את השריר'],
-          ['name', '✍️ כתבו את השם'],
+          ['find', 'מצאו את השריר'],
+          ['name', 'כתבו את השם'],
         ] as const
       ).map(([id, label]) => (
         <button
@@ -119,7 +119,7 @@ export function FindQuiz() {
                 {on ? '✓ ' : ''}
                 {he}
               </span>
-              <span dir="ltr" className="text-[11px] italic">
+              <span dir="ltr" className="text-[11px] font-latin italic">
                 {la}
               </span>
               <span className="text-[10px] opacity-70">{count} שרירים</span>
@@ -135,12 +135,11 @@ export function FindQuiz() {
       <div className="space-y-3">
         {typePicker}
         <div className="space-y-2 rounded-xl bg-emerald-500/10 p-4 text-center">
-          <div className="text-3xl">🎉</div>
-          <p className="font-bold">אין יותר שרירים חלשים ברשימה</p>
+                    <p className="font-bold">אין יותר שרירים חלשים ברשימה</p>
           <p className="text-sm text-muted">עניתם נכון על כולם פעמיים ברצף.</p>
           <button
             onClick={() => setWeak(false)}
-            className="min-h-12 w-full rounded-xl bg-accent px-4 font-bold text-white"
+            className="min-h-12 w-full rounded-xl bg-accent px-4 font-bold text-surface"
           >
             חזרה למבחן על כל השרירים
           </button>
@@ -172,7 +171,7 @@ export function FindQuiz() {
         {typePicker}
         <div className="space-y-2 rounded-xl border border-accent/40 bg-accent/10 p-3">
           <div className="flex justify-between text-xs font-bold text-muted">
-            <span>✍️ איך קוראים לשריר שמסומן בצהוב?</span>
+            <span>איך קוראים לשריר שמסומן בצהוב?</span>
             <span className="font-normal">{round}</span>
           </div>
           {done ? (
@@ -198,7 +197,7 @@ export function FindQuiz() {
               />
               <button
                 type="submit"
-                className="min-h-11 shrink-0 rounded-lg bg-accent px-4 text-sm font-bold text-white"
+                className="min-h-11 shrink-0 rounded-lg bg-accent px-4 text-sm font-bold text-surface"
               >
                 בדיקה
               </button>
@@ -229,7 +228,7 @@ export function FindQuiz() {
           )}
           <button
             onClick={next}
-            className={`min-h-11 flex-1 rounded-lg text-sm font-bold ${done ? 'bg-accent text-white' : 'border border-line'}`}
+            className={`min-h-11 flex-1 rounded-lg text-sm font-bold ${done ? 'bg-accent text-surface' : 'border border-line'}`}
           >
             {done ? 'הבא ←' : 'דלג'}
           </button>
@@ -248,7 +247,7 @@ export function FindQuiz() {
       <div className="flex items-center gap-3 rounded-xl border border-accent/40 bg-accent/10 p-3">
         <div className="min-w-0 flex-1">
           <div className="flex justify-between text-xs font-bold text-muted">
-            <span>🎯 הקישו על:</span>
+            <span>הקישו על:</span>
             {bag.total > 1 && (
               <span className="font-normal">
                 {bag.total - bag.ids.length} מתוך {bag.total} בסבב
@@ -259,7 +258,7 @@ export function FindQuiz() {
         </div>
         <button
           onClick={next}
-          className={`min-h-11 shrink-0 rounded-lg px-4 text-sm font-bold ${done ? 'bg-accent text-white' : 'border border-line bg-surface'}`}
+          className={`min-h-11 shrink-0 rounded-lg px-4 text-sm font-bold ${done ? 'bg-accent text-surface' : 'border border-line bg-surface'}`}
         >
           {done ? 'הבא ←' : 'דלג'}
         </button>

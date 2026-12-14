@@ -32,12 +32,13 @@ function ExerciseList() {
   const query = q.trim()
   const list = searchExercises(query).filter((e) => query || cat === 'all' || e.category === cat)
   const chip = (active: boolean) =>
-    `min-h-9 shrink-0 rounded-full border px-3 text-xs font-medium ${active ? 'border-accent bg-accent text-white' : 'border-line text-muted'}`
+    `min-h-9 shrink-0 rounded-full border px-3 text-xs font-medium ${active ? 'border-fg bg-fg text-bg' : 'border-line text-muted hover:text-fg'}`
   return (
     <div className="space-y-3">
       <div>
-        <h2 className="text-lg font-extrabold">
-          <span dir="ltr">Exercises</span> <span className="text-sm font-medium text-muted">· תרגילים</span>
+        <h2 className="flex items-baseline gap-2">
+          <span dir="ltr" lang="en" className="font-latin text-[26px] italic leading-none">Exercises</span>{' '}
+          <span className="text-sm text-muted">תרגילים</span>
         </h2>
         <p className="text-sm text-muted">
           כתבו שם של תרגיל או מתיחה, או בחרו מהרשימה. במתיחות רואים על המודל את השרירים שמתארכים.
@@ -75,7 +76,7 @@ function ExerciseList() {
                   {e.en}
                 </span>
                 <span className="block text-xs font-medium">{e.he}</span>
-                <span dir="ltr" className="block truncate text-right text-[11px] italic text-muted">
+                <span dir="ltr" className="block truncate text-right text-[11px] font-latin italic text-muted">
                   {e.primary.slice(0, 3).map(latin).join(' · ')}
                 </span>
               </span>
@@ -143,7 +144,7 @@ function MuscleChips({ ids, tone }: { ids: string[]; tone: 'primary' | 'secondar
             className={`rounded-lg border px-2.5 py-1 text-start ${cls}`}
             title="פתיחת כרטיס השריר"
           >
-            <span dir="ltr" className="block text-right text-[13px] font-bold italic leading-tight">
+            <span dir="ltr" className="block text-right text-[13px] font-bold font-latin italic leading-tight">
               {latin(id)}
             </span>
             <span className="block text-[11px] text-muted">{m.he}</span>
@@ -166,7 +167,7 @@ function ExercisePlayer({ ex }: { ex: Exercise }) {
       <button onClick={() => open(null)} className="min-h-11 rounded-xl border border-line px-3 text-sm font-medium">
         › כל התרגילים
       </button>
-      <button onClick={toggle} className="min-h-11 flex-1 rounded-xl bg-accent px-3 text-sm font-bold text-white">
+      <button onClick={toggle} className="min-h-11 flex-1 rounded-xl bg-accent px-3 text-sm font-bold text-surface">
         {paused ? '▶ המשך' : '⏸ עצירה'}
       </button>
       <button onClick={resetCamera} className="min-h-11 rounded-xl border border-line px-3 text-sm" title="מבט מלא">
@@ -178,7 +179,7 @@ function ExercisePlayer({ ex }: { ex: Exercise }) {
   return (
     <div className="space-y-4">
       <div>
-        <h2 dir="ltr" className="text-right text-[26px] font-extrabold leading-tight">
+        <h2 dir="ltr" className="text-right text-[26px] font-bold leading-tight tracking-tight">
           {ex.en}
         </h2>
         <div className="text-base font-medium">{ex.he}</div>
@@ -222,7 +223,7 @@ function ExercisePlayer({ ex }: { ex: Exercise }) {
                 {a.en}
               </div>
               <div className="text-xs text-muted">{a.he}</div>
-              <div dir="ltr" className="mt-0.5 text-right text-xs italic">
+              <div dir="ltr" className="mt-0.5 text-right text-xs font-latin italic">
                 {a.muscles.map(latin).join(' · ')}
               </div>
             </div>

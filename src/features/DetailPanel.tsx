@@ -51,7 +51,7 @@ function MuscleChips({ ids, tone }: { ids: string[]; tone: 'syn' | 'ant' }) {
             className={`flex min-h-9 flex-col items-center rounded-2xl border px-3 py-1 leading-tight hover:brightness-110 ${cls}`}
             title={m.en}
           >
-            <span dir="ltr" className="text-xs font-bold italic">
+            <span dir="ltr" className="text-xs font-bold font-latin italic">
               {m.la}
             </span>
             <span className="text-[10px] opacity-80">{m.he}</span>
@@ -163,7 +163,7 @@ function MuscleCard({ m }: { m: Muscle }) {
                   key={id}
                   onClick={() => (active ? stopDemo() : playDemo(id))}
                   className={`min-h-10 rounded-lg border px-3 py-1 text-sm font-medium transition ${
-                    active ? 'border-accent bg-accent text-white' : 'border-line hover:border-accent'
+                    active ? 'border-accent bg-accent text-surface' : 'border-line hover:border-accent'
                   }`}
                 >
                   {active ? '■ ' : '▶ '}
@@ -242,7 +242,7 @@ function MuscleCard({ m }: { m: Muscle }) {
       )}
       {m.tip && (
         <div className="rounded-lg border border-amber-500/40 bg-amber-500/10 p-2.5 text-sm">
-          <span className="font-bold">💡 טיפ: </span>
+          <span className="font-bold">טיפ: </span>
           {m.tip}
         </div>
       )}
@@ -302,7 +302,7 @@ function OtherCard({ id }: { id: string }) {
   const base = id.slice(2)
   return (
     <div className="space-y-2">
-      <div dir="ltr" className="pe-12 text-right text-2xl font-bold italic leading-tight">
+      <div dir="ltr" className="pe-12 text-right text-2xl font-bold font-latin italic leading-tight">
         {otherLabel(base)}
       </div>
       <p className="text-sm text-muted">

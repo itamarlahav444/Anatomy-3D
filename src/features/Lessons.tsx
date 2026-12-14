@@ -48,7 +48,7 @@ function Rich({ text }: { text: string }) {
 function TermRow({ term, he }: { term: string; he: string }) {
   return (
     <div className="rounded-lg border border-line px-3 py-1.5">
-      <div dir="ltr" className="text-right text-base font-extrabold italic leading-tight">
+      <div dir="ltr" className="text-right text-base font-extrabold font-latin italic leading-tight">
         {term}
       </div>
       <div className="mt-0.5 text-sm leading-snug text-fg/85">
@@ -87,8 +87,9 @@ function LessonsHome() {
   return (
     <div className="space-y-4">
       <div>
-        <h2 className="text-lg font-extrabold">
-          <span dir="ltr">Lectiones</span> <span className="text-sm font-medium text-muted">· Lessons · שיעורים</span>
+        <h2 className="flex items-baseline gap-2">
+          <span dir="ltr" lang="la" className="text-[26px] italic leading-none">Lectiones</span>{' '}
+          <span className="text-sm text-muted">Lessons · שיעורים</span>
         </h2>
         <p className="text-sm text-muted">
           מסלול לפי הסדר הנכון ללמידה: קודם יסודות, אחר כך היכרות עם השרירים (איפה הם ומה הם עושים), ורק אז לעומק:
@@ -108,7 +109,7 @@ function LessonsHome() {
         {next && (
           <button
             onClick={() => open(next.id)}
-            className="mt-3 min-h-12 w-full rounded-xl bg-accent px-4 text-start font-bold text-white"
+            className="mt-3 min-h-12 w-full rounded-xl bg-accent px-4 text-start font-bold text-surface"
           >
             {done.length ? '▶ להמשיך: ' : '▶ להתחיל: '}
             {next.he}
@@ -122,7 +123,7 @@ function LessonsHome() {
             }}
             className="mt-2 min-h-11 w-full rounded-xl border border-amber-500/60 bg-amber-500/10 px-4 text-start text-sm font-bold"
           >
-            💪 לתרגל את השרירים החלשים שלי ({weakCount})
+            לתרגל את השרירים החלשים שלי ({weakCount})
           </button>
         )}
       </div>
@@ -156,7 +157,7 @@ function LessonsHome() {
                       {isDone ? '✓' : n}
                     </span>
                     <span className="min-w-0">
-                      <span dir="ltr" className="block truncate text-right text-sm font-bold italic">
+                      <span dir="ltr" className="block truncate text-right text-sm font-bold font-latin italic">
                         {l.la}
                       </span>
                       <span className="block text-xs text-muted">{l.he}</span>
@@ -194,7 +195,7 @@ function MuscleStep({ id, note, basic }: { id: string; note?: string; basic?: bo
       <NameBlock item={m} size="lg" />
       {note && (
         <p className="rounded-lg bg-amber-500/10 p-2 text-sm">
-          💡 <Iso text={note} />
+          <Iso text={note} />
         </p>
       )}
       {basic ? (
@@ -241,7 +242,7 @@ function MuscleStep({ id, note, basic }: { id: string; note?: string; basic?: bo
             <button
               key={id}
               onClick={() => (demo?.motion === id ? stopDemo() : playDemo(id))}
-              className={`min-h-10 rounded-lg border px-3 text-sm ${demo?.motion === id ? 'border-accent bg-accent text-white' : 'border-line'}`}
+              className={`min-h-10 rounded-lg border px-3 text-sm ${demo?.motion === id ? 'border-accent bg-accent text-surface' : 'border-line'}`}
             >
               {demo?.motion === id ? '■ ' : '▶ '}
               <span dir="ltr">{MOTIONS[id].la}</span>
@@ -339,15 +340,14 @@ function LessonPlayer({ lesson }: { lesson: Lesson }) {
   if (finished) {
     return (
       <div className="space-y-3 text-center">
-        <div className="text-4xl">🎉</div>
-        <h2 className="text-xl font-extrabold">סיימתם את השיעור</h2>
-        <p dir="ltr" className="font-bold italic">
+                <h2 className="text-xl font-extrabold">סיימתם את השיעור</h2>
+        <p dir="ltr" className="font-bold font-latin italic">
           {lesson.la}
         </p>
         {nextLesson ? (
           <button
             onClick={() => open(nextLesson.id)}
-            className="min-h-12 w-full rounded-xl bg-accent px-4 font-bold text-white"
+            className="min-h-12 w-full rounded-xl bg-accent px-4 font-bold text-surface"
           >
             לשיעור הבא: {nextLesson.he} ←
           </button>
@@ -376,7 +376,7 @@ function LessonPlayer({ lesson }: { lesson: Lesson }) {
           if (last) complete(lesson.id)
           setStep(stepIdx + 1)
         }}
-        className="min-h-12 flex-1 rounded-xl bg-accent px-4 font-bold text-white disabled:opacity-40"
+        className="min-h-12 flex-1 rounded-xl bg-accent px-4 font-bold text-surface disabled:opacity-40"
       >
         {blocked ? 'ענו נכון כדי להמשיך' : last ? 'סיום השיעור ✓' : 'הבא ←'}
       </button>
@@ -397,7 +397,7 @@ function LessonPlayer({ lesson }: { lesson: Lesson }) {
           <div className="text-[11px] text-muted">
             שיעור {n + 1} · {UNITS[lesson.unit].he}
           </div>
-          <div dir="ltr" className="truncate text-right text-lg font-extrabold italic leading-tight">
+          <div dir="ltr" className="truncate text-right text-lg font-extrabold font-latin italic leading-tight">
             {lesson.la}
           </div>
           <div className="text-sm text-muted">{lesson.he}</div>
@@ -413,7 +413,7 @@ function LessonPlayer({ lesson }: { lesson: Lesson }) {
       </div>
       {stepIdx === 0 && (
         <p className="rounded-lg bg-surface-2 p-2.5 text-sm">
-          🎯 <Iso text={lesson.goal} />
+          <Iso text={lesson.goal} />
         </p>
       )}
 
@@ -430,7 +430,7 @@ function LessonPlayer({ lesson }: { lesson: Lesson }) {
                 <TermRow key={i} term={p[0]} he={p[1]} />
               ),
             )}
-            {step.focus && <p className="text-xs text-muted">👀 המבנים המודגשים בכתום במודל. אפשר לסובב ולהגדיל.</p>}
+            {step.focus && <p className="text-xs text-muted">המבנים המודגשים בכתום במודל. אפשר לסובב ולהגדיל.</p>}
           </div>
         )}
         {step.kind === 'muscle' && <MuscleStep id={step.id} note={step.note} basic={step.basic} />}

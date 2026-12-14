@@ -1,3 +1,4 @@
+import { SpeakerIcon } from './Icons'
 import { useEffect, useState } from 'react'
 
 const canSpeak = typeof window !== 'undefined' && 'speechSynthesis' in window
@@ -183,7 +184,7 @@ export function speakLatin(text: string, onEnd?: () => void) {
   s.speak(u)
 }
 
-/** 🔊 button that reads a Latin name aloud. */
+/** Speaker button that reads a Latin name aloud. */
 export function SpeakButton({ text, className = '' }: { text: string; className?: string }) {
   const [on, setOn] = useState(false)
   if (!canSpeak) return null
@@ -197,9 +198,9 @@ export function SpeakButton({ text, className = '' }: { text: string; className?
       }}
       aria-label={`השמעת השם: ${text}`}
       title="השמעה"
-      className={`inline-grid h-9 w-9 shrink-0 place-items-center rounded-full bg-accent/10 text-base text-accent transition hover:bg-accent/20 ${on ? 'animate-pulse bg-accent/25' : ''} ${className}`}
+      className={`inline-grid h-9 w-9 shrink-0 place-items-center rounded-full bg-accent/10 text-accent transition hover:bg-accent/20 ${on ? 'animate-pulse bg-accent/25' : ''} ${className}`}
     >
-      🔊
+      <SpeakerIcon />
     </button>
   )
 }
@@ -248,9 +249,9 @@ export function VoiceSettings() {
         <button
           type="button"
           onClick={() => speakLatin('Musculus gluteus maximus. Musculus pterygoideus lateralis.')}
-          className="min-h-9 shrink-0 rounded-lg border border-line px-2.5 text-xs font-medium"
+          className="inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-lg border border-line px-2.5 text-xs font-medium"
         >
-          🔊 בדיקה
+          <SpeakerIcon size={15} /> בדיקה
         </button>
       </div>
       {isApple && !hasGood && (

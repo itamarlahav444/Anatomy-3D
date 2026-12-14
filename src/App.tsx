@@ -14,10 +14,10 @@ import { useIsMobile } from './useIsMobile'
 const Scene = lazy(() => import('./viewer/Scene'))
 
 const MODES: { id: Mode; he: string; short: string }[] = [
-  { id: 'explore', he: '🔍 חקירה', short: '🔍 חקירה' },
-  { id: 'learn', he: '📚 שיעורים', short: '📚 שיעורים' },
-  { id: 'exercise', he: '🏋️ תרגילים', short: '🏋️ תרגילים' },
-  { id: 'find', he: '🎯 מצא את השריר', short: '🎯 מבחן' },
+  { id: 'explore', he: 'חקירה', short: 'חקירה' },
+  { id: 'learn', he: 'שיעורים', short: 'שיעורים' },
+  { id: 'exercise', he: 'תרגילים', short: 'תרגילים' },
+  { id: 'find', he: 'מצא את השריר', short: 'מבחן' },
 ]
 
 function PanelContent() {
@@ -103,28 +103,33 @@ export default function App() {
 
   return (
     <div className="flex h-dvh flex-col overflow-hidden bg-bg text-fg">
-      <header className="flex items-center gap-2 border-b border-line bg-surface px-3 pb-2 pt-[max(0.5rem,env(safe-area-inset-top))] md:gap-3 md:px-4">
-        <div className="hidden min-w-0 items-center gap-2 md:flex">
-          <span className="text-xl md:text-2xl" aria-hidden>
-            🦵
-          </span>
-          <div className="min-w-0">
-            <h1 className="truncate text-sm font-extrabold leading-tight md:text-base">אנטומיה בתלת-ממד</h1>
-            <p className="hidden text-[11px] text-muted md:block">מערכת השלד והשרירים · פיזיותרפיה ומדריכי חדר כושר</p>
-          </div>
+      <header className="flex items-center gap-3 border-b border-line bg-bg px-3 pt-[max(0.25rem,env(safe-area-inset-top))] md:gap-6 md:px-5">
+        <div className="hidden shrink-0 items-baseline gap-2 md:flex">
+          <h1 dir="ltr" lang="la" className="text-[22px] italic leading-none">
+            Anatomia
+          </h1>
+          <span className="text-xs text-muted">שלד ושרירים בתלת-ממד</span>
         </div>
-        <nav className="flex shrink-0 gap-0.5 rounded-lg bg-surface-2 p-1 md:gap-1">
-          {MODES.map((m) => (
-            <button
-              key={m.id}
-              onClick={() => setMode(m.id)}
-              className={`min-h-9 whitespace-nowrap rounded-md px-1.5 text-[13px] font-medium transition md:px-3 md:text-sm ${
-                mode === m.id ? 'bg-surface text-accent shadow' : 'text-muted hover:text-fg'
-              }`}
-            >
-              {isMobile ? m.short : m.he}
-            </button>
-          ))}
+        <nav className="flex min-w-0 flex-1 md:flex-none md:gap-2" aria-label="מצבים">
+          {MODES.map((m) => {
+            const on = mode === m.id
+            return (
+              <button
+                key={m.id}
+                onClick={() => setMode(m.id)}
+                aria-current={on ? 'page' : undefined}
+                className={`relative min-h-11 flex-1 whitespace-nowrap px-2 text-[15px] transition-colors md:flex-none md:px-3 md:text-sm ${
+                  on ? 'font-semibold text-fg' : 'text-muted hover:text-fg'
+                }`}
+              >
+                {isMobile ? m.short : m.he}
+                <span
+                  aria-hidden
+                  className={`absolute inset-x-2 -bottom-px h-0.5 rounded-full bg-accent transition-opacity md:inset-x-3 ${on ? 'opacity-100' : 'opacity-0'}`}
+                />
+              </button>
+            )
+          })}
         </nav>
         <div className="ms-auto shrink-0">
           <WhatsNew compact={isMobile} />

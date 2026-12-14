@@ -94,7 +94,7 @@ export function BottomSheet({
 
   return (
     <div
-      className={`absolute inset-x-0 bottom-0 z-20 flex flex-col rounded-t-2xl ${snap === 'peek' ? 'touch-none' : ''} border-t border-line bg-surface shadow-[0_-8px_30px_rgba(0,0,0,0.18)] ${
+      className={`absolute inset-x-0 bottom-0 z-20 flex flex-col rounded-t-[22px] ${snap === 'peek' ? 'touch-none' : ''} border-t border-line bg-surface shadow-[0_-1px_0_rgba(16,32,43,0.04),0_-12px_32px_rgba(16,32,43,0.10)] ${
         drag === null ? 'transition-[height] duration-300 ease-out' : ''
       }`}
       style={{ height }}
@@ -105,11 +105,11 @@ export function BottomSheet({
     >
       <div
         data-sheet-handle
-        className="flex h-9 shrink-0 cursor-grab touch-none items-center justify-center"
+        className="flex h-7 shrink-0 cursor-grab touch-none items-center justify-center"
         role="button"
         aria-label="הגדלה או הקטנה של החלונית"
       >
-        <span className="h-1.5 w-12 rounded-full bg-line" />
+        <span className="h-1 w-10 rounded-full bg-muted/35" />
       </div>
       <div
         ref={scroller}
