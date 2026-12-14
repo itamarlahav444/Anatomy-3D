@@ -30,6 +30,7 @@ export function BottomSheet({
   const [drag, setDrag] = useState<number | null>(null)
   const [vh, setVh] = useState(() => window.innerHeight)
   const scroller = useRef<HTMLDivElement>(null)
+  const sheet = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     const onResize = () => setVh(window.innerHeight)
@@ -92,9 +93,26 @@ export function BottomSheet({
     onSnap(best)
   }
 
+  // iOS Safari: switching touch-action / overflow on the fly can leave the list unable to scroll,
+  // so the list is always scrollable and a peeking (or dragged) sheet blocks the native scroll here instead.
+  const blockScroll = useRef(snap === 'peek')
+  useEffect(() => {
+    blockScroll.current = snap === 'peek'
+  }, [snap])
+  useEffect(() => {
+    const el = sheet.current
+    if (!el) return
+    const onTouchMove = (e: TouchEvent) => {
+      if (blockScroll.current || start.current?.dragging) e.preventDefault()
+    }
+    el.addEventListener('touchmove', onTouchMove, { passive: false })
+    return () => el.removeEventListener('touchmove', onTouchMove)
+  }, [])
+
   return (
     <div
-      className={`absolute inset-x-0 bottom-0 z-20 flex flex-col rounded-t-2xl ${snap === 'peek' ? 'touch-none' : ''} border-t border-line bg-surface shadow-[0_-8px_30px_rgba(0,0,0,0.18)] ${
+      ref={sheet}
+      className={`absolute inset-x-0 bottom-0 z-20 flex flex-col rounded-t-2xl border-t border-line bg-surface shadow-[0_-8px_30px_rgba(0,0,0,0.18)] ${
         drag === null ? 'transition-[height] duration-300 ease-out' : ''
       }`}
       style={{ height }}
@@ -113,7 +131,7 @@ export function BottomSheet({
       </div>
       <div
         ref={scroller}
-        className={`min-h-0 flex-1 overscroll-contain px-4 pb-[max(1rem,env(safe-area-inset-bottom))] ${snap === 'peek' && drag === null ? 'overflow-hidden' : 'overflow-y-auto'}`}
+        className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-[max(1rem,env(safe-area-inset-bottom))]"
       >
         {children}
       </div>
