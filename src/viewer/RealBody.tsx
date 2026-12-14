@@ -106,9 +106,9 @@ function visualOf(e: Entry, s: Store): Visual {
   if (s.mode === 'find') {
     const f = s.find
     if (f.feedback?.clickedId === e.sid) return f.feedback.ok ? 'correct' : 'wrong'
-    if (f.revealed) return f.targetId === e.sid ? 'reveal' : 'ghost'
-    // "name it": the muscle is shown highlighted, the learner types its name
-    if (s.findType === 'name') return f.targetId === e.sid ? 'reveal' : 'normal'
+    // once answered or revealed, and in "name it" (the learner types the highlighted muscle's name),
+    // everything else turns see-through so a muscle buried inside, like the diaphragm under the ribs, is seen
+    if (f.revealed || f.feedback?.ok || s.findType === 'name') return f.targetId === e.sid ? 'reveal' : 'ghost'
     return s.hovered === e.sid ? 'hover' : 'normal'
   }
   if (s.mode === 'exercise') {
@@ -366,7 +366,7 @@ export function RealBody() {
             : null
           : s.mode === 'learn'
             ? s.focus
-            : s.mode === 'find' && (s.find.revealed || s.findType === 'name') && s.find.targetId
+            : s.mode === 'find' && (s.find.revealed || s.find.feedback?.ok || s.findType === 'name') && s.find.targetId
               ? [s.find.targetId]
               : null
       const id = ex ? `ex:${ex.id}` : (ids?.join(',') ?? null)
