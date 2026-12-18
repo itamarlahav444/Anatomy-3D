@@ -7,6 +7,10 @@ Add notes for upcoming work under **Unreleased**, written in Hebrew (they are sh
 
 ## [Unreleased]
 
+## [0.25.1] - 2026-12-18
+
+- add Taste Skill (design-taste-frontend) for Claude Code sessions (#10)
+
 ## [0.25.0] - 2026-12-18
 
 - **שלב 8: נקודות לחץ (Trigger points).** שיעור מבוא (מה זו נקודת טריגר, כאב מוקרן, נקודה פעילה וסמויה, איך ממששים ואיך מטפלים), ו-4 שיעורים לפי אזור: צוואר וכתף, זרוע ולסת, גב תחתון ואגן, ירך ושוק. לכל שריר: איפה הנקודה ולאן היא מקרינה, עם שאלות
