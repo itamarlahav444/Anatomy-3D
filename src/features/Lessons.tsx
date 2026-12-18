@@ -7,6 +7,8 @@ import { JointAxes } from './JointAxes'
 import { TriggerPointInfo } from './TriggerPointInfo'
 import { triggerPointOf } from '../data/triggerPoints'
 import { NameBlock } from './Names'
+import { DegreeMap } from './DegreeMap'
+import { Diagram } from './Diagrams'
 
 /** Latin/English runs inside Hebrew text, isolated so their punctuation doesn't jump around in RTL. */
 // an opening bracket right before a Latin word belongs to the run, so "(Valgus)" stays whole
@@ -55,7 +57,7 @@ function TermRow({ term, he }: { term: string; he: string }) {
         {term}
       </div>
       <div className="mt-0.5 text-sm leading-snug text-fg/85">
-        <Iso text={he} />
+        <Rich text={he} />
       </div>
     </div>
   )
@@ -140,6 +142,7 @@ function LessonsHome() {
           </button>
         )}
       </div>
+      <DegreeMap />
       {STAGES.map((st, si) => {
         const units = UNITS.map((u, ui) => ({ ...u, ui })).filter((u) => u.stage === si)
         const lessons = LESSONS.filter((l) => UNITS[l.unit].stage === si)
@@ -426,6 +429,12 @@ function ReadStep({ step, shown }: { step: Extract<LessonStep, { kind: 'read' }>
           </div>
         )
       })}
+      {/* the drawing comes in with the last bite, once the words it labels have been read */}
+      {step.diagram && shown >= list.length && (
+        <div className="bite">
+          <Diagram id={step.diagram} />
+        </div>
+      )}
       {step.focus && shown >= list.length && <p className="text-xs text-muted">המבנים המודגשים בכתום במודל.</p>}
     </div>
   )
