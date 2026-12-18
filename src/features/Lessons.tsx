@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { DEPTH_LABEL, GROUPS, MOTIONS, MUSCLE_BY_ID } from '../data'
-import { isUnlocked, LESSON_BY_ID, LESSONS, UNITS, type Lesson, type LessonStep } from '../data/lessons'
+import { isUnlocked, LESSON_BY_ID, LESSONS, STAGES, UNITS, type Lesson, type LessonStep } from '../data/lessons'
 import { useStore, weakMuscles } from '../store'
 import { NameBlock } from './Names'
 
@@ -92,8 +92,9 @@ function LessonsHome() {
           <span className="text-sm text-muted">Lessons · שיעורים</span>
         </h2>
         <p className="text-sm text-muted">
-          מסלול לפי הסדר הנכון ללמידה: קודם יסודות, אחר כך היכרות עם השרירים (איפה הם ומה הם עושים), ורק אז לעומק:
-          עצמות, תחילה, אחיזה ועצבוב. מומלץ ללכת לפי הסדר, אבל כל שיעור פתוח.
+          מסלול לפי הסדר: עצמות, מישורי תנועה וצירים, מפרקים, סוגי מפרקים, רצועות, ואז שרירים: קודם היכרות (איפה
+          הם ומה הם עושים), ואחר כך לעומק: איזה מפרק, אילו צירים, תחילה, אחיזה ועצבוב. מומלץ ללכת לפי הסדר, אבל כל
+          שיעור פתוח.
         </p>
         <div className="mt-2 flex items-center gap-2 text-xs">
           <div className="h-2 flex-1 overflow-hidden rounded-full bg-line">
@@ -127,48 +128,70 @@ function LessonsHome() {
           </button>
         )}
       </div>
-      {UNITS.map((u, ui) => (
-        <section key={u.la}>
-          <h3 className="mb-1 text-xs font-bold text-accent">
-            <span className="font-mono">{ui + 1}.</span> <span dir="ltr">{u.la}</span>{' '}
-            <span className="font-normal text-muted">· {u.he}</span>
-          </h3>
-          <ol className="divide-y divide-line">
-            {LESSONS.filter((l) => l.unit === ui).map((l) => {
-              const n = LESSONS.indexOf(l) + 1
-              const isDone = done.includes(l.id)
-              const unlocked = isUnlocked(l.id, done)
-              return (
-                <li key={l.id}>
-                  {/* the order is a recommendation, never a wall: a lost or reset progress must not lock anyone out */}
-                  <button
-                    onClick={() => open(l.id)}
-                    className={`flex min-h-14 w-full items-center gap-3 px-1 py-2 text-start ${unlocked ? '' : 'opacity-60'}`}
-                  >
-                    <span
-                      className={`grid h-8 w-8 shrink-0 place-items-center rounded-full text-xs font-bold ${
-                        isDone
-                          ? 'bg-emerald-500 text-white'
-                          : unlocked
-                            ? 'bg-accent/15 text-accent'
-                            : 'bg-surface-2 text-muted'
-                      }`}
-                    >
-                      {isDone ? '✓' : n}
-                    </span>
-                    <span className="min-w-0">
-                      <span dir="ltr" className="block truncate text-right text-sm font-bold font-latin italic">
-                        {l.la}
-                      </span>
-                      <span className="block text-xs text-muted">{l.he}</span>
-                    </span>
-                  </button>
-                </li>
-              )
-            })}
-          </ol>
-        </section>
-      ))}
+      {STAGES.map((st, si) => {
+        const units = UNITS.map((u, ui) => ({ ...u, ui })).filter((u) => u.stage === si)
+        const lessons = LESSONS.filter((l) => UNITS[l.unit].stage === si)
+        const stageDone = lessons.filter((l) => done.includes(l.id)).length
+        return (
+          <section key={st.la} className="rounded-xl border border-line p-2">
+            <h3 className="flex items-baseline gap-2 px-1">
+              <span className="font-mono text-xs font-bold text-accent">שלב {si + 1}</span>
+              <span dir="ltr" lang="la" className="text-xl italic leading-none">
+                {st.la}
+              </span>
+              <span className="min-w-0 truncate text-xs text-muted">
+                {st.en} · {st.he}
+              </span>
+              <span className="ms-auto shrink-0 font-mono text-[11px] text-muted">
+                {stageDone}/{lessons.length}
+              </span>
+            </h3>
+            {units.map(({ la, he, ui }) => (
+              <div key={la}>
+                {units.length > 1 && (
+                  <h4 className="mt-2 px-1 text-xs font-bold text-accent">
+                    <span dir="ltr">{la}</span> <span className="font-normal text-muted">· {he}</span>
+                  </h4>
+                )}
+                <ol className="divide-y divide-line">
+                {LESSONS.filter((l) => l.unit === ui).map((l) => {
+                  const n = LESSONS.indexOf(l) + 1
+                  const isDone = done.includes(l.id)
+                  const unlocked = isUnlocked(l.id, done)
+                  return (
+                    <li key={l.id}>
+                      {/* the order is a recommendation, never a wall: a lost or reset progress must not lock anyone out */}
+                      <button
+                        onClick={() => open(l.id)}
+                        className={`flex min-h-14 w-full items-center gap-3 px-1 py-2 text-start ${unlocked ? '' : 'opacity-60'}`}
+                      >
+                        <span
+                          className={`grid h-8 w-8 shrink-0 place-items-center rounded-full text-xs font-bold ${
+                            isDone
+                              ? 'bg-emerald-500 text-white'
+                              : unlocked
+                                ? 'bg-accent/15 text-accent'
+                                : 'bg-surface-2 text-muted'
+                          }`}
+                        >
+                          {isDone ? '✓' : n}
+                        </span>
+                        <span className="min-w-0">
+                          <span dir="ltr" className="block truncate text-right text-sm font-bold font-latin italic">
+                            {l.la}
+                          </span>
+                          <span className="block text-xs text-muted">{l.he}</span>
+                        </span>
+                      </button>
+                    </li>
+                  )
+                })}
+                </ol>
+              </div>
+            ))}
+          </section>
+        )
+      })}
     </div>
   )
 }
@@ -395,7 +418,7 @@ function LessonPlayer({ lesson }: { lesson: Lesson }) {
         </button>
         <div className="min-w-0 flex-1">
           <div className="text-[11px] text-muted">
-            שיעור {n + 1} · {UNITS[lesson.unit].he}
+            שיעור {n + 1} · שלב {UNITS[lesson.unit].stage + 1}: {UNITS[lesson.unit].he}
           </div>
           <div dir="ltr" className="truncate text-right text-lg font-extrabold font-latin italic leading-tight">
             {lesson.la}
