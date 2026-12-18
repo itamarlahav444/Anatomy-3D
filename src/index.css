@@ -15,8 +15,8 @@
   --font-sans: 'IBM Plex Sans Hebrew', system-ui, sans-serif;
   /* numbers use the UI face with tabular figures instead of a code font */
   --font-mono: 'IBM Plex Sans Hebrew', system-ui, sans-serif;
-  /* Latin anatomical names, set like the captions of an atlas */
-  --font-latin: 'Newsreader', 'Iowan Old Style', Georgia, serif;
+  /* Latin anatomical names: an upright grotesque, easy to read small on a phone */
+  --font-latin: 'Instrument Sans', system-ui, sans-serif;
 }
 
 :root {
@@ -61,12 +61,12 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* Latin names: serif italic. Tailwind's bold weights are pulled back so the serif stays elegant. */
+/* Latin names: upright Instrument Sans at one steady semibold weight, so they read as names, not decoration. */
 [lang='la'],
 .font-latin {
   font-family: var(--font-latin);
-  font-weight: 500;
-  letter-spacing: -0.005em;
+  font-weight: 600;
+  letter-spacing: -0.01em;
 }
 
 :focus-visible {
@@ -92,4 +92,15 @@ canvas {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
   }
+}
+
+/* a lesson's next bite rises in, so the eye lands on what is new */
+@keyframes bite-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+.bite {
+  animation: bite-in 0.32s ease-out;
 }

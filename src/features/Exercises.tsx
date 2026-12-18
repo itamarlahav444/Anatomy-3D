@@ -37,14 +37,11 @@ function ExerciseList() {
     <div className="space-y-3">
       <div>
         <h2 className="flex items-baseline gap-2">
-          <span dir="ltr" lang="en" className="font-latin text-[26px] italic leading-none">
+          <span dir="ltr" lang="en" className="font-latin text-[26px] leading-none">
             Exercises
           </span>{' '}
           <span className="text-sm text-muted">תרגילים</span>
         </h2>
-        <p className="text-sm text-muted">
-          כתבו שם של תרגיל או מתיחה, או בחרו מהרשימה. במתיחות רואים על המודל את השרירים שמתארכים.
-        </p>
       </div>
       <input
         value={q}
@@ -78,7 +75,7 @@ function ExerciseList() {
                   {e.en}
                 </span>
                 <span className="block text-xs font-medium">{e.he}</span>
-                <span dir="ltr" className="block truncate text-right text-[11px] font-latin italic text-muted">
+                <span dir="ltr" className="block truncate text-right text-[11px] font-latin text-muted">
                   {e.primary.slice(0, 3).map(latin).join(' · ')}
                 </span>
               </span>
@@ -146,7 +143,7 @@ function MuscleChips({ ids, tone }: { ids: string[]; tone: 'primary' | 'secondar
             className={`rounded-lg border px-2.5 py-1 text-start ${cls}`}
             title="פתיחת כרטיס השריר"
           >
-            <span dir="ltr" className="block text-right text-[13px] font-bold font-latin italic leading-tight">
+            <span dir="ltr" className="block text-right text-[13px] font-bold font-latin leading-tight">
               {latin(id)}
             </span>
             <span className="block text-[11px] text-muted">{m.he}</span>
@@ -225,7 +222,7 @@ function ExercisePlayer({ ex }: { ex: Exercise }) {
                 {a.en}
               </div>
               <div className="text-xs text-muted">{a.he}</div>
-              <div dir="ltr" className="mt-0.5 text-right text-xs font-latin italic">
+              <div dir="ltr" className="mt-0.5 text-right text-xs font-latin">
                 {a.muscles.map(latin).join(' · ')}
               </div>
             </div>

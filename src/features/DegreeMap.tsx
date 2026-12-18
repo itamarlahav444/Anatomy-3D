@@ -25,7 +25,7 @@ function PhaseCard({ phase, n }: { phase: DegreePhase; n: number }) {
       <details className="group rounded-lg border border-line p-2">
         <summary className="cursor-pointer list-none">
           <div className="flex items-baseline gap-2">
-            <span dir="ltr" lang="la" className="min-w-0 text-lg italic leading-tight">
+            <span dir="ltr" lang="la" className="min-w-0 text-lg leading-tight">
               {phase.la}
             </span>
             <span className="ms-auto shrink-0 text-[11px] text-muted">{phase.years}</span>
@@ -52,11 +52,7 @@ function PhaseCard({ phase, n }: { phase: DegreePhase; n: number }) {
             <div className="flex flex-wrap items-center gap-1 text-xs">
               <span className="text-muted">בנוי על:</span>
               {phase.after.map((id) => (
-                <span
-                  key={id}
-                  dir="ltr"
-                  className="rounded-full bg-accent/10 px-2 py-0.5 font-latin italic text-accent"
-                >
+                <span key={id} dir="ltr" className="rounded-full bg-accent/10 px-2 py-0.5 font-latin text-accent">
                   {DEGREE_PHASE_BY_ID.get(id)?.la}
                 </span>
               ))}
@@ -73,7 +69,7 @@ function PhaseCard({ phase, n }: { phase: DegreePhase; n: number }) {
                   {t.inApp ? '✓' : '○'}
                 </span>
                 <span className="min-w-0">
-                  <span dir="ltr" className="font-latin italic">
+                  <span dir="ltr" className="font-latin">
                     {t.la}
                   </span>{' '}
                   <span className="text-xs text-muted">· {t.he}</span>
@@ -130,15 +126,14 @@ export function DegreeMap() {
     <details className="rounded-xl border border-accent/40 bg-accent/5 p-2">
       <summary className="cursor-pointer list-none px-1">
         <div className="flex items-baseline gap-2">
-          <span dir="ltr" lang="la" className="text-xl italic leading-none">
+          <span dir="ltr" lang="la" className="shrink-0 whitespace-nowrap text-lg leading-none">
             Curriculum B.P.T.
           </span>
-          <span className="text-xs text-muted">תוכנית התואר בפיזיותרפיה</span>
-          <span className="ms-auto text-xs text-accent">פתיחה ▾</span>
+          <span className="min-w-0 truncate text-xs text-muted">תוכנית התואר בפיזיותרפיה</span>
+          <span className="ms-auto shrink-0 text-xs text-accent">פתיחה ▾</span>
         </div>
         <p className="mt-1 text-xs leading-snug text-muted">
-          הסדר שבו כל תוכניות הפיזיותרפיה בארץ מלמדות: קודם מבנה, אחר כך תנועה, אחר כך בדיקה, ורק אז טיפול וחשיבה
-          קלינית. לכל שלב: על מה הוא בנוי, למה הוא כאן, ומה מזה כבר יש באפליקציה.
+          קודם מבנה, אחר כך תנועה, אחר כך בדיקה, ורק אז טיפול וחשיבה קלינית: הסדר של כל התוכניות בארץ.
         </p>
       </summary>
       <ol className="relative mt-3 space-y-3 before:absolute before:start-3.5 before:top-2 before:bottom-2 before:w-px before:bg-line">

@@ -33,7 +33,7 @@ export function WeakMuscles() {
             {shown.map(({ muscle: m, stat }) => (
               <li key={m.id} className="flex items-center gap-3 py-2">
                 <div className="min-w-0 flex-1">
-                  <div dir="ltr" lang="la" className="truncate text-right text-[15px] font-extrabold italic">
+                  <div dir="ltr" lang="la" className="truncate text-right text-[15px] font-extrabold">
                     {m.la}
                   </div>
                   {m.en && m.en.toLowerCase() !== m.la.toLowerCase() && (

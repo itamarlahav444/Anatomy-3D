@@ -76,7 +76,7 @@ function ViewSettings() {
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="text-sm font-bold">{l.he}</span>{' '}
-                  <span dir="ltr" className="text-xs font-latin italic text-muted">
+                  <span dir="ltr" className="text-xs font-latin text-muted">
                     {l.la}
                   </span>
                   <span className="block truncate text-[11px] text-muted">למשל {l.eg}</span>
@@ -274,7 +274,7 @@ export function HoverLabel() {
   if (!m) return null
   return (
     <div className="pointer-events-none rounded-full bg-[#10202b]/85 px-4 py-1.5 text-sm text-white shadow backdrop-blur">
-      <span dir="ltr" lang="la" className="text-base italic">
+      <span dir="ltr" lang="la" className="text-base">
         {m.la}
       </span>{' '}
       · {m.he}
@@ -301,13 +301,13 @@ export function MuscleList() {
     <div className="space-y-3">
       <div>
         <h2 className="flex items-baseline gap-2">
-          <span dir="ltr" lang="la" className="text-[26px] italic leading-none">
+          <span dir="ltr" lang="la" className="text-[26px] leading-none">
             Musculi
           </span>{' '}
           <span className="text-sm text-muted">Muscles · שרירים</span>
         </h2>
         <p className="text-sm text-muted">
-          <span className="md:hidden">הקישו על שריר במודל או ברשימה. אצבע אחת לסיבוב, שתיים לזום והזזה.</span>
+          <span className="md:hidden">הקישו על שריר במודל או ברשימה.</span>
           <span className="hidden md:inline">
             לחצו על שריר במודל או ברשימה. גררו לסיבוב, גלגלת לזום, קליק ימני להזזה.
           </span>
@@ -335,7 +335,7 @@ export function MuscleList() {
         return (
           <section key={r.id}>
             <h3 className="sticky top-0 z-10 flex items-baseline gap-2 bg-surface/95 pb-1 pt-3 backdrop-blur">
-              <span dir="ltr" lang="la" className="text-[17px] italic">
+              <span dir="ltr" lang="la" className="text-[17px]">
                 {r.name.la}
               </span>
               <span className="text-xs text-muted">{r.name.he}</span>

@@ -51,7 +51,9 @@ export function WhatsNew({ compact = false }: { compact?: boolean }) {
       >
         {unseen && <span className="h-2 w-2 rounded-full bg-accent" />}
         {!compact && <span>מה חדש</span>}
-        <span dir="ltr">v{__APP_VERSION__}</span>
+        <span dir="ltr">
+          v{__APP_VERSION__}
+        </span>
       </button>
       {open && (
         <div className="absolute end-0 top-full z-50 mt-2 max-h-[70vh] w-[min(92vw,380px)] overflow-auto rounded-xl border border-line bg-surface p-4 text-sm shadow-2xl">

@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { DEPTH_LABEL, GROUPS, MOTIONS, MUSCLE_BY_ID } from '../data'
 import { isUnlocked, LESSON_BY_ID, LESSONS, STAGES, UNITS, type Lesson, type LessonStep } from '../data/lessons'
@@ -53,7 +53,7 @@ function Rich({ text }: { text: string }) {
 function TermRow({ term, he }: { term: string; he: string }) {
   return (
     <div className="rounded-lg border border-line px-3 py-1.5">
-      <div dir="ltr" className="text-right text-base font-extrabold font-latin italic leading-tight">
+      <div dir="ltr" className="text-right text-base font-extrabold font-latin leading-tight">
         {term}
       </div>
       <div className="mt-0.5 text-sm leading-snug text-fg/85">
@@ -68,7 +68,7 @@ function StepTitle({ title }: { title: string }) {
   const [he, en] = title.split(' · ')
   if (!en)
     return (
-      <h3 className="text-base font-bold">
+      <h3 className="text-lg font-bold leading-snug">
         <Iso text={he} />
       </h3>
     )
@@ -89,20 +89,17 @@ function LessonsHome() {
   const weakCount = useStore((s) => weakMuscles(s.stats).length)
   const setMode = useStore((s) => s.setMode)
   const setWeak = useStore((s) => s.setFindWeak)
+  // only the stage you are in is open; the rest fold to one line each
+  const [openStage, setOpenStage] = useState<number | null>(() => (next ? UNITS[next.unit].stage : 0))
   return (
     <div className="space-y-4">
       <div>
         <h2 className="flex items-baseline gap-2">
-          <span dir="ltr" lang="la" className="text-[26px] italic leading-none">
+          <span dir="ltr" lang="la" className="text-[26px] leading-none">
             Lectiones
           </span>{' '}
           <span className="text-sm text-muted">Lessons · שיעורים</span>
         </h2>
-        <p className="text-sm text-muted">
-          מסלול לפי הסדר: עצמות, מישורי תנועה וצירים, מפרקים, סוגי מפרקים, רצועות, ואז שרירים: קודם היכרות (איפה הם ומה
-          הם עושים), ואחר כך לעומק: איזה מפרק, אילו צירים, תחילה, אחיזה ועצבוב. אחר כך איברים פנימיים ונקודות לחץ,
-          ובסוף, כמו בתואר בפיזיותרפיה: ביומכניקה, ואז בדיקה וחשיבה קלינית. מומלץ ללכת לפי הסדר, אבל כל שיעור פתוח.
-        </p>
         <div className="mt-2 flex items-center gap-2 text-xs">
           <div className="h-2 flex-1 overflow-hidden rounded-full bg-line">
             <div
@@ -117,10 +114,20 @@ function LessonsHome() {
         {next && (
           <button
             onClick={() => open(next.id)}
-            className="mt-3 min-h-12 w-full rounded-xl bg-accent px-4 text-start font-bold text-surface"
+            className="mt-3 flex w-full items-center gap-3 rounded-2xl bg-accent px-4 py-3.5 text-start text-surface active:scale-[0.99]"
           >
-            {done.length ? '▶ להמשיך: ' : '▶ להתחיל: '}
-            {next.he}
+            <span className="min-w-0 flex-1">
+              <span className="block text-xs opacity-80">
+                {done.length ? 'להמשיך מכאן' : 'להתחיל מכאן'} · שיעור {LESSONS.indexOf(next) + 1}
+              </span>
+              <span dir="ltr" lang="la" className="block truncate text-right text-xl leading-tight">
+                {next.la}
+              </span>
+              <span className="block truncate text-sm opacity-90">{next.he}</span>
+            </span>
+            <span aria-hidden className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-surface/20 text-lg">
+              ▶
+            </span>
           </button>
         )}
         {weakCount > 0 && (
@@ -141,62 +148,87 @@ function LessonsHome() {
         const lessons = LESSONS.filter((l) => UNITS[l.unit].stage === si)
         const stageDone = lessons.filter((l) => done.includes(l.id)).length
         return (
-          <section key={st.la} className="rounded-xl border border-line p-2">
-            <h3 className="flex items-baseline gap-2 px-1">
-              <span className="font-mono text-xs font-bold text-accent">שלב {si + 1}</span>
-              <span dir="ltr" lang="la" className="text-xl italic leading-none">
-                {st.la}
-              </span>
-              <span className="min-w-0 truncate text-xs text-muted">
-                {st.en} · {st.he}
-              </span>
-              <span className="ms-auto shrink-0 font-mono text-[11px] text-muted">
-                {stageDone}/{lessons.length}
-              </span>
+          <section
+            key={st.la}
+            className={`rounded-2xl border ${openStage === si ? 'border-line bg-surface' : 'border-transparent bg-surface-2/60'}`}
+          >
+            <h3>
+              <button
+                onClick={() => setOpenStage(openStage === si ? null : si)}
+                aria-expanded={openStage === si}
+                className="flex min-h-14 w-full items-center gap-3 px-3 text-start"
+              >
+                <span
+                  className={`grid h-9 w-9 shrink-0 place-items-center rounded-full text-sm font-bold ${
+                    stageDone === lessons.length ? 'bg-emerald-500 text-white' : 'bg-accent/12 text-accent'
+                  }`}
+                >
+                  {stageDone === lessons.length ? '✓' : si + 1}
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span dir="ltr" lang="la" className="block truncate text-right text-lg leading-tight">
+                    {st.la}
+                  </span>
+                  <span className="block truncate text-xs text-muted">{st.he}</span>
+                </span>
+                <span className="shrink-0 font-mono text-xs text-muted">
+                  {stageDone}/{lessons.length}
+                </span>
+                <span
+                  aria-hidden
+                  className={`shrink-0 text-muted transition-transform ${openStage === si ? 'rotate-180' : ''}`}
+                >
+                  ⌄
+                </span>
+              </button>
             </h3>
-            {units.map(({ la, he, ui }) => (
-              <div key={la}>
-                {units.length > 1 && (
-                  <h4 className="mt-2 px-1 text-xs font-bold text-accent">
-                    <span dir="ltr">{la}</span> <span className="font-normal text-muted">· {he}</span>
-                  </h4>
-                )}
-                <ol className="divide-y divide-line">
-                  {LESSONS.filter((l) => l.unit === ui).map((l) => {
-                    const n = LESSONS.indexOf(l) + 1
-                    const isDone = done.includes(l.id)
-                    const unlocked = isUnlocked(l.id, done)
-                    return (
-                      <li key={l.id}>
-                        {/* the order is a recommendation, never a wall: a lost or reset progress must not lock anyone out */}
-                        <button
-                          onClick={() => open(l.id)}
-                          className={`flex min-h-14 w-full items-center gap-3 px-1 py-2 text-start ${unlocked ? '' : 'opacity-60'}`}
-                        >
-                          <span
-                            className={`grid h-8 w-8 shrink-0 place-items-center rounded-full text-xs font-bold ${
-                              isDone
-                                ? 'bg-emerald-500 text-white'
-                                : unlocked
-                                  ? 'bg-accent/15 text-accent'
-                                  : 'bg-surface-2 text-muted'
-                            }`}
-                          >
-                            {isDone ? '✓' : n}
-                          </span>
-                          <span className="min-w-0">
-                            <span dir="ltr" className="block truncate text-right text-sm font-bold font-latin italic">
-                              {l.la}
-                            </span>
-                            <span className="block text-xs text-muted">{l.he}</span>
-                          </span>
-                        </button>
-                      </li>
-                    )
-                  })}
-                </ol>
+            {openStage === si && (
+              <div className="px-2 pb-2">
+                {units.map(({ la, he, ui }) => (
+                  <div key={la}>
+                    {units.length > 1 && (
+                      <h4 className="mt-2 px-1 text-xs font-bold text-accent">
+                        <span dir="ltr">{la}</span> <span className="font-normal text-muted">· {he}</span>
+                      </h4>
+                    )}
+                    <ol className="divide-y divide-line">
+                      {LESSONS.filter((l) => l.unit === ui).map((l) => {
+                        const n = LESSONS.indexOf(l) + 1
+                        const isDone = done.includes(l.id)
+                        const unlocked = isUnlocked(l.id, done)
+                        return (
+                          <li key={l.id}>
+                            {/* the order is a recommendation, never a wall: a lost or reset progress must not lock anyone out */}
+                            <button
+                              onClick={() => open(l.id)}
+                              className={`flex min-h-14 w-full items-center gap-3 px-1 py-2 text-start ${unlocked ? '' : 'opacity-60'}`}
+                            >
+                              <span
+                                className={`grid h-8 w-8 shrink-0 place-items-center rounded-full text-xs font-bold ${
+                                  isDone
+                                    ? 'bg-emerald-500 text-white'
+                                    : unlocked
+                                      ? 'bg-accent/15 text-accent'
+                                      : 'bg-surface-2 text-muted'
+                                }`}
+                              >
+                                {isDone ? '✓' : n}
+                              </span>
+                              <span className="min-w-0">
+                                <span dir="ltr" className="block truncate text-right text-sm font-bold font-latin">
+                                  {l.la}
+                                </span>
+                                <span className="block text-xs text-muted">{l.he}</span>
+                              </span>
+                            </button>
+                          </li>
+                        )
+                      })}
+                    </ol>
+                  </div>
+                ))}
               </div>
-            ))}
+            )}
           </section>
         )
       })}
@@ -355,6 +387,59 @@ function useStepView(step: LessonStep | undefined) {
   }, [step, setFocus, playDemo, stopDemo, resetCamera])
 }
 
+/** A read step's body in bites: each paragraph alone, term rows in threes. Shown one bite at a time. */
+type Bite = { kind: 'p'; text: string } | { kind: 'terms'; rows: [string, string][] }
+function bites(body: (string | [string, string])[]): Bite[] {
+  const out: Bite[] = []
+  for (const p of body) {
+    if (typeof p === 'string') out.push({ kind: 'p', text: p })
+    else {
+      const last = out[out.length - 1]
+      if (last?.kind === 'terms' && last.rows.length < 3) last.rows.push(p)
+      else out.push({ kind: 'terms', rows: [p] })
+    }
+  }
+  return out
+}
+
+function ReadStep({ step, shown }: { step: Extract<LessonStep, { kind: 'read' }>; shown: number }) {
+  const list = bites(step.body)
+  const lastRef = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (shown > 1) lastRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
+  }, [shown])
+  return (
+    <div className="space-y-3">
+      <StepTitle title={step.title} />
+      {list.slice(0, shown).map((b, i) => {
+        const current = i === shown - 1
+        return (
+          <div
+            key={i}
+            ref={current ? lastRef : undefined}
+            className={`bite space-y-1.5 transition-opacity ${current ? '' : 'opacity-60'}`}
+          >
+            {b.kind === 'p' ? (
+              <p className="text-[16px] leading-7">
+                <Rich text={b.text} />
+              </p>
+            ) : (
+              b.rows.map(([t, he]) => <TermRow key={t} term={t} he={he} />)
+            )}
+          </div>
+        )
+      })}
+      {/* the drawing comes in with the last bite, once the words it labels have been read */}
+      {step.diagram && shown >= list.length && (
+        <div className="bite">
+          <Diagram id={step.diagram} />
+        </div>
+      )}
+      {step.focus && shown >= list.length && <p className="text-xs text-muted">המבנים המודגשים בכתום במודל.</p>}
+    </div>
+  )
+}
+
 function LessonPlayer({ lesson }: { lesson: Lesson }) {
   const stepIdx = useStore((s) => s.learn.step)
   const setStep = useStore((s) => s.setLessonStep)
@@ -364,7 +449,12 @@ function LessonPlayer({ lesson }: { lesson: Lesson }) {
   const step = lesson.steps[stepIdx]
   useStepView(step)
   const total = lesson.steps.length
-  const last = stepIdx === total - 1
+  const biteCount = step?.kind === 'read' ? bites(step.body).length : 1
+  // how many bites of the current step are open; a step reached by going back opens whole
+  const [shownAt, setShownAt] = useState<{ step: number; n: number }>({ step: stepIdx, n: 1 })
+  const shown = shownAt.step === stepIdx ? shownAt.n : 1
+  const more = shown < biteCount
+  const last = stepIdx === total - 1 && !more
   const blocked = step?.kind === 'quiz' && !answered.has(stepIdx)
   // reaching the last step (and answering it, if it's a quiz) counts as finishing, even without tapping "finish"
   useEffect(() => {
@@ -380,7 +470,7 @@ function LessonPlayer({ lesson }: { lesson: Lesson }) {
     return (
       <div className="space-y-3 text-center">
         <h2 className="text-xl font-extrabold">סיימתם את השיעור</h2>
-        <p dir="ltr" className="font-bold font-latin italic">
+        <p dir="ltr" className="font-bold font-latin">
           {lesson.la}
         </p>
         {nextLesson ? (
@@ -404,7 +494,11 @@ function LessonPlayer({ lesson }: { lesson: Lesson }) {
     <div className="flex gap-2 pt-2 pb-1">
       <button
         disabled={stepIdx === 0}
-        onClick={() => setStep(stepIdx - 1)}
+        onClick={() => {
+          const prev = lesson.steps[stepIdx - 1]
+          setShownAt({ step: stepIdx - 1, n: prev?.kind === 'read' ? bites(prev.body).length : 1 })
+          setStep(stepIdx - 1)
+        }}
         className="min-h-12 rounded-xl border border-line px-4 text-sm disabled:opacity-40"
       >
         → הקודם
@@ -412,12 +506,14 @@ function LessonPlayer({ lesson }: { lesson: Lesson }) {
       <button
         disabled={blocked}
         onClick={() => {
+          if (more) return setShownAt({ step: stepIdx, n: shown + 1 })
           if (last) complete(lesson.id)
+          setShownAt({ step: stepIdx + 1, n: 1 })
           setStep(stepIdx + 1)
         }}
         className="min-h-12 flex-1 rounded-xl bg-accent px-4 font-bold text-surface disabled:opacity-40"
       >
-        {blocked ? 'ענו נכון כדי להמשיך' : last ? 'סיום השיעור ✓' : 'הבא ←'}
+        {blocked ? 'ענו נכון כדי להמשיך' : more ? 'המשך ↓' : last ? 'סיום השיעור ✓' : 'הבא ←'}
       </button>
     </div>
   )
@@ -436,7 +532,7 @@ function LessonPlayer({ lesson }: { lesson: Lesson }) {
           <div className="text-[11px] text-muted">
             שיעור {n + 1} · שלב {UNITS[lesson.unit].stage + 1}: {UNITS[lesson.unit].he}
           </div>
-          <div dir="ltr" className="truncate text-right text-lg font-extrabold font-latin italic leading-tight">
+          <div dir="ltr" className="truncate text-right text-lg font-extrabold font-latin leading-tight">
             {lesson.la}
           </div>
           <div className="text-sm text-muted">{lesson.he}</div>
@@ -457,22 +553,7 @@ function LessonPlayer({ lesson }: { lesson: Lesson }) {
       )}
 
       <div className="flex-1">
-        {step.kind === 'read' && (
-          <div className="space-y-2">
-            <StepTitle title={step.title} />
-            {step.body.map((p, i) =>
-              typeof p === 'string' ? (
-                <p key={i} className="text-sm leading-relaxed text-fg/90">
-                  <Rich text={p} />
-                </p>
-              ) : (
-                <TermRow key={i} term={p[0]} he={p[1]} />
-              ),
-            )}
-            {step.diagram && <Diagram id={step.diagram} />}
-            {step.focus && <p className="text-xs text-muted">המבנים המודגשים בכתום במודל. אפשר לסובב ולהגדיל.</p>}
-          </div>
-        )}
+        {step.kind === 'read' && <ReadStep step={step} shown={shown} />}
         {step.kind === 'muscle' && <MuscleStep id={step.id} note={step.note} basic={step.basic} />}
         {step.kind === 'quiz' && (
           <QuizStep
