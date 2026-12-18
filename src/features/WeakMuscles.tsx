@@ -46,9 +46,15 @@ export function WeakMuscles() {
                 <div className="shrink-0 text-center text-[11px] leading-tight">
                   <div className="font-bold text-red-600 dark:text-red-400">✘ {stat.wrong}</div>
                   <div className="text-muted">✔ {stat.right}</div>
-                  <div className="mt-0.5 flex justify-center gap-0.5" aria-label={`${stat.run} מתוך ${MASTERED_RUN} נכונות ברצף`}>
+                  <div
+                    className="mt-0.5 flex justify-center gap-0.5"
+                    aria-label={`${stat.run} מתוך ${MASTERED_RUN} נכונות ברצף`}
+                  >
                     {Array.from({ length: MASTERED_RUN }, (_, i) => (
-                      <span key={i} className={`h-1.5 w-1.5 rounded-full ${i < stat.run ? 'bg-emerald-500' : 'bg-line'}`} />
+                      <span
+                        key={i}
+                        className={`h-1.5 w-1.5 rounded-full ${i < stat.run ? 'bg-emerald-500' : 'bg-line'}`}
+                      />
                     ))}
                   </div>
                 </div>

@@ -7,6 +7,8 @@ import { JointAxes } from './JointAxes'
 import { TriggerPointInfo } from './TriggerPointInfo'
 import { triggerPointOf } from '../data/triggerPoints'
 import { NameBlock } from './Names'
+import { DegreeMap } from './DegreeMap'
+import { Diagram } from './Diagrams'
 
 /** Latin/English runs inside Hebrew text, isolated so their punctuation doesn't jump around in RTL. */
 // an opening bracket right before a Latin word belongs to the run, so "(Valgus)" stays whole
@@ -55,7 +57,7 @@ function TermRow({ term, he }: { term: string; he: string }) {
         {term}
       </div>
       <div className="mt-0.5 text-sm leading-snug text-fg/85">
-        <Iso text={he} />
+        <Rich text={he} />
       </div>
     </div>
   )
@@ -98,8 +100,8 @@ function LessonsHome() {
         </h2>
         <p className="text-sm text-muted">
           מסלול לפי הסדר: עצמות, מישורי תנועה וצירים, מפרקים, סוגי מפרקים, רצועות, ואז שרירים: קודם היכרות (איפה הם ומה
-          הם עושים), ואחר כך לעומק: איזה מפרק, אילו צירים, תחילה, אחיזה ועצבוב. בסוף: איברים פנימיים ונקודות לחץ. מומלץ
-          ללכת לפי הסדר, אבל כל שיעור פתוח.
+          הם עושים), ואחר כך לעומק: איזה מפרק, אילו צירים, תחילה, אחיזה ועצבוב. אחר כך איברים פנימיים ונקודות לחץ,
+          ובסוף, כמו בתואר בפיזיותרפיה: ביומכניקה, ואז בדיקה וחשיבה קלינית. מומלץ ללכת לפי הסדר, אבל כל שיעור פתוח.
         </p>
         <div className="mt-2 flex items-center gap-2 text-xs">
           <div className="h-2 flex-1 overflow-hidden rounded-full bg-line">
@@ -133,6 +135,7 @@ function LessonsHome() {
           </button>
         )}
       </div>
+      <DegreeMap />
       {STAGES.map((st, si) => {
         const units = UNITS.map((u, ui) => ({ ...u, ui })).filter((u) => u.stage === si)
         const lessons = LESSONS.filter((l) => UNITS[l.unit].stage === si)
@@ -466,6 +469,7 @@ function LessonPlayer({ lesson }: { lesson: Lesson }) {
                 <TermRow key={i} term={p[0]} he={p[1]} />
               ),
             )}
+            {step.diagram && <Diagram id={step.diagram} />}
             {step.focus && <p className="text-xs text-muted">המבנים המודגשים בכתום במודל. אפשר לסובב ולהגדיל.</p>}
           </div>
         )}

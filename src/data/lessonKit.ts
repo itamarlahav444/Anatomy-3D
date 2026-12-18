@@ -1,5 +1,19 @@
 import type { MotionId } from './types'
 
+/** Drawings that read steps can show, rendered by features/Diagrams.tsx. */
+export type DiagramId =
+  | 'momentArm'
+  | 'lever1'
+  | 'lever2'
+  | 'lever3'
+  | 'lengthTension'
+  | 'chains'
+  | 'rollGlide'
+  | 'plumbLine'
+  | 'gaitCycle'
+  | 'goniometer'
+  | 'icf'
+
 /** Lesson types and the small builders that authored lessons use. Text supports **bold**. */
 /** A paragraph of Hebrew text, or a term row: [Latin/English term, Hebrew explanation]. */
 export type Para = string | [string, string]
@@ -11,6 +25,8 @@ export type LessonStep =
       body: Para[]
       focus?: string[]
       motion?: MotionId
+      /** A small labelled drawing shown under the text (force vectors, levers, gait cycle…). */
+      diagram?: DiagramId
     }
   | { kind: 'muscle'; id: string; note?: string; /** identity only: where it is and what it does */ basic?: boolean }
   | {
@@ -41,6 +57,8 @@ export const U = {
   muscleBasics: 5,
   viscera: 14,
   triggerPoints: 15,
+  biomechanics: 16,
+  assessment: 17,
 } as const
 
 export const read = (

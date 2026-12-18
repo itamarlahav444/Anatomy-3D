@@ -37,7 +37,9 @@ function ExerciseList() {
     <div className="space-y-3">
       <div>
         <h2 className="flex items-baseline gap-2">
-          <span dir="ltr" lang="en" className="font-latin text-[26px] italic leading-none">Exercises</span>{' '}
+          <span dir="ltr" lang="en" className="font-latin text-[26px] italic leading-none">
+            Exercises
+          </span>{' '}
           <span className="text-sm text-muted">תרגילים</span>
         </h2>
         <p className="text-sm text-muted">

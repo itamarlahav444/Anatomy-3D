@@ -38,7 +38,7 @@ export function UpdateGate() {
       className="fixed inset-0 z-[100] grid place-items-center bg-black/70 p-6 backdrop-blur-sm"
     >
       <div className="w-full max-w-sm rounded-2xl bg-surface p-6 text-center shadow-2xl">
-                <h2 className="mt-2 text-xl font-extrabold">יצאה גרסה חדשה</h2>
+        <h2 className="mt-2 text-xl font-extrabold">יצאה גרסה חדשה</h2>
         <p className="mt-1 text-sm text-muted">
           <span dir="ltr" className="font-mono">
             v{__APP_VERSION__} → v{next}

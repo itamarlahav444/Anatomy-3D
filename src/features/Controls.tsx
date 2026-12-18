@@ -199,7 +199,17 @@ export function ViewerControls() {
   )
 }
 
-function Fab({ on, onClick, label, children }: { on?: boolean; onClick: () => void; label: string; children: ReactNode }) {
+function Fab({
+  on,
+  onClick,
+  label,
+  children,
+}: {
+  on?: boolean
+  onClick: () => void
+  label: string
+  children: ReactNode
+}) {
   return (
     <button
       onClick={onClick}
@@ -291,7 +301,9 @@ export function MuscleList() {
     <div className="space-y-3">
       <div>
         <h2 className="flex items-baseline gap-2">
-          <span dir="ltr" lang="la" className="text-[26px] italic leading-none">Musculi</span>{' '}
+          <span dir="ltr" lang="la" className="text-[26px] italic leading-none">
+            Musculi
+          </span>{' '}
           <span className="text-sm text-muted">Muscles · שרירים</span>
         </h2>
         <p className="text-sm text-muted">
