@@ -1,6 +1,7 @@
 import { DEPTH_LABEL, GROUPS, MUSCLE_BY_ID } from '.'
 import { muscle, quiz, read, U, type Lesson, type LessonStep, type Para } from './lessonKit'
 import { ARM_BONES, BONE_TYPES, FOOT_BONES, JOINT_LESSONS, PLANES_PRACTICE } from './pathLessons'
+import { JOINTS, jointActions, jointsOf, PLANES } from './jointActions'
 import type { Muscle } from './types'
 
 export type { Lesson, LessonStep, Para } from './lessonKit'
@@ -843,6 +844,52 @@ function generated(lesson: Lesson): LessonStep[] {
         focus: [m.id],
       })
     })
+  // which joint(s), and which plane and axis
+  const jointLabel = (id: string) =>
+    [...jointsOf(id)]
+      .sort()
+      .map((j) => `${JOINTS[j].la} (${JOINTS[j].he})`)
+      .join(' + ')
+  const movers = shuffle(
+    here.filter((m) => jointsOf(m.id).length),
+    r,
+  )
+  const jm = movers[0]
+  if (jm) {
+    const correct = jointLabel(jm.id)
+    const others = shuffle([...new Set(pool.map((o) => jointLabel(o.id)).filter((o) => o && o !== correct))], r).slice(
+      0,
+      3,
+    )
+    if (others.length >= 2) {
+      const options = shuffle([correct, ...others], r)
+      out.push({
+        kind: 'quiz',
+        q: `על איזה מפרק פועל ${jm.la}?`,
+        options,
+        answer: options.indexOf(correct),
+        why: `${jm.la}: ${correct}`,
+        focus: [jm.id],
+      })
+    }
+  }
+  const am = movers[1] ?? movers[0]
+  const act =
+    am &&
+    jointActions(am.id).flatMap((a) => a.moves.filter((mv) => mv.plane).map((mv) => ({ ...mv, joint: a.joint })))[0]
+  if (am && act?.plane) {
+    const opt = (p: keyof typeof PLANES) => `${PLANES[p].he}, ${PLANES[p].axisHe}`
+    const correct = opt(act.plane)
+    const options = shuffle((['S', 'F', 'T'] as const).map(opt), r)
+    out.push({
+      kind: 'quiz',
+      q: `${am.la}: ${act.he} (${act.en}) של ${JOINTS[act.joint].he}. באיזה מישור וסביב איזה ציר?`,
+      options,
+      answer: options.indexOf(correct),
+      why: `${act.en} = ${correct}.`,
+      focus: [am.id],
+    })
+  }
   return out
 }
 
