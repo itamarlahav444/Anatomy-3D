@@ -45,7 +45,13 @@ export const BONE_TYPES: Lesson = {
       ['Haematopoiesis', 'ייצור תאי דם במח העצם האדום'],
       ['Storage', 'מאגר מינרלים, בעיקר סידן וזרחן'],
     ]),
-    quiz('איזו עצם היא ססמואידית?', ['Patella', 'Scapula', 'Talus', 'Ulna'], 0, 'ה-Patella יושבת בתוך גיד הארבע-ראשי.', ['patella']),
+    quiz(
+      'איזו עצם היא ססמואידית?',
+      ['Patella', 'Scapula', 'Talus', 'Ulna'],
+      0,
+      'ה-Patella יושבת בתוך גיד הארבע-ראשי.',
+      ['patella'],
+    ),
     quiz(
       'איפה נמצאת לוחית הגדילה אצל ילדים?',
       ['Metaphysis (בין הגוף לקצה)', 'Diaphysis (באמצע הגוף)', 'Periosteum', 'בסחוס המפרקי'],
@@ -96,7 +102,10 @@ export const ARM_BONES: Lesson = {
     read(
       'כף היד · Manus',
       [
-        ['Ossa carpi', '8 עצמות שורש כף היד בשתי שורות. השורה הקרובה, מהאגודל לזרת: Scaphoid, Lunate, Triquetrum, Pisiform. הרחוקה: Trapezium, Trapezoid, Capitate, Hamate'],
+        [
+          'Ossa carpi',
+          '8 עצמות שורש כף היד בשתי שורות. השורה הקרובה, מהאגודל לזרת: Scaphoid, Lunate, Triquetrum, Pisiform. הרחוקה: Trapezium, Trapezoid, Capitate, Hamate',
+        ],
         ['Ossa metacarpi', '5 עצמות מסרק היד'],
         ['Phalanges', '14 גלילים: 3 בכל אצבע ו-2 באגודל'],
         'ה-Scaphoid היא עצם שורש כף היד שנשברת הכי הרבה, בנפילה על יד פשוטה.',
@@ -110,9 +119,13 @@ export const ARM_BONES: Lesson = {
       'הביספס נאחז בגבשושית הרדיוס, ולכן הוא גם מסובב את האמה לסופינציה.',
       ['radius'],
     ),
-    quiz('איזו עצם נמצאת בצד האגודל של האמה?', ['Radius', 'Ulna', 'Humerus', 'Scaphoid'], 0, 'Radius = צד האגודל (לטרלי).', [
-      'radius',
-    ]),
+    quiz(
+      'איזו עצם נמצאת בצד האגודל של האמה?',
+      ['Radius', 'Ulna', 'Humerus', 'Scaphoid'],
+      0,
+      'Radius = צד האגודל (לטרלי).',
+      ['radius'],
+    ),
     quiz('כמה עצמות יש בשורש כף היד (Carpus)?', ['8', '5', '7', '14'], 0, 'שתי שורות של 4: סה"כ 8.', ['hand']),
   ],
 }
@@ -151,12 +164,20 @@ export const FOOT_BONES: Lesson = {
       'הקרסולית החיצונית היא הקצה התחתון של ה-Fibula. הפנימית שייכת ל-Tibia.',
       ['fibula'],
     ),
-    quiz('איפה נאחז גיד אכילס?', ['Calcaneus', 'Talus', 'Navicular', 'Fibula'], 0, 'גיד אכילס נאחז בגבשושית העקב (Calcaneus).', [
-      'foot',
-    ]),
-    quiz('כמה עצמות יש בשורש כף הרגל (Tarsus)?', ['7', '8', '5', '14'], 0, 'Talus, Calcaneus, Navicular, Cuboid ושלוש Cuneiform.', [
-      'foot',
-    ]),
+    quiz(
+      'איפה נאחז גיד אכילס?',
+      ['Calcaneus', 'Talus', 'Navicular', 'Fibula'],
+      0,
+      'גיד אכילס נאחז בגבשושית העקב (Calcaneus).',
+      ['foot'],
+    ),
+    quiz(
+      'כמה עצמות יש בשורש כף הרגל (Tarsus)?',
+      ['7', '8', '5', '14'],
+      0,
+      'Talus, Calcaneus, Navicular, Cuboid ושלוש Cuneiform.',
+      ['foot'],
+    ),
   ],
 }
 
@@ -172,20 +193,19 @@ export const PLANES_PRACTICE: Lesson = {
     read('הכלל · The rule', [
       'הציר תמיד **ניצב** למישור התנועה. האיבר נע במישור ומסתובב סביב הציר, כמו דלת שנעה סביב הצירים שלה.',
       ['Sagittal plane ↔ Mediolateral axis', 'כפיפה ופשיטה. הציר עובר מצד לצד (ציר רוחבי, מדיאלי-לטרלי)'],
-      ['Frontal plane ↔ Anteroposterior axis', 'הרחקה, קירוב וכפיפה צידית של הגו. הציר עובר מלפנים לאחור (ציר סגיטלי, קדמי-אחורי)'],
+      [
+        'Frontal plane ↔ Anteroposterior axis',
+        'הרחקה, קירוב וכפיפה צידית של הגו. הציר עובר מלפנים לאחור (ציר סגיטלי, קדמי-אחורי)',
+      ],
       ['Transverse plane ↔ Longitudinal axis', 'סיבובים, פרונציה וסופינציה. הציר עובר מלמעלה למטה (ציר אורכי, אנכי)'],
       'שמות הצירים משתנים בין ספרים. כאן קוראים לכל ציר לפי הכיוון שבו הוא עובר.',
     ]),
-    read(
-      'מישור סגיטלי · Sagittal',
-      ['כפיפה של הירך: הרגל עולה קדימה, סביב ציר שעובר מצד לצד דרך מפרק הירך.'],
-      { motion: 'hip_flexion' },
-    ),
-    read(
-      'מישור פרונטלי · Frontal',
-      ['כפיפה צידית של הגו: הגו נוטה הצידה, סביב ציר שעובר מלפנים לאחור.'],
-      { motion: 'trunk_lateral_flexion' },
-    ),
+    read('מישור סגיטלי · Sagittal', ['כפיפה של הירך: הרגל עולה קדימה, סביב ציר שעובר מצד לצד דרך מפרק הירך.'], {
+      motion: 'hip_flexion',
+    }),
+    read('מישור פרונטלי · Frontal', ['כפיפה צידית של הגו: הגו נוטה הצידה, סביב ציר שעובר מלפנים לאחור.'], {
+      motion: 'trunk_lateral_flexion',
+    }),
     read('מישור רוחבי · Transverse', ['סיבוב של הגו: הכתפיים מסתובבות, סביב ציר אורכי שעובר לאורך עמוד השדרה.'], {
       motion: 'trunk_rotation',
     }),
@@ -197,7 +217,12 @@ export const PLANES_PRACTICE: Lesson = {
     ),
     quiz(
       'כפיפה צידית של הגו (Side bend) היא במישור…',
-      ['פרונטלי, סביב ציר קדמי-אחורי', 'סגיטלי, סביב ציר מדיאלי-לטרלי', 'רוחבי, סביב ציר אורכי', 'פרונטלי, סביב ציר אורכי'],
+      [
+        'פרונטלי, סביב ציר קדמי-אחורי',
+        'סגיטלי, סביב ציר מדיאלי-לטרלי',
+        'רוחבי, סביב ציר אורכי',
+        'פרונטלי, סביב ציר אורכי',
+      ],
       0,
       'הגו נע הצידה במישור הפרונטלי, והציר ניצב לו: מלפנים לאחור.',
     ),
@@ -209,7 +234,12 @@ export const PLANES_PRACTICE: Lesson = {
     ),
     quiz(
       'סיבוב חיצוני של הכתף, כשהמרפק צמוד לגוף, קורה במישור…',
-      ['רוחבי, סביב ציר אורכי', 'סגיטלי, סביב ציר מדיאלי-לטרלי', 'פרונטלי, סביב ציר קדמי-אחורי', 'רוחבי, סביב ציר קדמי-אחורי'],
+      [
+        'רוחבי, סביב ציר אורכי',
+        'סגיטלי, סביב ציר מדיאלי-לטרלי',
+        'פרונטלי, סביב ציר קדמי-אחורי',
+        'רוחבי, סביב ציר קדמי-אחורי',
+      ],
       0,
       'כל הסיבובים קורים במישור הרוחבי, סביב הציר האורכי של העצם.',
     ),
@@ -311,7 +341,10 @@ const JOINTS_LOWER: Lesson = {
       'הקרסול · Articulatio talocruralis',
       [
         'השוקה והשוקית יוצרות "מלקחיים" (Mortise) שבתוכם יושב ה-Talus. תנועות: כפיפה גבית ופלנטרית.',
-        ['Articulatio subtalaris', 'מתחת לקרסול, בין ה-Talus ל-Calcaneus: היפוך כף הרגל פנימה (Inversion) והחוצה (Eversion)'],
+        [
+          'Articulatio subtalaris',
+          'מתחת לקרסול, בין ה-Talus ל-Calcaneus: היפוך כף הרגל פנימה (Inversion) והחוצה (Eversion)',
+        ],
       ],
       { focus: ['tibia', 'fibula', 'foot'], motion: 'ankle_dorsiflexion' },
     ),
@@ -337,9 +370,13 @@ const JOINTS_LOWER: Lesson = {
       'מפרק הקרסול (Talocrural) נותן כפיפה גבית ופלנטרית. ההיפוך פנימה והחוצה קורה מתחתיו, במפרק ה-Subtalar.',
       ['foot'],
     ),
-    quiz('איזו עצם לא משתתפת במפרק הברך?', ['Fibula', 'Femur', 'Tibia', 'Patella'], 0, 'ה-Fibula מתחברת לשוקה מתחת לברך.', [
-      'fibula',
-    ]),
+    quiz(
+      'איזו עצם לא משתתפת במפרק הברך?',
+      ['Fibula', 'Femur', 'Tibia', 'Patella'],
+      0,
+      'ה-Fibula מתחברת לשוקה מתחת לברך.',
+      ['fibula'],
+    ),
   ],
 }
 
@@ -366,7 +403,10 @@ const JOINTS_UPPER: Lesson = {
         'שלושה מפרקים בתוך קופסית אחת:',
         ['Articulatio humeroulnaris', 'בין ה-Trochlea של הזרוע ל-Ulna: כפיפה ופשיטה'],
         ['Articulatio humeroradialis', 'בין ה-Capitulum של הזרוע לראש הרדיוס'],
-        ['Articulatio radioulnaris proximalis', 'ראש הרדיוס מסתובב ליד ה-Ulna: פרונציה וסופינציה, יחד עם המפרק הרדיו-אולנרי הדיסטלי'],
+        [
+          'Articulatio radioulnaris proximalis',
+          'ראש הרדיוס מסתובב ליד ה-Ulna: פרונציה וסופינציה, יחד עם המפרק הרדיו-אולנרי הדיסטלי',
+        ],
       ],
       { focus: ['humerus', 'radius', 'ulna'], motion: 'elbow_flexion' },
     ),
@@ -412,8 +452,14 @@ const JOINTS_SPINE: Lesson = {
     read(
       'בין שתי חוליות · Two vertebrae',
       [
-        ['Discus intervertebralis', 'הדיסק, בין גופי החוליות: טבעת סיבית מבחוץ (Annulus fibrosus) וגרעין רך במרכז (Nucleus pulposus)'],
-        ['Articulationes zygapophysiales', 'מפרקי הפאסטה (Facet joints): מפרקים סינוביאליים קטנים מאחור. הכיוון שלהם קובע איזו תנועה קלה בכל אזור'],
+        [
+          'Discus intervertebralis',
+          'הדיסק, בין גופי החוליות: טבעת סיבית מבחוץ (Annulus fibrosus) וגרעין רך במרכז (Nucleus pulposus)',
+        ],
+        [
+          'Articulationes zygapophysiales',
+          'מפרקי הפאסטה (Facet joints): מפרקים סינוביאליים קטנים מאחור. הכיוון שלהם קובע איזו תנועה קלה בכל אזור',
+        ],
       ],
       { focus: ['lumbar'] },
     ),
@@ -472,8 +518,14 @@ const JOINT_CLASSES: Lesson = {
     read(
       'לפי החומר המחבר · Structural',
       [
-        ['Articulatio fibrosa', 'מפרק סיבי: העצמות מחוברות ברקמה סיבית, כמעט בלי תנועה. למשל תפרי הגולגולת (Suturae) והחיבור התחתון בין השוקה לשוקית (Syndesmosis)'],
-        ['Articulatio cartilaginea', 'מפרק סחוסי: העצמות מחוברות בסחוס, תנועה מועטה. למשל הדיסקים בין החוליות וה-Symphysis pubica'],
+        [
+          'Articulatio fibrosa',
+          'מפרק סיבי: העצמות מחוברות ברקמה סיבית, כמעט בלי תנועה. למשל תפרי הגולגולת (Suturae) והחיבור התחתון בין השוקה לשוקית (Syndesmosis)',
+        ],
+        [
+          'Articulatio cartilaginea',
+          'מפרק סחוסי: העצמות מחוברות בסחוס, תנועה מועטה. למשל הדיסקים בין החוליות וה-Symphysis pubica',
+        ],
         ['Articulatio synovialis', 'מפרק סינוביאלי: יש חלל ונוזל, תנועה חופשית. רוב מפרקי הגפיים'],
       ],
       { focus: ['skull', 'lumbar', 'hip_bone'] },
@@ -632,7 +684,12 @@ const LIGAMENTS_INTRO: Lesson = {
       ['Grade II', 'קרע חלקי, מעט רפיון'],
       ['Grade III', 'קרע מלא, המפרק לא יציב'],
     ]),
-    quiz('מה רצועה מחברת?', ['עצם לעצם', 'שריר לעצם', 'שריר לשריר', 'עור לעצם'], 0, 'רצועה = עצם לעצם. גיד = שריר לעצם.'),
+    quiz(
+      'מה רצועה מחברת?',
+      ['עצם לעצם', 'שריר לעצם', 'שריר לשריר', 'עור לעצם'],
+      0,
+      'רצועה = עצם לעצם. גיד = שריר לעצם.',
+    ),
     quiz(
       'קרע מלא ברצועה, עם מפרק לא יציב, הוא נקע בדרגה…',
       ['III', 'I', 'II', 'זה לא נקע'],
@@ -658,7 +715,10 @@ const LIGAMENTS_LOWER: Lesson = {
     read(
       'הירך · Hip',
       [
-        ['Lig. iliofemorale', 'רצועת Y: מה-AIIS אל הקו הבין-טרוכנטרי. החזקה בגוף. מגבילה **פשיטה** של הירך, ולכן אפשר לעמוד זקוף כמעט בלי מאמץ שרירי'],
+        [
+          'Lig. iliofemorale',
+          'רצועת Y: מה-AIIS אל הקו הבין-טרוכנטרי. החזקה בגוף. מגבילה **פשיטה** של הירך, ולכן אפשר לעמוד זקוף כמעט בלי מאמץ שרירי',
+        ],
         ['Lig. pubofemorale', 'מלמטה ומלפנים: מגבילה **הרחקה** (ופשיטה)'],
         ['Lig. ischiofemorale', 'מאחור: מגבילה **סיבוב פנימי** (ופשיטה)'],
         ['Lig. capitis femoris', 'בתוך המפרק, מראש הפמור למכתשית. כמעט לא מייצבת, אבל עובר בה עורק קטן לראש הפמור'],
@@ -668,9 +728,18 @@ const LIGAMENTS_LOWER: Lesson = {
     read(
       'הברך · Knee',
       [
-        ['ACL · Lig. cruciatum anterius', 'הצולבת הקדמית: מונעת תזוזה של השוקה **קדימה** ביחס לפמור, ומגבילה סיבוב. נקרעת בנחיתה או בעצירה פתאומית עם סיבוב'],
-        ['PCL · Lig. cruciatum posterius', 'הצולבת האחורית: מונעת תזוזה של השוקה **אחורה**. נפגעת במכה ישירה בקדמת השוק'],
-        ['MCL · Lig. collaterale tibiale', 'הצידית הפנימית: מתנגדת לכוח שדוחף את הברך פנימה (**Valgus**). מחוברת למניסקוס המדיאלי'],
+        [
+          'ACL · Lig. cruciatum anterius',
+          'הצולבת הקדמית: מונעת תזוזה של השוקה **קדימה** ביחס לפמור, ומגבילה סיבוב. נקרעת בנחיתה או בעצירה פתאומית עם סיבוב',
+        ],
+        [
+          'PCL · Lig. cruciatum posterius',
+          'הצולבת האחורית: מונעת תזוזה של השוקה **אחורה**. נפגעת במכה ישירה בקדמת השוק',
+        ],
+        [
+          'MCL · Lig. collaterale tibiale',
+          'הצידית הפנימית: מתנגדת לכוח שדוחף את הברך פנימה (**Valgus**). מחוברת למניסקוס המדיאלי',
+        ],
         ['LCL · Lig. collaterale fibulare', 'הצידית החיצונית: מהפמור לראש הפיבולה. מתנגדת ל-**Varus**'],
         ['Lig. patellae', 'רצועת הפיקה: מהפיקה לגבשושית השוקה, המשך גיד הארבע-ראשי'],
         ['Menisci', 'המניסקוס המדיאלי בצורת C ומחובר ל-MCL, ולכן נפגע יותר. הלטרלי כמעט עגול ונייד יותר'],
@@ -680,7 +749,10 @@ const LIGAMENTS_LOWER: Lesson = {
     read(
       'הקרסול · Ankle',
       [
-        ['ATFL · Lig. talofibulare anterius', 'מה-Fibula ל-Talus, מלפנים. הרצועה שנפגעת הכי הרבה בנקע קרסול רגיל (Inversion)'],
+        [
+          'ATFL · Lig. talofibulare anterius',
+          'מה-Fibula ל-Talus, מלפנים. הרצועה שנפגעת הכי הרבה בנקע קרסול רגיל (Inversion)',
+        ],
         ['CFL · Lig. calcaneofibulare', 'מה-Fibula לעקב. נפגעת שנייה, בנקע חמור יותר'],
         ['PTFL · Lig. talofibulare posterius', 'מאחור. החזקה מהשלוש, ונפגעת לעיתים רחוקות'],
         ['Lig. deltoideum', 'הרצועה הדלתואידית בצד הפנימי: רחבה וחזקה מאוד, מתנגדת ל-Eversion'],
@@ -690,7 +762,10 @@ const LIGAMENTS_LOWER: Lesson = {
     read(
       'הקשת · Arch',
       [
-        ['Aponeurosis plantaris', 'הפאסיה הפלנטרית: מהעקב לבסיס האצבעות, מחזיקה את הקשת. דלקת שלה (Plantar fasciitis) גורמת לכאב בעקב'],
+        [
+          'Aponeurosis plantaris',
+          'הפאסיה הפלנטרית: מהעקב לבסיס האצבעות, מחזיקה את הקשת. דלקת שלה (Plantar fasciitis) גורמת לכאב בעקב',
+        ],
         ['Lig. calcaneonaviculare plantare', 'רצועת הקפיץ (Spring ligament): תומכת בראש ה-Talus ובקשת המדיאלית'],
       ],
       { focus: ['foot'] },
@@ -736,9 +811,15 @@ const LIGAMENTS_UPPER: Lesson = {
     read(
       'הכתף · Shoulder',
       [
-        ['Ligg. glenohumeralia', 'שלוש התעבויות בקדמת הקופסית: עליונה, אמצעית ותחתונה. התחתונה מייצבת בעיקר כשהיד מורמת ומסובבת החוצה, התנוחה של פריקה קדמית'],
+        [
+          'Ligg. glenohumeralia',
+          'שלוש התעבויות בקדמת הקופסית: עליונה, אמצעית ותחתונה. התחתונה מייצבת בעיקר כשהיד מורמת ומסובבת החוצה, התנוחה של פריקה קדמית',
+        ],
         ['Lig. coracohumerale', 'מזיז המקור (Coracoid) לראש הזרוע'],
-        ['Lig. coracoacromiale', 'בין זיז המקור לאקרומיון: יוצרת "גג" מעל ראש הזרוע. גיד ה-Supraspinatus עובר מתחתיה, ושם קורית צביטה (Impingement)'],
+        [
+          'Lig. coracoacromiale',
+          'בין זיז המקור לאקרומיון: יוצרת "גג" מעל ראש הזרוע. גיד ה-Supraspinatus עובר מתחתיה, ושם קורית צביטה (Impingement)',
+        ],
         ['Lig. acromioclaviculare', 'מחזקת את מפרק ה-AC'],
         ['Lig. coracoclaviculare', 'שני חלקים, Conoid ו-Trapezoid: מחזיקים את הבריח למטה. נקרעים בפריקת AC קשה'],
       ],
@@ -749,14 +830,20 @@ const LIGAMENTS_UPPER: Lesson = {
       [
         ['UCL · Lig. collaterale ulnare', 'הצידית המדיאלית: מתנגדת ל-Valgus. נפגעת אצל זורקים'],
         ['RCL · Lig. collaterale radiale', 'הצידית הלטרלית: מתנגדת ל-Varus'],
-        ['Lig. anulare radii', 'הרצועה הטבעתית: עוטפת את ראש הרדיוס ומחזיקה אותו צמוד ל-Ulna בזמן סיבוב. אצל ילדים קטנים הראש יכול לחמוק ממנה במשיכה חזקה ביד (Pulled elbow)'],
+        [
+          'Lig. anulare radii',
+          'הרצועה הטבעתית: עוטפת את ראש הרדיוס ומחזיקה אותו צמוד ל-Ulna בזמן סיבוב. אצל ילדים קטנים הראש יכול לחמוק ממנה במשיכה חזקה ביד (Pulled elbow)',
+        ],
       ],
       { focus: ['humerus', 'radius', 'ulna'] },
     ),
     read(
       'שורש כף היד · Wrist',
       [
-        ['Retinaculum flexorum', 'הרצועה הרוחבית של שורש כף היד (Transverse carpal ligament): הגג של התעלה הקרפלית. בתעלה עוברים העצב המדיאני וגידי הכופפים. לחץ על העצב = Carpal tunnel syndrome'],
+        [
+          'Retinaculum flexorum',
+          'הרצועה הרוחבית של שורש כף היד (Transverse carpal ligament): הגג של התעלה הקרפלית. בתעלה עוברים העצב המדיאני וגידי הכופפים. לחץ על העצב = Carpal tunnel syndrome',
+        ],
       ],
       { focus: ['hand'] },
     ),
@@ -795,7 +882,10 @@ const LIGAMENTS_SPINE: Lesson = {
       'לאורך גופי החוליות · Longitudinal',
       [
         ['ALL · Lig. longitudinale anterius', 'לאורך החזית של גופי החוליות והדיסקים: רחבה וחזקה, מגבילה **פשיטה**'],
-        ['PLL · Lig. longitudinale posterius', 'לאורך הגב של גופי החוליות, בתוך התעלה: צרה יותר, מגבילה **כפיפה**. בגלל שהיא צרה, פריצת דיסק יוצאת בדרך כלל אחורה ולצד (Posterolateral)'],
+        [
+          'PLL · Lig. longitudinale posterius',
+          'לאורך הגב של גופי החוליות, בתוך התעלה: צרה יותר, מגבילה **כפיפה**. בגלל שהיא צרה, פריצת דיסק יוצאת בדרך כלל אחורה ולצד (Posterolateral)',
+        ],
       ],
       { focus: ['lumbar', 'thoracic'] },
     ),

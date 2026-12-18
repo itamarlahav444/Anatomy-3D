@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom'
 import { DEPTH_LABEL, GROUPS, MOTIONS, MUSCLE_BY_ID } from '../data'
 import { isUnlocked, LESSON_BY_ID, LESSONS, STAGES, UNITS, type Lesson, type LessonStep } from '../data/lessons'
 import { useStore, weakMuscles } from '../store'
+import { JointAxes } from './JointAxes'
 import { NameBlock } from './Names'
 
 /** Latin/English runs inside Hebrew text, isolated so their punctuation doesn't jump around in RTL. */
@@ -88,13 +89,14 @@ function LessonsHome() {
     <div className="space-y-4">
       <div>
         <h2 className="flex items-baseline gap-2">
-          <span dir="ltr" lang="la" className="text-[26px] italic leading-none">Lectiones</span>{' '}
+          <span dir="ltr" lang="la" className="text-[26px] italic leading-none">
+            Lectiones
+          </span>{' '}
           <span className="text-sm text-muted">Lessons · שיעורים</span>
         </h2>
         <p className="text-sm text-muted">
-          מסלול לפי הסדר: עצמות, מישורי תנועה וצירים, מפרקים, סוגי מפרקים, רצועות, ואז שרירים: קודם היכרות (איפה
-          הם ומה הם עושים), ואחר כך לעומק: איזה מפרק, אילו צירים, תחילה, אחיזה ועצבוב. מומלץ ללכת לפי הסדר, אבל כל
-          שיעור פתוח.
+          מסלול לפי הסדר: עצמות, מישורי תנועה וצירים, מפרקים, סוגי מפרקים, רצועות, ואז שרירים: קודם היכרות (איפה הם ומה
+          הם עושים), ואחר כך לעומק: איזה מפרק, אילו צירים, תחילה, אחיזה ועצבוב. מומלץ ללכת לפי הסדר, אבל כל שיעור פתוח.
         </p>
         <div className="mt-2 flex items-center gap-2 text-xs">
           <div className="h-2 flex-1 overflow-hidden rounded-full bg-line">
@@ -154,38 +156,38 @@ function LessonsHome() {
                   </h4>
                 )}
                 <ol className="divide-y divide-line">
-                {LESSONS.filter((l) => l.unit === ui).map((l) => {
-                  const n = LESSONS.indexOf(l) + 1
-                  const isDone = done.includes(l.id)
-                  const unlocked = isUnlocked(l.id, done)
-                  return (
-                    <li key={l.id}>
-                      {/* the order is a recommendation, never a wall: a lost or reset progress must not lock anyone out */}
-                      <button
-                        onClick={() => open(l.id)}
-                        className={`flex min-h-14 w-full items-center gap-3 px-1 py-2 text-start ${unlocked ? '' : 'opacity-60'}`}
-                      >
-                        <span
-                          className={`grid h-8 w-8 shrink-0 place-items-center rounded-full text-xs font-bold ${
-                            isDone
-                              ? 'bg-emerald-500 text-white'
-                              : unlocked
-                                ? 'bg-accent/15 text-accent'
-                                : 'bg-surface-2 text-muted'
-                          }`}
+                  {LESSONS.filter((l) => l.unit === ui).map((l) => {
+                    const n = LESSONS.indexOf(l) + 1
+                    const isDone = done.includes(l.id)
+                    const unlocked = isUnlocked(l.id, done)
+                    return (
+                      <li key={l.id}>
+                        {/* the order is a recommendation, never a wall: a lost or reset progress must not lock anyone out */}
+                        <button
+                          onClick={() => open(l.id)}
+                          className={`flex min-h-14 w-full items-center gap-3 px-1 py-2 text-start ${unlocked ? '' : 'opacity-60'}`}
                         >
-                          {isDone ? '✓' : n}
-                        </span>
-                        <span className="min-w-0">
-                          <span dir="ltr" className="block truncate text-right text-sm font-bold font-latin italic">
-                            {l.la}
+                          <span
+                            className={`grid h-8 w-8 shrink-0 place-items-center rounded-full text-xs font-bold ${
+                              isDone
+                                ? 'bg-emerald-500 text-white'
+                                : unlocked
+                                  ? 'bg-accent/15 text-accent'
+                                  : 'bg-surface-2 text-muted'
+                            }`}
+                          >
+                            {isDone ? '✓' : n}
                           </span>
-                          <span className="block text-xs text-muted">{l.he}</span>
-                        </span>
-                      </button>
-                    </li>
-                  )
-                })}
+                          <span className="min-w-0">
+                            <span dir="ltr" className="block truncate text-right text-sm font-bold font-latin italic">
+                              {l.la}
+                            </span>
+                            <span className="block text-xs text-muted">{l.he}</span>
+                          </span>
+                        </button>
+                      </li>
+                    )
+                  })}
                 </ol>
               </div>
             ))}
@@ -229,6 +231,9 @@ function MuscleStep({ id, note, basic }: { id: string; note?: string; basic?: bo
         </Row>
       ) : (
         <>
+          <Row en="Joints & axes" he="איזה מפרק ואילו צירים">
+            <JointAxes id={m.id} />
+          </Row>
           <Row en="Origin" he="תחילה">
             {m.origin.map((x) => (
               <div key={x.la} dir="ltr" className="text-right text-sm">
@@ -363,7 +368,7 @@ function LessonPlayer({ lesson }: { lesson: Lesson }) {
   if (finished) {
     return (
       <div className="space-y-3 text-center">
-                <h2 className="text-xl font-extrabold">סיימתם את השיעור</h2>
+        <h2 className="text-xl font-extrabold">סיימתם את השיעור</h2>
         <p dir="ltr" className="font-bold font-latin italic">
           {lesson.la}
         </p>

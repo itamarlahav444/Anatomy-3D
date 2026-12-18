@@ -4,6 +4,7 @@ import type { Muscle, Term } from '../data/types'
 import { useStore } from '../store'
 import { live } from '../viewer/pose'
 import { otherLabel } from '../data/structures'
+import { JointAxes } from './JointAxes'
 import { NameBlock } from './Names'
 import { studyLevel } from '../data/studyLevels'
 
@@ -177,6 +178,9 @@ function MuscleCard({ m }: { m: Muscle }) {
         </div>
       )}
 
+      <Section title="מפרק, מישור וציר" en="Joints & axes">
+        <JointAxes id={m.id} />
+      </Section>
       <Section title="תחילה" en="Origin">
         <TermList items={m.origin} />
       </Section>

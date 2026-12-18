@@ -34,7 +34,11 @@ export interface Lesson {
 /** Path unit numbers for authored lessons. */
 export const U = { bones: 0, planes: 1, joints: 2, jointTypes: 3, ligaments: 4, muscleBasics: 5 } as const
 
-export const read = (title: string, body: Para[], extra: Partial<Extract<LessonStep, { kind: 'read' }>> = {}): LessonStep => ({
+export const read = (
+  title: string,
+  body: Para[],
+  extra: Partial<Extract<LessonStep, { kind: 'read' }>> = {},
+): LessonStep => ({
   kind: 'read',
   title,
   body,
