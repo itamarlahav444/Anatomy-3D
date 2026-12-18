@@ -12,7 +12,7 @@ export function JointAxes({ id }: { id: string }) {
         const j = JOINTS[joint]
         return (
           <div key={joint} className="rounded-lg border border-line px-2.5 py-1.5">
-            <div dir="ltr" className="text-right font-latin text-base font-bold italic leading-tight">
+            <div dir="ltr" className="text-right font-latin text-base font-bold leading-tight">
               {j.la}
             </div>
             <div className="text-xs text-muted">

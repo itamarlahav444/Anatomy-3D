@@ -119,7 +119,7 @@ export function FindQuiz() {
                 {on ? '✓ ' : ''}
                 {he}
               </span>
-              <span dir="ltr" className="text-[11px] font-latin italic">
+              <span dir="ltr" className="text-[11px] font-latin">
                 {la}
               </span>
               <span className="text-[10px] opacity-70">{count} שרירים</span>
