@@ -32,7 +32,16 @@ export interface Lesson {
 }
 
 /** Path unit numbers for authored lessons. */
-export const U = { bones: 0, planes: 1, joints: 2, jointTypes: 3, ligaments: 4, muscleBasics: 5, viscera: 14 } as const
+export const U = {
+  bones: 0,
+  planes: 1,
+  joints: 2,
+  jointTypes: 3,
+  ligaments: 4,
+  muscleBasics: 5,
+  viscera: 14,
+  triggerPoints: 15,
+} as const
 
 export const read = (
   title: string,

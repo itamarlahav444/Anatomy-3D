@@ -5,6 +5,8 @@ import { useStore } from '../store'
 import { live } from '../viewer/pose'
 import { otherLabel } from '../data/structures'
 import { JointAxes } from './JointAxes'
+import { TriggerPointInfo } from './TriggerPointInfo'
+import { triggerPointOf } from '../data/triggerPoints'
 import { NameBlock } from './Names'
 import { studyLevel } from '../data/studyLevels'
 
@@ -233,6 +235,11 @@ function MuscleCard({ m }: { m: Muscle }) {
               <li key={x}>{x}</li>
             ))}
           </ul>
+        </Section>
+      )}
+      {triggerPointOf(m.id) && (
+        <Section title="נקודות לחץ" en="Trigger points">
+          <TriggerPointInfo id={m.id} />
         </Section>
       )}
       {m.clinical.length > 0 && (

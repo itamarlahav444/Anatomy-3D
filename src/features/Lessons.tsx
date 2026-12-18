@@ -4,6 +4,8 @@ import { DEPTH_LABEL, GROUPS, MOTIONS, MUSCLE_BY_ID } from '../data'
 import { isUnlocked, LESSON_BY_ID, LESSONS, STAGES, UNITS, type Lesson, type LessonStep } from '../data/lessons'
 import { useStore, weakMuscles } from '../store'
 import { JointAxes } from './JointAxes'
+import { TriggerPointInfo } from './TriggerPointInfo'
+import { triggerPointOf } from '../data/triggerPoints'
 import { NameBlock } from './Names'
 
 /** Latin/English runs inside Hebrew text, isolated so their punctuation doesn't jump around in RTL. */
@@ -96,8 +98,8 @@ function LessonsHome() {
         </h2>
         <p className="text-sm text-muted">
           מסלול לפי הסדר: עצמות, מישורי תנועה וצירים, מפרקים, סוגי מפרקים, רצועות, ואז שרירים: קודם היכרות (איפה הם ומה
-          הם עושים), ואחר כך לעומק: איזה מפרק, אילו צירים, תחילה, אחיזה ועצבוב. בסוף: איברים פנימיים. מומלץ ללכת לפי
-          הסדר, אבל כל שיעור פתוח.
+          הם עושים), ואחר כך לעומק: איזה מפרק, אילו צירים, תחילה, אחיזה ועצבוב. בסוף: איברים פנימיים ונקודות לחץ. מומלץ
+          ללכת לפי הסדר, אבל כל שיעור פתוח.
         </p>
         <div className="mt-2 flex items-center gap-2 text-xs">
           <div className="h-2 flex-1 overflow-hidden rounded-full bg-line">
@@ -256,6 +258,11 @@ function MuscleStep({ id, note, basic }: { id: string; note?: string; basic?: bo
               </div>
             ))}
           </Row>
+          {triggerPointOf(m.id) && (
+            <Row en="Trigger points" he="נקודות לחץ">
+              <TriggerPointInfo id={m.id} />
+            </Row>
+          )}
         </>
       )}
       <Row en="Actions" he="פעולות">
