@@ -1,5 +1,6 @@
 import { DEPTH_LABEL, GROUPS, MUSCLE_BY_ID } from '.'
 import { muscle, quiz, read, U, type Lesson, type LessonStep, type Para } from './lessonKit'
+import { TRIGGER_LESSONS } from './triggerLessons'
 import { VISCERA_LESSONS } from './visceraLessons'
 import { ARM_BONES, BONE_TYPES, FOOT_BONES, JOINT_LESSONS, PLANES_PRACTICE } from './pathLessons'
 import { JOINTS, jointActions, jointsOf, PLANES } from './jointActions'
@@ -23,6 +24,7 @@ export const STAGES: { la: string; en: string; he: string }[] = [
   { la: 'Ligamenta', en: 'Ligaments', he: 'רצועות' },
   { la: 'Musculi', en: 'Muscles', he: 'שרירים: מפרק, צירים ועצבוב' },
   { la: 'Viscera', en: 'Internal organs', he: 'איברים פנימיים' },
+  { la: 'Puncta trigger', en: 'Trigger points', he: 'נקודות לחץ' },
 ]
 
 /**
@@ -46,6 +48,7 @@ export const UNITS: { la: string; he: string; stage: number }[] = [
   { la: 'Membrum superius', he: 'לעומק: חגורת הכתף והגפה העליונה', stage: 5 },
   { la: 'Collum', he: 'לעומק: הצוואר', stage: 5 },
   { la: 'Viscera', he: 'איברים פנימיים', stage: 6 },
+  { la: 'Puncta trigger', he: 'נקודות לחץ וכאב מוקרן', stage: 7 },
 ]
 
 /** Region lesson r (1–4) becomes intro unit INTRO + r and in-depth unit DEEP + r. */
@@ -978,8 +981,8 @@ const DEEP_LESSONS: Lesson[] = REGIONS.map((l) => ({
 }))
 const INTROS = REGIONS.map(intro).filter((l): l is Lesson => !!l)
 
-/** The path: bones, planes, joints, joint types, ligaments, muscles (basics, part A, part B), internal organs. */
-export const LESSONS: Lesson[] = [...PATH, ...DEEP_LESSONS, ...INTROS, ...VISCERA_LESSONS].sort(
+/** The path: bones, planes, joints, joint types, ligaments, muscles (basics, part A, part B), internal organs, trigger points. */
+export const LESSONS: Lesson[] = [...PATH, ...DEEP_LESSONS, ...INTROS, ...VISCERA_LESSONS, ...TRIGGER_LESSONS].sort(
   (a, b) => a.unit - b.unit,
 )
 export const LESSON_BY_ID = new Map(LESSONS.map((l) => [l.id, l]))
