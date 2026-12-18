@@ -33,7 +33,7 @@ export function NameBlock({
   return (
     <div className={`min-w-0 ${className}`}>
       <div className="flex items-center gap-2">
-        <div dir="ltr" lang="la" className={`min-w-0 text-right font-extrabold italic ${z.la}`}>
+        <div dir="ltr" lang="la" className={`min-w-0 text-right font-extrabold ${z.la}`}>
           {item.la}
         </div>
         {speak && <SpeakButton text={item.la} />}

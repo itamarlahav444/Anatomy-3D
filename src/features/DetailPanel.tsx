@@ -8,11 +8,12 @@ import { JointAxes } from './JointAxes'
 import { TriggerPointInfo } from './TriggerPointInfo'
 import { triggerPointOf } from '../data/triggerPoints'
 import { NameBlock } from './Names'
+import { Iso } from './Lessons'
 import { studyLevel } from '../data/studyLevels'
 
 function Section({ title, en, children }: { title: string; en: string; children: ReactNode }) {
   return (
-    <section className="border-t border-line pt-3">
+    <section className="border-t border-line pt-3 first:border-t-0 first:pt-0">
       <h3 className="mb-1.5 flex items-baseline gap-2 text-sm font-bold text-accent">
         <span dir="ltr">{en}</span>
         <span className="text-xs font-normal text-muted">{title}</span>
@@ -54,7 +55,7 @@ function MuscleChips({ ids, tone }: { ids: string[]; tone: 'syn' | 'ant' }) {
             className={`flex min-h-9 flex-col items-center rounded-2xl border px-3 py-1 leading-tight hover:brightness-110 ${cls}`}
             title={m.en}
           >
-            <span dir="ltr" className="text-xs font-bold font-latin italic">
+            <span dir="ltr" className="text-xs font-bold font-latin">
               {m.la}
             </span>
             <span className="text-[10px] opacity-80">{m.he}</span>
@@ -126,137 +127,187 @@ function noMotionReason(m: Muscle) {
   return 'הפעולה שלו היא בעיקר ייצוב, נשימה או הידוק, ולא תנועה של מפרק שהמודל מזיז.'
 }
 
+type CardTab = 'role' | 'attach' | 'joints' | 'practice'
+const CARD_TABS: { id: CardTab; he: string }[] = [
+  { id: 'role', he: 'מה הוא עושה' },
+  { id: 'attach', he: 'חיבורים' },
+  { id: 'joints', he: 'מפרק וציר' },
+  { id: 'practice', he: 'בשטח' },
+]
+// the chosen tab stays when moving between muscles, so the same fact can be compared muscle to muscle
+let lastTab: CardTab = 'role'
+
+function Tabs({ tab, onTab }: { tab: CardTab; onTab: (t: CardTab) => void }) {
+  return (
+    <div role="tablist" aria-label="חלקי הכרטיס" className="grid grid-cols-4 gap-1 rounded-xl bg-surface-2 p-1">
+      {CARD_TABS.map((t) => {
+        const on = t.id === tab
+        return (
+          <button
+            key={t.id}
+            role="tab"
+            aria-selected={on}
+            onClick={() => onTab(t.id)}
+            className={`min-h-10 rounded-lg px-1 text-[13px] leading-tight transition-colors ${
+              on ? 'bg-surface font-bold text-fg shadow-sm' : 'text-muted'
+            }`}
+          >
+            {t.he}
+          </button>
+        )
+      })}
+    </div>
+  )
+}
+
 function MuscleCard({ m }: { m: Muscle }) {
   const demo = useStore((s) => s.demo)
   const playDemo = useStore((s) => s.playDemo)
   const stopDemo = useStore((s) => s.stopDemo)
+  const [tab, setTabState] = useState<CardTab>(lastTab)
+  const setTab = (t: CardTab) => {
+    lastTab = t
+    setTabState(t)
+  }
+  const hasPractice =
+    m.synergists.length + m.antagonists.length + m.exercises.length + m.clinical.length > 0 || !!triggerPointOf(m.id)
   return (
     <div className="space-y-3">
       <header>
         <h2 className="sr-only">{m.la}</h2>
         <NameBlock item={m} className="pe-12" />
-        <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[11px]">
+        <p className="mt-1 text-xs text-muted">
           {m.family && (
-            <span dir="ltr" className="rounded bg-accent/15 px-1.5 py-0.5 font-bold text-accent" title={m.family.he}>
-              {m.family.la}
-            </span>
+            <>
+              <bdi dir="ltr" title={m.family.he}>
+                {m.family.la}
+              </bdi>
+              {' · '}
+            </>
           )}
-          <span className="rounded bg-surface-2 px-1.5 py-0.5" title={GROUPS[m.group].la}>
-            {GROUPS[m.group].he}
-          </span>
-          <span className="rounded bg-surface-2 px-1.5 py-0.5">{DEPTH_LABEL[m.depth]}</span>
-          <span className="rounded bg-surface-2 px-1.5 py-0.5">רמה {studyLevel(m)}</span>
-        </div>
+          {GROUPS[m.group].he} · {DEPTH_LABEL[m.depth]} · רמה {studyLevel(m)}
+        </p>
       </header>
 
-      {m.motions.length === 0 && (
-        <p className="rounded-lg bg-surface-2 p-2.5 text-xs leading-relaxed text-muted">
-          <span className="font-bold text-fg">אין הדגמת תנועה לשריר הזה. </span>
-          {noMotionReason(m)}
-        </p>
-      )}
-      {m.motions.length > 0 && (
-        <div className="space-y-2">
-          <div className="text-xs font-bold text-muted">הדגמת תנועה בתלת-ממד</div>
-          <div className="flex flex-wrap gap-1.5">
-            {m.motions.map((id) => {
-              const active = demo?.motion === id
-              return (
-                <button
-                  key={id}
-                  onClick={() => (active ? stopDemo() : playDemo(id))}
-                  className={`min-h-10 rounded-lg border px-3 py-1 text-sm font-medium transition ${
-                    active ? 'border-accent bg-accent text-surface' : 'border-line hover:border-accent'
-                  }`}
-                >
-                  {active ? '■ ' : '▶ '}
-                  <span dir="ltr">{MOTIONS[id].la}</span>
-                  <span className="ms-1 text-xs opacity-70">{MOTIONS[id].he}</span>
-                </button>
-              )
-            })}
-          </div>
-          <LiveLength />
-        </div>
-      )}
+      <Tabs tab={tab} onTab={setTab} />
 
-      <Section title="מפרק, מישור וציר" en="Joints & axes">
-        <JointAxes id={m.id} />
-      </Section>
-      <Section title="תחילה" en="Origin">
-        <TermList items={m.origin} />
-      </Section>
-      <Section title="אחיזה" en="Insertion">
-        <TermList items={m.insertion} />
-      </Section>
-      <Section title="עצבוב" en="Innervation">
-        <ul className="space-y-1.5">
-          {m.innervation.map((n, i) => (
-            <li key={i}>
-              <div dir="ltr" className="text-right text-sm font-medium">
-                {n.nerve.la} <span className="font-mono text-xs text-accent">({n.roots})</span>
+      <div className="min-h-40 space-y-3" role="tabpanel">
+        {tab === 'role' && (
+          <>
+            <ul className="space-y-1.5">
+              {m.actions.primary.map((a) => (
+                <li key={a} className="flex gap-2 text-[15px] font-medium leading-snug">
+                  <span aria-hidden className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-accent" />
+                  <span>
+                    <Iso text={a} />
+                  </span>
+                </li>
+              ))}
+              {m.actions.secondary.map((a) => (
+                <li key={a} className="flex gap-2 text-sm leading-snug text-muted">
+                  <span aria-hidden className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-line" />
+                  <span>
+                    <Iso text={a} />
+                  </span>
+                </li>
+              ))}
+            </ul>
+            {m.motions.length > 0 && (
+              <div className="flex flex-wrap gap-1.5">
+                {m.motions.map((id) => {
+                  const active = demo?.motion === id
+                  return (
+                    <button
+                      key={id}
+                      onClick={() => (active ? stopDemo() : playDemo(id))}
+                      className={`min-h-10 rounded-full border px-3 py-1 text-[13px] font-medium transition ${
+                        active ? 'border-accent bg-accent text-surface' : 'border-line hover:border-accent'
+                      }`}
+                    >
+                      {active ? '■ ' : '▶ '}
+                      <span dir="ltr">{MOTIONS[id].la}</span>
+                    </button>
+                  )
+                })}
               </div>
-              <div className="text-xs text-muted">
-                {n.nerve.he}
-                {n.note && <span> · {n.note}</span>}
-              </div>
-            </li>
-          ))}
-        </ul>
-      </Section>
-      <Section title="פעולות" en="Actions">
-        <ul className="list-disc space-y-1 ps-5 text-sm marker:text-accent">
-          {m.actions.primary.map((a) => (
-            <li key={a} className="font-medium">
-              {a}
-            </li>
-          ))}
-          {m.actions.secondary.map((a) => (
-            <li key={a} className="text-muted">
-              {a}
-            </li>
-          ))}
-        </ul>
-      </Section>
-      {m.synergists.length > 0 && (
-        <Section title="סינרגיסטים" en="Synergists">
-          <MuscleChips ids={m.synergists} tone="syn" />
-        </Section>
-      )}
-      {m.antagonists.length > 0 && (
-        <Section title="אנטגוניסטים" en="Antagonists">
-          <MuscleChips ids={m.antagonists} tone="ant" />
-        </Section>
-      )}
-      {m.exercises.length > 0 && (
-        <Section title="בחדר הכושר" en="Exercises">
-          <ul className="list-disc space-y-1 ps-5 text-sm">
-            {m.exercises.map((x) => (
-              <li key={x}>{x}</li>
-            ))}
-          </ul>
-        </Section>
-      )}
-      {triggerPointOf(m.id) && (
-        <Section title="נקודות לחץ" en="Trigger points">
-          <TriggerPointInfo id={m.id} />
-        </Section>
-      )}
-      {m.clinical.length > 0 && (
-        <Section title="רלוונטיות קלינית" en="Clinical / Physio">
-          <ul className="list-disc space-y-1.5 ps-5 text-sm">
-            {m.clinical.map((x) => (
-              <li key={x}>{x}</li>
-            ))}
-          </ul>
-        </Section>
-      )}
-      {m.tip && (
-        <div className="rounded-lg border border-amber-500/40 bg-amber-500/10 p-2.5 text-sm">
-          <span className="font-bold">טיפ: </span>
-          {m.tip}
-        </div>
-      )}
+            )}
+            {demo && m.motions.includes(demo.motion) && <LiveLength />}
+            {m.motions.length === 0 && (
+              <p className="text-xs leading-relaxed text-muted">אין הדגמת תנועה לשריר הזה: {noMotionReason(m)}</p>
+            )}
+            {m.tip && (
+              <p className="rounded-xl bg-amber-500/10 p-3 text-sm leading-relaxed">
+                <span className="font-bold">טיפ: </span>
+                {m.tip}
+              </p>
+            )}
+          </>
+        )}
+        {tab === 'attach' && (
+          <>
+            <Section title="תחילה" en="Origin">
+              <TermList items={m.origin} />
+            </Section>
+            <Section title="אחיזה" en="Insertion">
+              <TermList items={m.insertion} />
+            </Section>
+            <Section title="עצבוב" en="Innervation">
+              <ul className="space-y-1.5">
+                {m.innervation.map((n, i) => (
+                  <li key={i}>
+                    <div dir="ltr" className="text-right text-sm font-medium">
+                      {n.nerve.la} <span className="font-mono text-xs text-accent">({n.roots})</span>
+                    </div>
+                    <div className="text-xs text-muted">
+                      {n.nerve.he}
+                      {n.note && <span> · {n.note}</span>}
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </Section>
+          </>
+        )}
+        {tab === 'joints' && <JointAxes id={m.id} />}
+        {tab === 'practice' && (
+          <>
+            {!hasPractice && <p className="text-sm text-muted">אין עדיין מידע מעשי לשריר הזה.</p>}
+            {m.synergists.length > 0 && (
+              <Section title="עובדים איתו" en="Synergists">
+                <MuscleChips ids={m.synergists} tone="syn" />
+              </Section>
+            )}
+            {m.antagonists.length > 0 && (
+              <Section title="עובדים נגדו" en="Antagonists">
+                <MuscleChips ids={m.antagonists} tone="ant" />
+              </Section>
+            )}
+            {m.exercises.length > 0 && (
+              <Section title="בחדר הכושר" en="Exercises">
+                <ul className="list-disc space-y-1 ps-5 text-sm">
+                  {m.exercises.map((x) => (
+                    <li key={x}>{x}</li>
+                  ))}
+                </ul>
+              </Section>
+            )}
+            {m.clinical.length > 0 && (
+              <Section title="קליניקה" en="Clinical">
+                <ul className="list-disc space-y-1.5 ps-5 text-sm">
+                  {m.clinical.map((x) => (
+                    <li key={x}>{x}</li>
+                  ))}
+                </ul>
+              </Section>
+            )}
+            {triggerPointOf(m.id) && (
+              <Section title="נקודות לחץ" en="Trigger points">
+                <TriggerPointInfo id={m.id} />
+              </Section>
+            )}
+          </>
+        )}
+      </div>
     </div>
   )
 }
@@ -313,7 +364,7 @@ function OtherCard({ id }: { id: string }) {
   const base = id.slice(2)
   return (
     <div className="space-y-2">
-      <div dir="ltr" className="pe-12 text-right text-2xl font-bold font-latin italic leading-tight">
+      <div dir="ltr" className="pe-12 text-right text-2xl font-bold font-latin leading-tight">
         {otherLabel(base)}
       </div>
       <p className="text-sm text-muted">

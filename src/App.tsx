@@ -50,7 +50,9 @@ function MobileLayout() {
   // open the card when something is selected, drop back to the model when cleared / switching modes
   if (key !== prevKey) {
     setPrevKey(key)
-    setSnap((selectedId && mode === 'explore') || mode === 'learn' || (mode === 'exercise' && !exerciseId) ? 'half' : 'peek')
+    setSnap(
+      (selectedId && mode === 'explore') || mode === 'learn' || (mode === 'exercise' && !exerciseId) ? 'half' : 'peek',
+    )
   }
 
   // an open exercise keeps its name, phase and controls visible while the model gets most of the screen
@@ -67,7 +69,12 @@ function MobileLayout() {
       <div className="pointer-events-none absolute inset-x-16 top-3 z-10 flex justify-center">
         <DemoBadge />
       </div>
-      <BottomSheet snap={snap} onSnap={setSnap} peek={peek} contentKey={mode === 'learn' ? `${key}:${lessonStep}` : key}>
+      <BottomSheet
+        snap={snap}
+        onSnap={setSnap}
+        peek={peek}
+        contentKey={mode === 'learn' ? `${key}:${lessonStep}` : key}
+      >
         <PanelContent />
       </BottomSheet>
     </main>
@@ -105,7 +112,7 @@ export default function App() {
     <div className="flex h-dvh flex-col overflow-hidden bg-bg text-fg">
       <header className="flex items-center gap-3 border-b border-line bg-bg px-3 pt-[max(0.25rem,env(safe-area-inset-top))] md:gap-6 md:px-5">
         <div className="hidden shrink-0 items-baseline gap-2 md:flex">
-          <h1 dir="ltr" lang="la" className="text-[22px] italic leading-none">
+          <h1 dir="ltr" lang="la" className="text-[22px] leading-none">
             Anatomia
           </h1>
           <span className="text-xs text-muted">שלד ושרירים בתלת-ממד</span>
