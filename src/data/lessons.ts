@@ -1,86 +1,211 @@
 import { DEPTH_LABEL, GROUPS, MUSCLE_BY_ID } from '.'
-import type { MotionId, Muscle } from './types'
+import { muscle, quiz, read, U, type Lesson, type LessonStep, type Para } from './lessonKit'
+import { ARM_BONES, BONE_TYPES, FOOT_BONES, JOINT_LESSONS, PLANES_PRACTICE } from './pathLessons'
+import type { Muscle } from './types'
+
+export type { Lesson, LessonStep, Para } from './lessonKit'
 
 /**
- * Ordered curriculum. Lessons unlock one after another: foundations first (position, planes, movement terms,
- * how muscles work), then the lower limb, trunk, shoulder & upper limb and neck. Muscle facts in "muscle"
+ * Ordered curriculum, in the order the user asked to learn (2026-12-18): bones, planes of motion and axes, joints,
+ * joint types, ligaments, then muscles (how they work, then each region: identity first, then joint, axes,
+ * origin, insertion and innervation). Muscle facts in "muscle"
  * steps and in the generated questions come straight from the muscle cards, so there is one source of truth.
  * Text supports **bold**.
  */
-/** A paragraph of Hebrew text, or a term row: [Latin/English term, Hebrew explanation]. */
-export type Para = string | [string, string]
-
-export type LessonStep =
-  | {
-      kind: 'read'
-      title: string
-      body: Para[]
-      focus?: string[]
-      motion?: MotionId
-    }
-  | { kind: 'muscle'; id: string; note?: string; /** identity only: where it is and what it does */ basic?: boolean }
-  | {
-      kind: 'quiz'
-      q: string
-      options: string[]
-      answer: number
-      why: string
-      focus?: string[]
-    }
-
-export interface Lesson {
-  id: string
-  unit: number
-  la: string
-  he: string
-  goal: string
-  steps: LessonStep[]
-}
-
-/**
- * Part A (units 1–4) gets to know the muscles: where each one is, how to spot it on the model and what it does.
- * Part B (units 5–8) goes deeper on the same regions: bones, origin, insertion and innervation.
- */
-export const UNITS: { la: string; he: string }[] = [
-  { la: 'Fundamenta', he: 'יסודות' },
-  { la: 'Musculi membri inferioris', he: 'הכרת השרירים: גפה תחתונה' },
-  { la: 'Musculi trunci', he: 'הכרת השרירים: בטן וגב' },
-  { la: 'Musculi membri superioris', he: 'הכרת השרירים: כתף וגפה עליונה' },
-  { la: 'Musculi colli', he: 'הכרת השרירים: צוואר' },
-  { la: 'Membrum inferius', he: 'לעומק: עצמות, תחילה, אחיזה ועצבוב בגפה התחתונה' },
-  { la: 'Truncus', he: 'לעומק: עמוד השדרה, הבטן והגב' },
-  { la: 'Membrum superius', he: 'לעומק: חגורת הכתף והגפה העליונה' },
-  { la: 'Collum', he: 'לעומק: הצוואר' },
+/** Stages of the learning path, in the order the user asked to learn them (2026-12-18). */
+export const STAGES: { la: string; en: string; he: string }[] = [
+  { la: 'Ossa', en: 'Bones', he: 'עצמות' },
+  { la: 'Plana et axes', en: 'Planes of motion & axes', he: 'מישורי תנועה וצירים' },
+  { la: 'Articulationes', en: 'Joints', he: 'מפרקים' },
+  { la: 'Genera articulationum', en: 'Joint types', he: 'סוגי מפרקים' },
+  { la: 'Ligamenta', en: 'Ligaments', he: 'רצועות' },
+  { la: 'Musculi', en: 'Muscles', he: 'שרירים: מפרק, צירים ועצבוב' },
 ]
 
-/** Authored lessons use units 0–4; region lessons move to part B (unit + 4), and part A is generated from them. */
-const PART_B = 4
+/**
+ * Units in path order. Stages 1–5 have one unit each. The muscle stage has: how muscles work, then part A
+ * (getting to know the muscles of each region: where, what they do), then part B (in depth: which joint,
+ * which axes, origin, insertion and innervation).
+ */
+export const UNITS: { la: string; he: string; stage: number }[] = [
+  { la: 'Ossa', he: 'עצמות', stage: 0 },
+  { la: 'Plana et axes', he: 'מישורי תנועה וצירים', stage: 1 },
+  { la: 'Articulationes', he: 'מפרקים', stage: 2 },
+  { la: 'Genera articulationum', he: 'סוגי מפרקים', stage: 3 },
+  { la: 'Ligamenta', he: 'רצועות', stage: 4 },
+  { la: 'Principia musculorum', he: 'איך שריר עובד', stage: 5 },
+  { la: 'Musculi membri inferioris', he: 'הכרת השרירים: גפה תחתונה', stage: 5 },
+  { la: 'Musculi trunci', he: 'הכרת השרירים: בטן וגב', stage: 5 },
+  { la: 'Musculi membri superioris', he: 'הכרת השרירים: כתף וגפה עליונה', stage: 5 },
+  { la: 'Musculi colli', he: 'הכרת השרירים: צוואר', stage: 5 },
+  { la: 'Membrum inferius', he: 'לעומק: מפרק, צירים, תחילה, אחיזה ועצבוב בגפה התחתונה', stage: 5 },
+  { la: 'Truncus', he: 'לעומק: הבטן והגב', stage: 5 },
+  { la: 'Membrum superius', he: 'לעומק: חגורת הכתף והגפה העליונה', stage: 5 },
+  { la: 'Collum', he: 'לעומק: הצוואר', stage: 5 },
+]
 
-const read = (title: string, body: Para[], extra: Partial<Extract<LessonStep, { kind: 'read' }>> = {}): LessonStep => ({
-  kind: 'read',
-  title,
-  body,
-  ...extra,
-})
-const muscle = (id: string, note?: string): LessonStep => ({
-  kind: 'muscle',
-  id,
-  note,
-})
-const quiz = (q: string, options: string[], answer: number, why: string, focus?: string[]): LessonStep => ({
-  kind: 'quiz',
-  q,
-  options,
-  answer,
-  why,
-  focus,
-})
+/** Region lesson r (1–4) becomes intro unit INTRO + r and in-depth unit DEEP + r. */
+export const INTRO = 5
+const DEEP = 9
 
-const AUTHORED: Lesson[] = [
-  // ───────────── Unit 1: foundations
+/** Stage 1–5 lessons in the learner's order (user, 2026-12-18): bones, planes, joints, joint types, ligaments, muscle basics. */
+const PATH: Lesson[] = [
+  // ───────────── Stage 1: bones
+  {
+    id: 'skeleton',
+    unit: U.bones,
+    la: 'Systema skeletale',
+    he: 'השלד: מבנה כללי',
+    goal: 'להכיר את חלוקת השלד ואת העצמות שעליהן נבנה את שאר השיעורים.',
+    steps: [
+      read(
+        'שלד צירי ושלד גפיים · Axial & appendicular',
+        [
+          'בשלד של אדם בוגר יש בערך **206 עצמות**.',
+          ['Axial skeleton', 'השלד הצירי: גולגולת, עמוד שדרה, צלעות ועצם החזה. מגן על איברים ונושא את הגוף'],
+          ['Appendicular skeleton', 'שלד הגפיים: חגורת הכתף, חגורת האגן ועצמות הגפיים'],
+        ],
+        {
+          focus: ['skull', 'cervical', 'thoracic', 'lumbar', 'sacrum', 'ribs', 'sternum'],
+        },
+      ),
+      read(
+        'חגורות · Girdles',
+        [
+          '**חגורת הכתף**: בריח ושכמה. היא קלה ונעה מאוד, וזה מה שנותן לכתף טווח תנועה גדול.',
+          '**חגורת האגן**: שתי עצמות האגן והעצה. היא יציבה ומעבירה את משקל הגוף לרגליים.',
+        ],
+        { focus: ['clavicle', 'scapula', 'hip_bone', 'sacrum'] },
+      ),
+      read(
+        'נקודות ציון · Landmarks',
+        [
+          'לשרירים יש **תחילה (Origin)** ו**אחיזה (Insertion)** על בליטות, גומות וחריצים בעצם.',
+          'כשלוחצים על עצם במצב חקירה רואים את נקודות הציון שלה ואת השרירים שמתחברים אליה.',
+        ],
+        { focus: ['femur'] },
+      ),
+      quiz(
+        'איזו עצם שייכת לשלד הצירי?',
+        ['עצם החזה (Sternum)', 'עצם השכמה (Scapula)', 'עצם הירך (Femur)', 'עצם הבריח (Clavicle)'],
+        0,
+        'השלד הצירי כולל גולגולת, עמוד שדרה, צלעות ועצם החזה. השכמה והבריח שייכים לחגורת הכתף.',
+      ),
+    ],
+  },
+  BONE_TYPES,
+  {
+    id: 'spine',
+    unit: U.bones,
+    la: 'Columna vertebralis',
+    he: 'עמוד השדרה',
+    goal: 'מבנה עמוד השדרה, העקמומיות שלו, וחלוקת החוליות.',
+    steps: [
+      read(
+        'חלוקה',
+        [
+          '**7 חוליות צוואר (Cervical)**, **12 חוליות חזה (Thoracic)** שאליהן מתחברות הצלעות, **5 חוליות מותניות (Lumbar)**, ואחריהן **העצה (Sacrum)** והזנב (Coccyx).',
+          'סימן זיכרון: ארוחת בוקר ב-7, צהריים ב-12, ערב ב-5.',
+        ],
+        { focus: ['cervical', 'thoracic', 'lumbar', 'sacrum'] },
+      ),
+      read(
+        'עקמומיות',
+        [
+          '**לורדוזיס** בצוואר ובמותן (קעור מאחור), **קיפוזיס** בחזה ובעצה (קמור מאחור).',
+          'העקמומיות פועלות כקפיץ שבולע עומסים. חוליות המותן הן הגדולות ביותר כי הן נושאות הכי הרבה משקל.',
+        ],
+        { focus: ['lumbar'] },
+      ),
+      quiz('כמה חוליות מותניות יש?', ['5', '7', '12', '4'], 0, '7 צוואריות, 12 חזיות ו-5 מותניות.', ['lumbar']),
+    ],
+  },
+  {
+    id: 'shoulder-bones',
+    unit: U.bones,
+    la: 'Cingulum pectorale',
+    he: 'עצמות הכתף והזרוע',
+    goal: 'השכמה, הבריח ועצם הזרוע, ואיך הן יוצרות את קומפלקס הכתף.',
+    steps: [
+      read(
+        'קומפלקס הכתף',
+        [
+          [
+            'Glenohumeral joint',
+            'מפרק הכתף: ראש עצם הזרוע מול גומה רדודה בשכמה. המפרק הנייד ביותר בגוף, ולכן גם פחות יציב',
+          ],
+          'המפרק **Sternoclavicular** הוא החיבור הגרמי היחיד בין הגפה העליונה לשלד הצירי.',
+          'בהרמת יד מלאה השכמה מסתובבת על בית החזה. היחס בין תנועת הזרוע לתנועת השכמה הוא בערך **2:1** (Scapulohumeral rhythm).',
+        ],
+        { focus: ['scapula', 'clavicle', 'humerus'] },
+      ),
+      read(
+        'נקודות ציון בשכמה',
+        [
+          ['Acromion', 'הבליטה שמעל מפרק הכתף, המשך של שדרת השכמה'],
+          ['Coracoid process', 'זיז המקור: בולט קדימה, מלפני המפרק'],
+          ['Supraspinous fossa', 'מעל שדרת השכמה, בצד האחורי'],
+          ['Infraspinous fossa', 'מתחת לשדרת השכמה, בצד האחורי'],
+          ['Subscapular fossa', 'הצד הקדמי של השכמה, הפונה לצלעות'],
+        ],
+        { focus: ['scapula'] },
+      ),
+      quiz(
+        'מהו החיבור הגרמי היחיד של הגפה העליונה לשלד הצירי?',
+        ['Sternoclavicular joint', 'Glenohumeral joint', 'Acromioclavicular joint', 'Scapulothoracic'],
+        0,
+        'הבריח מתחבר לעצם החזה במפרק הסטרנו-קלביקולרי. השכמה "צפה" על בית החזה ומוחזקת בשרירים.',
+        ['clavicle', 'sternum'],
+      ),
+    ],
+  },
+  ARM_BONES,
+  {
+    id: 'lower-bones',
+    unit: U.bones,
+    la: 'Ossa membri inferioris',
+    he: 'עצמות האגן והרגל',
+    goal: 'להכיר את העצמות ונקודות הציון שאליהן מתחברים שרירי הרגל.',
+    steps: [
+      read(
+        'עצם האגן · Os coxae',
+        [
+          'כל עצם אגן בנויה משלוש עצמות שהתאחו: **Ilium** (כסל), **Ischium** (שת) ו-**Pubis** (חיק). שלושתן נפגשות במכתשית (**Acetabulum**), ששם יושב ראש הירך.',
+          'נקודות ציון חשובות: **ASIS** (תחילת הסרטוריוס וה-TFL), **AIIS** (תחילת הרקטוס פמוריס), ו**גבשושית השת** (תחילת ההמסטרינג).',
+        ],
+        { focus: ['hip_bone'] },
+      ),
+      read(
+        'עצם הירך · Femur',
+        [
+          'העצם הארוכה והחזקה בגוף. **Greater trochanter**: אחיזה לשרירי העכוז הקטנים. **Lesser trochanter**: אחיזת האיליופסואס.',
+          ['Linea aspera', 'רכס לאורך הצד האחורי של עצם הירך, ששם נאחזים המקרבים'],
+        ],
+        { focus: ['femur'] },
+      ),
+      read(
+        'הברך והשוק · Patella, tibia, fibula',
+        [
+          'הפיקה (**Patella**) יושבת בתוך גיד הארבע-ראשי ומגדילה את זרוע המנוף שלו.',
+          'ה**שוקה (Tibia)** נושאת את המשקל. ה**שוקית (Fibula)** הדקה משמשת בעיקר לחיבור שרירים ולמפרק הקרסול.',
+        ],
+        { focus: ['patella', 'tibia', 'fibula'] },
+      ),
+      quiz(
+        'מאיפה מתחילים שרירי ההמסטרינג?',
+        ['Ischial tuberosity (גבשושית השת)', 'ASIS', 'Greater trochanter', 'Linea aspera'],
+        0,
+        'שלושת שרירי ההמסטרינג (חוץ מהראש הקצר של הביספס פמוריס) מתחילים בגבשושית השת.',
+        ['hip_bone'],
+      ),
+    ],
+  },
+  FOOT_BONES,
+
+  // ───────────── Stage 2: planes of motion and axes
   {
     id: 'position-planes',
-    unit: 0,
+    unit: U.planes,
     la: 'Positio anatomica et plana',
     he: 'המנח האנטומי, מישורים וכיווני גוף',
     goal: 'להבין מאיזו נקודת מוצא מתארים כל מבנה ותנועה בגוף.',
@@ -129,7 +254,7 @@ const AUTHORED: Lesson[] = [
   },
   {
     id: 'movements',
-    unit: 0,
+    unit: U.planes,
     la: 'Motus articulorum',
     he: 'מונחי תנועה במפרקים',
     goal: 'לקרוא ולתאר כל תנועה במונחים הנכונים, ולזהות אותה במודל.',
@@ -183,51 +308,15 @@ const AUTHORED: Lesson[] = [
       ),
     ],
   },
-  {
-    id: 'skeleton',
-    unit: 0,
-    la: 'Systema skeletale',
-    he: 'השלד: מבנה כללי',
-    goal: 'להכיר את חלוקת השלד ואת העצמות שעליהן נבנה את שאר השיעורים.',
-    steps: [
-      read(
-        'שלד צירי ושלד גפיים · Axial & appendicular',
-        [
-          'בשלד של אדם בוגר יש בערך **206 עצמות**.',
-          ['Axial skeleton', 'השלד הצירי: גולגולת, עמוד שדרה, צלעות ועצם החזה. מגן על איברים ונושא את הגוף'],
-          ['Appendicular skeleton', 'שלד הגפיים: חגורת הכתף, חגורת האגן ועצמות הגפיים'],
-        ],
-        {
-          focus: ['skull', 'cervical', 'thoracic', 'lumbar', 'sacrum', 'ribs', 'sternum'],
-        },
-      ),
-      read(
-        'חגורות · Girdles',
-        [
-          '**חגורת הכתף**: בריח ושכמה. היא קלה ונעה מאוד, וזה מה שנותן לכתף טווח תנועה גדול.',
-          '**חגורת האגן**: שתי עצמות האגן והעצה. היא יציבה ומעבירה את משקל הגוף לרגליים.',
-        ],
-        { focus: ['clavicle', 'scapula', 'hip_bone', 'sacrum'] },
-      ),
-      read(
-        'נקודות ציון · Landmarks',
-        [
-          'לשרירים יש **תחילה (Origin)** ו**אחיזה (Insertion)** על בליטות, גומות וחריצים בעצם.',
-          'כשלוחצים על עצם במצב חקירה רואים את נקודות הציון שלה ואת השרירים שמתחברים אליה.',
-        ],
-        { focus: ['femur'] },
-      ),
-      quiz(
-        'איזו עצם שייכת לשלד הצירי?',
-        ['עצם החזה (Sternum)', 'עצם השכמה (Scapula)', 'עצם הירך (Femur)', 'עצם הבריח (Clavicle)'],
-        0,
-        'השלד הצירי כולל גולגולת, עמוד שדרה, צלעות ועצם החזה. השכמה והבריח שייכים לחגורת הכתף.',
-      ),
-    ],
-  },
+  PLANES_PRACTICE,
+
+  // ───────────── Stages 3–5: joints, joint types, ligaments
+  ...JOINT_LESSONS,
+
+  // ───────────── Stage 6: muscles
   {
     id: 'muscle-basics',
-    unit: 0,
+    unit: U.muscleBasics,
     la: 'Principia musculorum',
     he: 'איך שריר עובד',
     goal: 'להבין תחילה, אחיזה, עצבוב, תפקידי שרירים וסוגי כיווץ, לפני שלומדים שרירים ספציפיים.',
@@ -269,48 +358,10 @@ const AUTHORED: Lesson[] = [
       ),
     ],
   },
+]
 
-  // ───────────── Unit 2: lower limb
-  {
-    id: 'lower-bones',
-    unit: 1,
-    la: 'Ossa membri inferioris',
-    he: 'עצמות האגן והרגל',
-    goal: 'להכיר את העצמות ונקודות הציון שאליהן מתחברים שרירי הרגל.',
-    steps: [
-      read(
-        'עצם האגן · Os coxae',
-        [
-          'כל עצם אגן בנויה משלוש עצמות שהתאחו: **Ilium** (כסל), **Ischium** (שת) ו-**Pubis** (חיק). שלושתן נפגשות במכתשית (**Acetabulum**), ששם יושב ראש הירך.',
-          'נקודות ציון חשובות: **ASIS** (תחילת הסרטוריוס וה-TFL), **AIIS** (תחילת הרקטוס פמוריס), ו**גבשושית השת** (תחילת ההמסטרינג).',
-        ],
-        { focus: ['hip_bone'] },
-      ),
-      read(
-        'עצם הירך · Femur',
-        [
-          'העצם הארוכה והחזקה בגוף. **Greater trochanter**: אחיזה לשרירי העכוז הקטנים. **Lesser trochanter**: אחיזת האיליופסואס.',
-          ['Linea aspera', 'רכס לאורך הצד האחורי של עצם הירך, ששם נאחזים המקרבים'],
-        ],
-        { focus: ['femur'] },
-      ),
-      read(
-        'הברך והשוק · Patella, tibia, fibula',
-        [
-          'הפיקה (**Patella**) יושבת בתוך גיד הארבע-ראשי ומגדילה את זרוע המנוף שלו.',
-          'ה**שוקה (Tibia)** נושאת את המשקל. ה**שוקית (Fibula)** הדקה משמשת בעיקר לחיבור שרירים ולמפרק הקרסול.',
-        ],
-        { focus: ['patella', 'tibia', 'fibula'] },
-      ),
-      quiz(
-        'מאיפה מתחילים שרירי ההמסטרינג?',
-        ['Ischial tuberosity (גבשושית השת)', 'ASIS', 'Greater trochanter', 'Linea aspera'],
-        0,
-        'שלושת שרירי ההמסטרינג (חוץ מהראש הקצר של הביספס פמוריס) מתחילים בגבשושית השת.',
-        ['hip_bone'],
-      ),
-    ],
-  },
+/** Muscle lessons by region (unit 1–4 = region index). Part A (intro) and part B (in depth) are built from them. */
+const REGIONS: Lesson[] = [
   {
     id: 'quadriceps',
     unit: 1,
@@ -489,33 +540,6 @@ const AUTHORED: Lesson[] = [
     ],
   },
 
-  // ───────────── Unit 3: trunk
-  {
-    id: 'spine',
-    unit: 2,
-    la: 'Columna vertebralis',
-    he: 'עמוד השדרה',
-    goal: 'מבנה עמוד השדרה, העקמומיות שלו, וחלוקת החוליות.',
-    steps: [
-      read(
-        'חלוקה',
-        [
-          '**7 חוליות צוואר (Cervical)**, **12 חוליות חזה (Thoracic)** שאליהן מתחברות הצלעות, **5 חוליות מותניות (Lumbar)**, ואחריהן **העצה (Sacrum)** והזנב (Coccyx).',
-          'סימן זיכרון: ארוחת בוקר ב-7, צהריים ב-12, ערב ב-5.',
-        ],
-        { focus: ['cervical', 'thoracic', 'lumbar', 'sacrum'] },
-      ),
-      read(
-        'עקמומיות',
-        [
-          '**לורדוזיס** בצוואר ובמותן (קעור מאחור), **קיפוזיס** בחזה ובעצה (קמור מאחור).',
-          'העקמומיות פועלות כקפיץ שבולע עומסים. חוליות המותן הן הגדולות ביותר כי הן נושאות הכי הרבה משקל.',
-        ],
-        { focus: ['lumbar'] },
-      ),
-      quiz('כמה חוליות מותניות יש?', ['5', '7', '12', '4'], 0, '7 צוואריות, 12 חזיות ו-5 מותניות.', ['lumbar']),
-    ],
-  },
   {
     id: 'abdomen',
     unit: 2,
@@ -586,46 +610,6 @@ const AUTHORED: Lesson[] = [
     ],
   },
 
-  // ───────────── Unit 4: shoulder & upper limb
-  {
-    id: 'shoulder-bones',
-    unit: 3,
-    la: 'Cingulum pectorale',
-    he: 'עצמות הכתף והזרוע',
-    goal: 'השכמה, הבריח ועצם הזרוע, ואיך הן יוצרות את קומפלקס הכתף.',
-    steps: [
-      read(
-        'קומפלקס הכתף',
-        [
-          [
-            'Glenohumeral joint',
-            'מפרק הכתף: ראש עצם הזרוע מול גומה רדודה בשכמה. המפרק הנייד ביותר בגוף, ולכן גם פחות יציב',
-          ],
-          'המפרק **Sternoclavicular** הוא החיבור הגרמי היחיד בין הגפה העליונה לשלד הצירי.',
-          'בהרמת יד מלאה השכמה מסתובבת על בית החזה. היחס בין תנועת הזרוע לתנועת השכמה הוא בערך **2:1** (Scapulohumeral rhythm).',
-        ],
-        { focus: ['scapula', 'clavicle', 'humerus'] },
-      ),
-      read(
-        'נקודות ציון בשכמה',
-        [
-          ['Acromion', 'הבליטה שמעל מפרק הכתף, המשך של שדרת השכמה'],
-          ['Coracoid process', 'זיז המקור: בולט קדימה, מלפני המפרק'],
-          ['Supraspinous fossa', 'מעל שדרת השכמה, בצד האחורי'],
-          ['Infraspinous fossa', 'מתחת לשדרת השכמה, בצד האחורי'],
-          ['Subscapular fossa', 'הצד הקדמי של השכמה, הפונה לצלעות'],
-        ],
-        { focus: ['scapula'] },
-      ),
-      quiz(
-        'מהו החיבור הגרמי היחיד של הגפה העליונה לשלד הצירי?',
-        ['Sternoclavicular joint', 'Glenohumeral joint', 'Acromioclavicular joint', 'Scapulothoracic'],
-        0,
-        'הבריח מתחבר לעצם החזה במפרק הסטרנו-קלביקולרי. השכמה "צפה" על בית החזה ומוחזקת בשרירים.',
-        ['clavicle', 'sternum'],
-      ),
-    ],
-  },
   {
     id: 'scapular-muscles',
     unit: 3,
@@ -918,7 +902,7 @@ function intro(lesson: Lesson): Lesson | null {
   }
   return {
     id: `${lesson.id}-intro`,
-    unit: lesson.unit,
+    unit: lesson.unit + INTRO,
     la: lesson.la,
     he: `${lesson.he}: היכרות`,
     goal: 'לזהות כל שריר על המודל, לדעת איפה הוא נמצא ומה הוא עושה. תחילה, אחיזה ועצבוב יגיעו בחלק השני.',
@@ -937,17 +921,15 @@ function intro(lesson: Lesson): Lesson | null {
   }
 }
 
-const FULL: Lesson[] = AUTHORED.map((l) => ({
+const DEEP_LESSONS: Lesson[] = REGIONS.map((l) => ({
   ...l,
-  unit: l.unit === 0 ? 0 : l.unit + PART_B,
+  unit: l.unit + DEEP,
   steps: [...l.steps, ...generated(l)],
 }))
-const INTROS = AUTHORED.filter((l) => l.unit > 0)
-  .map(intro)
-  .filter((l): l is Lesson => !!l)
+const INTROS = REGIONS.map(intro).filter((l): l is Lesson => !!l)
 
-/** Foundations, then part A (getting to know the muscles), then part B (in depth). */
-export const LESSONS: Lesson[] = [...FULL, ...INTROS].sort((a, b) => a.unit - b.unit)
+/** The path: bones, planes, joints, joint types, ligaments, then muscles (basics, part A, part B). */
+export const LESSONS: Lesson[] = [...PATH, ...DEEP_LESSONS, ...INTROS].sort((a, b) => a.unit - b.unit)
 export const LESSON_BY_ID = new Map(LESSONS.map((l) => [l.id, l]))
 
 /** A lesson is open once every earlier lesson is done. */
