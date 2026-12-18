@@ -40,6 +40,13 @@ export function weakMuscles(stats: Record<string, MuscleStat> | undefined): { mu
     .sort((a, b) => b.stat.wrong - a.stat.wrong || b.stat.lastWrong - a.stat.lastWrong)
 }
 
+/** A topic exam's results. Scores are the share of questions answered right on the first try (0–1). */
+export interface ExamResult {
+  best: number
+  last: number
+  tries: number
+}
+
 interface AppState {
   selected: Selection
   hovered: string | null
@@ -72,6 +79,10 @@ interface AppState {
   focus: string[] | null
   /** Lesson progress. */
   learn: { lessonId: string | null; step: number; done: string[] }
+  /** Topic exam being taken (unit index), shown instead of the lesson list. */
+  exam: number | null
+  /** Exam results per topic, keyed by the unit's Latin name: best and last score as a share of right answers. */
+  exams: Record<string, ExamResult>
   /** Exercise being animated; `pausedAt` freezes the cycle. */
   exercise: { id: string; startedAt: number; pausedAt: number | null } | null
 
@@ -96,6 +107,8 @@ interface AppState {
   openLesson: (id: string | null) => void
   setLessonStep: (step: number) => void
   completeLesson: (id: string) => void
+  openExam: (unit: number | null) => void
+  recordExam: (key: string, score: number) => void
   openExercise: (id: string | null) => void
   toggleExercisePause: () => void
 }
@@ -159,6 +172,8 @@ export const useStore = create<AppState>()(
       sheetInset: 0,
       focus: null,
       learn: { lessonId: null, step: 0, done: [] },
+      exam: null,
+      exams: {},
       exercise: null,
 
       select: (selected) => set({ selected, demo: selected?.id === get().selected?.id ? get().demo : null }),
@@ -170,7 +185,7 @@ export const useStore = create<AppState>()(
       stopDemo: () => set({ demo: null }),
 
       setMode: (mode) => {
-        set({ mode, selected: null, demo: null, ghost: false, focus: null, exercise: null, pose: { ...NEUTRAL_POSE } })
+        set({ mode, selected: null, demo: null, ghost: false, focus: null, exercise: null, exam: null, pose: { ...NEUTRAL_POSE } })
         if (mode === 'find') get().nextFindTarget()
       },
       nextFindTarget: () => {
@@ -218,7 +233,24 @@ export const useStore = create<AppState>()(
       setSheetInset: (sheetInset) => set({ sheetInset }),
       setFocus: (focus) => set({ focus }),
       openLesson: (lessonId) =>
-        set({ learn: { ...get().learn, lessonId, step: 0 }, focus: null, demo: null, pose: { ...NEUTRAL_POSE } }),
+        set({
+          learn: { ...get().learn, lessonId, step: 0 },
+          exam: null,
+          focus: null,
+          demo: null,
+          pose: { ...NEUTRAL_POSE },
+        }),
+      openExam: (exam) =>
+        set({ exam, learn: { ...get().learn, lessonId: null, step: 0 }, focus: null, demo: null, pose: { ...NEUTRAL_POSE } }),
+      recordExam: (key, score) => {
+        const prev = get().exams[key]
+        set({
+          exams: {
+            ...get().exams,
+            [key]: { best: Math.max(prev?.best ?? 0, score), last: score, tries: (prev?.tries ?? 0) + 1 },
+          },
+        })
+      },
       setLessonStep: (step) => set({ learn: { ...get().learn, step } }),
       completeLesson: (id) => {
         const done = get().learn.done
@@ -288,6 +320,7 @@ export const useStore = create<AppState>()(
         stats: s.stats,
         findWeak: s.findWeak,
         learn: { lessonId: null as string | null, step: 0, done: s.learn.done },
+        exams: s.exams,
         find: { ...emptyFind, score: s.find.score, attempts: s.find.attempts, best: s.find.best },
       }),
     },

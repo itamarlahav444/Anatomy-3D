@@ -9,6 +9,8 @@ import { triggerPointOf } from '../data/triggerPoints'
 import { NameBlock } from './Names'
 import { DegreeMap } from './DegreeMap'
 import { Diagram } from './Diagrams'
+import { ExamPlayer } from './Exam'
+import { examPool, PASS } from '../data/exams'
 
 /** Latin/English runs inside Hebrew text, isolated so their punctuation doesn't jump around in RTL. */
 // an opening bracket right before a Latin word belongs to the run, so "(Valgus)" stays whole
@@ -225,6 +227,7 @@ function LessonsHome() {
                         )
                       })}
                     </ol>
+                    <ExamRow unit={ui} />
                   </div>
                 ))}
               </div>
@@ -233,6 +236,44 @@ function LessonsHome() {
         )
       })}
     </div>
+  )
+}
+
+/** The topic's exam, under its lessons: the best score so far, and a nudge once every lesson is done. */
+function ExamRow({ unit }: { unit: number }) {
+  const done = useStore((s) => s.learn.done)
+  const result = useStore((s) => s.exams[UNITS[unit].la])
+  const openExam = useStore((s) => s.openExam)
+  if (examPool(unit).length < 3) return null
+  const ready = LESSONS.filter((l) => l.unit === unit).every((l) => done.includes(l.id))
+  const passed = result && result.best >= PASS
+  const nudge = ready && !passed
+  return (
+    <button
+      onClick={() => openExam(unit)}
+      className={`mt-1 mb-2 flex min-h-12 w-full items-center gap-3 rounded-xl border px-3 py-2 text-start ${
+        nudge ? 'border-accent bg-accent/10' : 'border-dashed border-line'
+      }`}
+    >
+      <span
+        className={`grid h-8 w-8 shrink-0 place-items-center rounded-full text-xs font-bold ${
+          passed ? 'bg-emerald-500 text-white' : 'bg-accent/15 text-accent'
+        }`}
+        aria-hidden
+      >
+        {passed ? '✓' : '?'}
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block text-sm font-bold">מבחן על הנושא</span>
+        <span className="block text-xs text-muted">
+          {result
+            ? `הכי טוב: ${Math.round(result.best * 100)}% · ${result.tries} ${result.tries === 1 ? 'ניסיון' : 'ניסיונות'}`
+            : ready
+              ? 'סיימתם את השיעורים. בואו נבדוק מה נשאר'
+              : 'אפשר לנסות כבר עכשיו'}
+        </span>
+      </span>
+    </button>
   )
 }
 
@@ -463,6 +504,8 @@ function LessonPlayer({ lesson }: { lesson: Lesson }) {
   const n = LESSONS.indexOf(lesson)
   const nextLesson = LESSONS[n + 1]
   const finished = stepIdx >= total
+  const openExam = useStore((s) => s.openExam)
+  const endsTopic = nextLesson?.unit !== lesson.unit && examPool(lesson.unit).length >= 3
   // the mobile sheet already exists when a lesson opens, so it can be looked up once
   const [footer] = useState(() => document.getElementById('sheet-footer'))
 
@@ -473,10 +516,21 @@ function LessonPlayer({ lesson }: { lesson: Lesson }) {
         <p dir="ltr" className="font-bold font-latin">
           {lesson.la}
         </p>
+        {endsTopic && (
+          <>
+            <p className="text-sm">זה היה השיעור האחרון בנושא. מבחן קצר יעזור לזכור את מה שלמדתם.</p>
+            <button
+              onClick={() => openExam(lesson.unit)}
+              className="min-h-12 w-full rounded-xl bg-accent px-4 font-bold text-surface"
+            >
+              למבחן על {UNITS[lesson.unit].he}
+            </button>
+          </>
+        )}
         {nextLesson ? (
           <button
             onClick={() => open(nextLesson.id)}
-            className="min-h-12 w-full rounded-xl bg-accent px-4 font-bold text-surface"
+            className={`min-h-12 w-full rounded-xl px-4 font-bold ${endsTopic ? 'border border-line text-sm' : 'bg-accent text-surface'}`}
           >
             לשיעור הבא: {nextLesson.he} ←
           </button>
@@ -571,7 +625,9 @@ function LessonPlayer({ lesson }: { lesson: Lesson }) {
 
 export function Lessons() {
   const lessonId = useStore((s) => s.learn.lessonId)
+  const exam = useStore((s) => s.exam)
   const lesson = lessonId ? LESSON_BY_ID.get(lessonId) : undefined
+  if (exam !== null && UNITS[exam]) return <ExamPlayer key={exam} unit={exam} />
   // a fresh player per lesson so quiz answers don't carry over
   return lesson ? <LessonPlayer key={lesson.id} lesson={lesson} /> : <LessonsHome />
 }
