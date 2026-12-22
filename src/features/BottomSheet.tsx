@@ -1,7 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { useStore } from '../store'
-
-export type Snap = 'peek' | 'half' | 'full'
+import { useStore, type Snap } from '../store'
 
 function heights(peek: number) {
   const vh = window.innerHeight

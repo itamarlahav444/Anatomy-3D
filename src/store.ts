@@ -6,12 +6,16 @@ import type { MotionId, Muscle } from './data/types'
 import { currentStudyLevel, studyLevel, type StudyLevel } from './data/studyLevels'
 
 export type Selection = { kind: 'muscle' | 'bone' | 'other'; id: string } | null
+/** Mobile bottom sheet sizes, smallest first. */
+export type Snap = 'peek' | 'half' | 'full'
 export type Mode = 'explore' | 'learn' | 'exercise' | 'find'
 
 interface FindState {
   targetId: string | null
   feedback: { ok: boolean; clickedId: string } | null
   revealed: boolean
+  /** Goes up with every question, so the same muscle asked twice in a row still counts as a new one. */
+  asked: number
   score: number
   attempts: number
   streak: number
@@ -75,6 +79,8 @@ interface AppState {
   cameraResetTick: number
   /** Pixels of the canvas covered by the mobile bottom sheet (used to centre the model above it). */
   sheetInset: number
+  /** Size of the mobile bottom sheet. */
+  sheetSnap: Snap
   /** Structures a lesson step highlights (muscle, bone or "z:" ids); everything else turns see-through. */
   focus: string[] | null
   /** Lesson progress. */
@@ -103,12 +109,14 @@ interface AppState {
   setFindWeak: (on: boolean) => void
   resetCamera: () => void
   setSheetInset: (px: number) => void
+  setSheetSnap: (snap: Snap) => void
   setFocus: (ids: string[] | null) => void
   openLesson: (id: string | null) => void
   setLessonStep: (step: number) => void
   completeLesson: (id: string) => void
   openExam: (unit: number | null) => void
-  recordExam: (key: string, score: number) => void
+  /** Returns true when the score beats an earlier one. */
+  recordExam: (key: string, score: number) => boolean
   openExercise: (id: string | null) => void
   toggleExercisePause: () => void
 }
@@ -130,6 +138,7 @@ const emptyFind: FindState = {
   targetId: null,
   feedback: null,
   revealed: false,
+  asked: 0,
   score: 0,
   attempts: 0,
   streak: 0,
@@ -170,6 +179,7 @@ export const useStore = create<AppState>()(
       findWeak: false,
       cameraResetTick: 0,
       sheetInset: 0,
+      sheetSnap: 'peek',
       focus: null,
       learn: { lessonId: null, step: 0, done: [] },
       exam: null,
@@ -186,6 +196,7 @@ export const useStore = create<AppState>()(
 
       setMode: (mode) => {
         set({ mode, selected: null, demo: null, ghost: false, focus: null, exercise: null, exam: null, pose: { ...NEUTRAL_POSE } })
+        get().resetCamera()
         if (mode === 'find') get().nextFindTarget()
       },
       nextFindTarget: () => {
@@ -209,7 +220,7 @@ export const useStore = create<AppState>()(
           bag.total = ids.length
         }
         const targetId = bag.ids.pop() ?? null
-        set({ find: { ...get().find, targetId, feedback: null, revealed: false } })
+        set({ find: { ...get().find, targetId, feedback: null, revealed: false, asked: get().find.asked + 1 } })
       },
       answerFind: (clickedId) => {
         const f = get().find
@@ -231,15 +242,18 @@ export const useStore = create<AppState>()(
       },
       resetCamera: () => set({ cameraResetTick: get().cameraResetTick + 1 }),
       setSheetInset: (sheetInset) => set({ sheetInset }),
+      setSheetSnap: (sheetSnap) => set({ sheetSnap }),
       setFocus: (focus) => set({ focus }),
-      openLesson: (lessonId) =>
+      openLesson: (lessonId) => {
         set({
           learn: { ...get().learn, lessonId, step: 0 },
           exam: null,
           focus: null,
           demo: null,
           pose: { ...NEUTRAL_POSE },
-        }),
+        })
+        if (!lessonId) get().resetCamera()
+      },
       openExam: (exam) =>
         set({ exam, learn: { ...get().learn, lessonId: null, step: 0 }, focus: null, demo: null, pose: { ...NEUTRAL_POSE } }),
       recordExam: (key, score) => {
@@ -250,18 +264,21 @@ export const useStore = create<AppState>()(
             [key]: { best: Math.max(prev?.best ?? 0, score), last: score, tries: (prev?.tries ?? 0) + 1 },
           },
         })
+        return !!prev && score > prev.best
       },
       setLessonStep: (step) => set({ learn: { ...get().learn, step } }),
       completeLesson: (id) => {
         const done = get().learn.done
         if (!done.includes(id)) set({ learn: { ...get().learn, done: [...done, id] } })
       },
-      openExercise: (id) =>
+      openExercise: (id) => {
         set({
           exercise: id ? { id, startedAt: performance.now() / 1000, pausedAt: null } : null,
           demo: null,
           pose: { ...NEUTRAL_POSE },
-        }),
+        })
+        if (!id) get().resetCamera()
+      },
       toggleExercisePause: () => {
         const ex = get().exercise
         if (!ex) return

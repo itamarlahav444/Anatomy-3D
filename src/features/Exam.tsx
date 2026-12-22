@@ -19,7 +19,8 @@ export function ExamPlayer({ unit }: { unit: number }) {
   const setFocus = useStore((s) => s.setFocus)
   const resetCamera = useStore((s) => s.resetCamera)
   const stopDemo = useStore((s) => s.stopDemo)
-  const prevBest = useStore((s) => s.exams[UNITS[unit].la]?.best)
+  const setSnap = useStore((s) => s.setSheetSnap)
+  const [newBest, setNewBest] = useState(false)
   const [footer] = useState(() => document.getElementById('sheet-footer'))
   const q = questions[i] as ExamQuestion | undefined
   const finished = i >= questions.length
@@ -43,13 +44,17 @@ export function ExamPlayer({ unit }: { unit: number }) {
     if (!show) resetCamera()
   }, [show, setFocus, resetCamera, stopDemo])
 
+  // the answers need the tall sheet; a question about the model leaves the model in view
+  useEffect(() => setSnap(asksModel ? 'half' : 'full'), [i, asksModel, setSnap])
+  useEffect(() => () => setSnap('half'), [setSnap])
+
   const restart = () => {
     setQuestions(buildExam(unit))
     setPicks([])
     setI(0)
   }
   const next = () => {
-    if (i === questions.length - 1) record(UNITS[unit].la, score)
+    if (i === questions.length - 1) setNewBest(record(UNITS[unit].la, score))
     setI(i + 1)
   }
 
@@ -78,7 +83,6 @@ export function ExamPlayer({ unit }: { unit: number }) {
     const passed = score >= PASS
     const wrong = questions.filter((qq, k) => picks[k] !== qq.answer)
     const nextUnitLesson = LESSONS.find((l) => l.unit > unit)
-    const newBest = prevBest !== undefined && score > prevBest
     return (
       <div className="flex min-h-full flex-col gap-3">
         {header}

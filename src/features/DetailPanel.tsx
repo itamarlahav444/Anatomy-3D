@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react'
-import { BONE_BY_ID, DEPTH_LABEL, GROUPS, MOTIONS, MUSCLE_BY_ID, MUSCLES } from '../data'
+import { BONE_BY_ID, DEPTH_LABEL, GROUPS, MOTIONS, MUSCLE_BY_ID } from '../data'
+import { attachedMuscles } from '../data/attachments'
 import type { Muscle, Term } from '../data/types'
 import { useStore } from '../store'
 import { live } from '../viewer/pose'
@@ -312,36 +313,10 @@ function MuscleCard({ m }: { m: Muscle }) {
   )
 }
 
-const BONE_KEYWORDS: Record<string, string[]> = {
-  hip_bone: ['iliac', 'ilium', 'ischi', 'pubi', 'acetabul', 'asis', 'psis', 'inguinal'],
-  sacrum: ['sacrum', 'coccyx'],
-  lumbar: ['t12', 'lumbar'],
-  thoracic: ['thoracic', 't1', 't2', 't3', 't4', 't5', 't6', 't7', 't8', 't9', 't10', 't11', 't12'],
-  cervical: ['cervical', 'c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7', 'nuchae'],
-  ribs: ['rib', 'costal'],
-  sternum: ['stern', 'xiphoid', 'manubri'],
-  skull: ['mastoid', 'nuchal line', 'occipital', 'skull'],
-  hyoid: ['hyoid'],
-  clavicle: ['clavic'],
-  scapula: ['scapula', 'acromion', 'coracoid', 'glenoid', 'supraspinous', 'infraspinous', 'subscapular'],
-  humerus: ['humer', 'tubercle of humerus', 'intertubercular', 'epicondyle', 'supracondylar ridge'],
-  radius: ['radius', 'radial'],
-  ulna: ['ulna', 'olecranon', 'coronoid'],
-  hand: ['carpal', 'phalan'],
-  femur: ['femur', 'femoral', 'trochanter', 'linea aspera', 'gluteal tuberosity', 'spiral line', 'popliteal surface'],
-  patella: ['patella'],
-  tibia: ['tibia'],
-  fibula: ['fibula'],
-  foot: ['calcaneus', 'cuneiform', 'metatarsal', 'navicular', 'cuboid'],
-}
-
 function BoneCard({ id }: { id: string }) {
   const b = BONE_BY_ID.get(id)
   if (!b) return null
-  const keys = BONE_KEYWORDS[id] ?? []
-  const attached = MUSCLES.filter((m) =>
-    [...m.origin, ...m.insertion].some((x) => keys.some((k) => x.la.toLowerCase().includes(k))),
-  )
+  const attached = attachedMuscles(id)
   return (
     <div className="space-y-3">
       <header>

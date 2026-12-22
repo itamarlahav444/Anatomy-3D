@@ -25,10 +25,10 @@ export function FindQuiz() {
   const setWeak = useStore((s) => s.setFindWeak)
   const [typed, setTyped] = useState('')
   const [check, setCheck] = useState<NameCheck | null>(null)
-  const [shownFor, setShownFor] = useState<string | null>(null)
+  const [shownFor, setShownFor] = useState(find.asked)
   // a new question clears the answer box
-  if (shownFor !== find.targetId) {
-    setShownFor(find.targetId)
+  if (shownFor !== find.asked) {
+    setShownFor(find.asked)
     setTyped('')
     setCheck(null)
   }
@@ -63,7 +63,7 @@ export function FindQuiz() {
           const on = !!levels[i]
           const [num, name] = he.split(' · ')
           const count = findPool(
-            [0, 1, 2, 3].map((k) => k === i),
+            STUDY_LEVELS.map((_, k) => k === i),
             depths,
           ).length
           return (

@@ -1,6 +1,6 @@
 import { ContactShadows, OrbitControls, useProgress } from '@react-three/drei'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
-import { Suspense, useRef } from 'react'
+import { Suspense, useEffect, useRef } from 'react'
 import type { PerspectiveCamera } from 'three'
 import { useStore } from '../store'
 import { ExerciseProps } from './Props'
@@ -11,11 +11,12 @@ function CameraRig() {
   const camera = useThree((s) => s.camera) as PerspectiveCamera
   const size = useThree((s) => s.size)
   const offset = useRef(0)
-  useFrame((_, dt) => {
+  useFrame((state, dt) => {
     const target = Math.min(useStore.getState().sheetInset, size.height * 0.7)
     if (Math.abs(target - offset.current) < 0.5 && camera.view?.enabled === target > 0) return
-    offset.current += (target - offset.current) * (1 - Math.exp(-10 * dt))
+    offset.current += (target - offset.current) * (1 - Math.exp(-10 * Math.min(dt, 0.05)))
     if (Math.abs(target - offset.current) < 0.5) offset.current = target
+    else state.invalidate()
     const o = offset.current
     if (o < 0.5) camera.clearViewOffset()
     else {
@@ -25,6 +26,25 @@ function CameraRig() {
       camera.setViewOffset(size.width * k, size.height * k, (size.width * k - size.width) / 2, 0, size.width, size.height)
     }
   })
+  return null
+}
+
+/** The canvas draws only when something changed, to save battery: any store change asks for a frame. */
+function RedrawOnChange() {
+  const invalidate = useThree((s) => s.invalidate)
+  const canvas = useThree((s) => s.gl.domElement)
+  useEffect(() => {
+    const redraw = () => invalidate()
+    redraw()
+    canvas.addEventListener('webglcontextrestored', redraw)
+    document.addEventListener('visibilitychange', redraw)
+    const unsubscribe = useStore.subscribe(redraw)
+    return () => {
+      canvas.removeEventListener('webglcontextrestored', redraw)
+      document.removeEventListener('visibilitychange', redraw)
+      unsubscribe()
+    }
+  }, [invalidate, canvas])
   return null
 }
 
@@ -49,6 +69,7 @@ export default function Scene() {
     <div className="relative h-full w-full">
       <Canvas
         dpr={[1, 2]}
+        frameloop="demand"
         camera={{ position: HOME_POSITION, fov: 36, near: 0.01, far: 30 }}
         onPointerMissed={(e) => {
           if (e.type === 'click' && useStore.getState().mode === 'explore') select(null)
@@ -64,6 +85,7 @@ export default function Scene() {
           <ExerciseProps />
           <ContactShadows position={[0, 0.005, 0]} opacity={0.3} scale={2.4} blur={2.4} far={1.5} frames={1} />
         </Suspense>
+        <RedrawOnChange />
         <CameraRig />
         <OrbitControls makeDefault target={HOME_TARGET} enableDamping minDistance={0.2} maxDistance={6} />
       </Canvas>

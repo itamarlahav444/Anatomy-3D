@@ -1,5 +1,5 @@
-import { lazy, Suspense, useState } from 'react'
-import { BottomSheet, type Snap } from './features/BottomSheet'
+import { Component, lazy, Suspense, useEffect, type ReactNode } from 'react'
+import { BottomSheet } from './features/BottomSheet'
 import { HoverLabel, MobileFabs, MuscleList, ViewerControls } from './features/Controls'
 import { DemoBadge } from './features/DemoBadge'
 import { DetailPanel } from './features/DetailPanel'
@@ -29,11 +29,36 @@ function PanelContent() {
   return selected ? <DetailPanel /> : <MuscleList />
 }
 
+/** A failed model download (weak network) or lost WebGL must not take the lessons and quizzes down with it. */
+class ViewerErrorBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
+  state = { failed: false }
+  static getDerivedStateFromError() {
+    return { failed: true }
+  }
+  render() {
+    if (!this.state.failed) return this.props.children
+    return (
+      <div className="flex h-full flex-col items-center gap-3 px-16 pt-16 text-center md:justify-center md:pt-0">
+        <p className="font-bold">המודל לא נטען</p>
+        <p className="text-sm text-muted">כנראה בעיה בחיבור לאינטרנט. השיעורים והכרטיסים עובדים גם בלעדיו.</p>
+        <button
+          onClick={() => window.location.reload()}
+          className="min-h-11 rounded-xl bg-accent px-5 text-sm font-bold text-surface"
+        >
+          לנסות שוב
+        </button>
+      </div>
+    )
+  }
+}
+
 function Viewer() {
   return (
-    <Suspense fallback={<div className="grid h-full place-items-center text-muted">טוען מודל תלת-ממדי…</div>}>
-      <Scene />
-    </Suspense>
+    <ViewerErrorBoundary>
+      <Suspense fallback={<div className="grid h-full place-items-center text-muted">טוען מודל תלת-ממדי…</div>}>
+        <Scene />
+      </Suspense>
+    </ViewerErrorBoundary>
   )
 }
 
@@ -43,17 +68,18 @@ function MobileLayout() {
   const feedback = useStore((s) => s.find.feedback)
   const lessonId = useStore((s) => s.learn.lessonId)
   const exerciseId = useStore((s) => s.exercise?.id ?? null)
-  const [snap, setSnap] = useState<Snap>('peek')
+  const snap = useStore((s) => s.sheetSnap)
+  const setSnap = useStore((s) => s.setSheetSnap)
   const key = `${mode}:${selectedId}:${mode === 'learn' ? lessonId : mode === 'exercise' ? exerciseId : ''}`
   const lessonStep = useStore((s) => s.learn.step)
-  const [prevKey, setPrevKey] = useState(key)
   // open the card when something is selected, drop back to the model when cleared / switching modes
-  if (key !== prevKey) {
-    setPrevKey(key)
+  useEffect(() => {
+    // an exam sizes the sheet itself, question by question
+    if (useStore.getState().exam !== null) return
     setSnap(
       (selectedId && mode === 'explore') || mode === 'learn' || (mode === 'exercise' && !exerciseId) ? 'half' : 'peek',
     )
-  }
+  }, [mode, selectedId, lessonId, exerciseId, setSnap])
 
   // an open exercise keeps its name, phase and controls visible while the model gets most of the screen
   const peek = mode === 'find' ? (feedback ? 196 : 150) : mode === 'exercise' && exerciseId ? 232 : 124

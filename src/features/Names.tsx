@@ -47,8 +47,3 @@ export function NameBlock({
     </div>
   )
 }
-
-/** One-line "Latin · Hebrew" label for chips and tooltips. */
-export function inlineName(item: Named) {
-  return `${item.la} · ${item.he}`
-}
