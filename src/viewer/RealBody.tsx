@@ -26,7 +26,7 @@ export const HOME_TARGET: [number, number, number] = [0, 0.9, 0]
 
 export const MODEL_URL = `${import.meta.env.BASE_URL}models/body.glb?v=2`
 
-type Visual = 'normal' | 'hover' | 'selected' | 'secondary' | 'dim' | 'ghost' | 'correct' | 'wrong' | 'reveal'
+type Visual = 'normal' | 'hover' | 'selected' | 'secondary' | 'ghost' | 'correct' | 'wrong' | 'reveal'
 
 interface Entry {
   mesh: SkinnedMesh
@@ -34,8 +34,6 @@ interface Entry {
   sid: string
   skind: 'muscle' | 'bone' | 'other'
   depth: Depth
-  /** Curriculum level of the card, or null for structures without a card. */
-  level: 1 | 2 | 3 | null
   tone: string
 }
 
@@ -64,7 +62,6 @@ function material(tone: string, visual: Visual, bone: boolean) {
   if (visual === 'reveal') m.emissive = new Color('#ffb020').multiplyScalar(0.6)
   if (visual === 'correct') m.emissive = new Color('#22c55e').multiplyScalar(0.7)
   if (visual === 'wrong') m.emissive = new Color('#ef4444').multiplyScalar(0.7)
-  if (visual === 'dim') m.color.lerp(new Color('#9a948f'), 0.6)
   if (visual === 'ghost') {
     m.transparent = true
     m.opacity = bone ? 0.16 : 0.07
@@ -304,7 +301,6 @@ export function RealBody() {
         sid: id,
         skind: kind,
         depth: card?.depth ?? defaultDepth(info.base),
-        level: kind === 'muscle' && card ? card.level : kind === 'bone' ? 1 : null,
         tone,
       })
     })
@@ -355,6 +351,16 @@ export function RealBody() {
     removeEventListener: (t: string, f: () => void) => void
   } | null
   const fly = useRef<{ target: Vector3; position: Vector3; t: number; t0?: Vector3; p0?: Vector3 } | null>(null)
+  // "reset view" glides back to the starting camera. Subscribed before the selection below, so a structure
+  // that gets highlighted by the same change wins.
+  useEffect(() => {
+    let tick = useStore.getState().cameraResetTick
+    return useStore.subscribe((s) => {
+      if (s.cameraResetTick === tick) return
+      tick = s.cameraResetTick
+      fly.current = { target: new Vector3(...HOME_TARGET), position: new Vector3(...HOME_POSITION), t: 0 }
+    })
+  }, [])
   useEffect(() => {
     let last: string | null = null
     const onSel = (s: Store) => {
@@ -378,15 +384,6 @@ export function RealBody() {
     onSel(useStore.getState())
     return useStore.subscribe(onSel)
   }, [entries, camera])
-  // "reset view" glides back to the starting camera
-  useEffect(() => {
-    let tick = useStore.getState().cameraResetTick
-    return useStore.subscribe((s) => {
-      if (s.cameraResetTick === tick) return
-      tick = s.cameraResetTick
-      fly.current = { target: new Vector3(...HOME_TARGET), position: new Vector3(...HOME_POSITION), t: 0 }
-    })
-  }, [])
   useEffect(() => {
     if (!controls) return
     const stop = () => (fly.current = null)
@@ -396,7 +393,9 @@ export function RealBody() {
 
   const lastBounds = useRef({ key: '', t: 0 })
   useFrame((state, dt) => {
-    stepPose(Math.min(dt, 0.05))
+    // the first frame after a still spell reports the whole pause as its delta
+    dt = Math.min(dt, 0.05)
+    let moving = stepPose(dt)
     const f = fly.current
     if (f && controls) {
       f.t0 ??= controls.target.clone()
@@ -486,8 +485,9 @@ export function RealBody() {
     }
     if (!goal.equals(scene.position)) {
       const running = st.exercise && performance.now() / 1000 - st.exercise.startedAt > 0.6
-      scene.position.lerp(goal, (ex && running) || trunkMoves ? 1 : 1 - Math.exp(-7 * Math.min(dt, 0.05)))
+      scene.position.lerp(goal, (ex && running) || trunkMoves ? 1 : 1 - Math.exp(-7 * dt))
       if (scene.position.distanceToSquared(goal) < 1e-8) scene.position.copy(goal)
+      else moving = true
       scene.updateMatrixWorld(true)
     }
     if (probe.current) live.lengthRatio = probeLength(probe.current) / probe.current.rest
@@ -501,6 +501,7 @@ export function RealBody() {
       for (const e of entries)
         if (all || e.info.side !== 'M') (e.mesh as unknown as { boundingSphere: unknown }).boundingSphere = null
     }
+    if (moving || fly.current || key !== lastBounds.current.key) state.invalidate()
   })
 
   const onClick = (e: ThreeEvent<MouseEvent>) => {

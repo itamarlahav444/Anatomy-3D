@@ -96,8 +96,8 @@ function exerciseTarget(now: number): (JointPose & { trunk: number }) | null {
   return out
 }
 
-/** Advance `live.pose` towards the demo or manual target. Call once per frame. */
-export function stepPose(dt: number) {
+/** Advance `live.pose` towards the demo or manual target. Call once per frame; returns whether it is still moving. */
+export function stepPose(dt: number): boolean {
   const now = performance.now() / 1000
   const ex = exerciseTarget(now)
   const target = ex ?? demoTarget(now) ?? useStore.getState().pose
@@ -108,10 +108,20 @@ export function stepPose(dt: number) {
   // a running demo jumps straight back to its start instead of animating the opposite movement
   const snap = !ex && demo && now - demo.startedAt > 0.6 && live.phase === 'rest'
   const a = snap ? 1 : 1 - Math.exp(-rate * dt)
-  for (const key of KEYS) live.pose[key] += (target[key] - live.pose[key]) * a
+  let left = 0
+  for (const key of KEYS) {
+    live.pose[key] += (target[key] - live.pose[key]) * a
+    left = Math.max(left, Math.abs(target[key] - live.pose[key]))
+  }
   const tR = targetR ?? target
-  for (const key of KEYS) live.poseR[key] += (tR[key] - live.poseR[key]) * a
-  live.trunk += ((ex?.trunk ?? 0) - live.trunk) * a
+  for (const key of KEYS) {
+    live.poseR[key] += (tR[key] - live.poseR[key]) * a
+    left = Math.max(left, Math.abs(tR[key] - live.poseR[key]))
+  }
+  const trunk = ex?.trunk ?? 0
+  live.trunk += (trunk - live.trunk) * a
+  left = Math.max(left, Math.abs(trunk - live.trunk))
+  return !!demo || (!!ex && exercise!.pausedAt === null) || left > 0.02
 }
 
 // dev only: inspect the animated pose from the browser console

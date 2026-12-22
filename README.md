@@ -47,6 +47,7 @@ node scripts/build-model.mjs <z-anatomy-body.glb> [bodyparts3d-stl-dir]
 npm install
 npm run dev      # http://localhost:5173
 npm run lint
+npm test
 npm run build
 ```
 
@@ -54,7 +55,7 @@ npm run build
 
 Every push to `main` runs `.github/workflows/deploy.yml`:
 
-1. `npm ci`, lint, build
+1. `npm ci`, lint, test, build
 2. `scripts/release.mjs` bumps the version from the commit messages (`feat:` → minor, `fix:`/other → patch,
    `!`/`BREAKING CHANGE` → major) and moves the **Unreleased** notes in `CHANGELOG.md` under the new version
 3. commits `chore(release): vX.Y.Z`, tags it, and deploys `dist/` to GitHub Pages

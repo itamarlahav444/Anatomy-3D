@@ -585,7 +585,7 @@ export const LOWER_LIMB_MUSCLES: Muscle[] = [
       primary: ['כפיפה גבית של הקרסול (Dorsiflexion)', 'היפוך כף הרגל פנימה (Inversion)'],
       secondary: ['תמיכה בקשת האורכית המדיאלית', 'שליטה אקסצנטרית בהנחת כף הרגל אחרי מגע העקב'],
     },
-    synergists: ['Extensor digitorum longus', 'Extensor hallucis longus'],
+    synergists: ['extensor_digitorum_longus', 'extensor_hallucis_longus'],
     antagonists: ['gastrocnemius', 'soleus'],
     exercises: ['הרמת קדמת כף הרגל (Tibialis raise)', 'הליכה על העקבים'],
     clinical: [
